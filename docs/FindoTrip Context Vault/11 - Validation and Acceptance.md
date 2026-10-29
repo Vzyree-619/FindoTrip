@@ -1,0 +1,110 @@
+---
+project: FindoTrip
+date: 2026-10-29
+tags: [findotrip, planning, rewrite]
+---
+
+# Validation and Acceptance
+
+## Baseline and evidence
+
+Legacy `tests/` contains auth, booking, search, chat, notification, review, API, admin, dashboard, analytics, media and integration-named files. `tests/setup.ts` globally mocks Prisma and Remix; inspected tests often set mocked Prisma return values and assert those same values without calling the actual route/domain service. These are useful scenario prompts, not proof that a real application works.
+
+Baseline commands could not execute because dependencies were absent: `npm run typecheck` → `tsc: command not found`; `npm run test:run` → `vitest: command not found`. No passing baseline is asserted. CI currently allows test failure. The replacement must establish its own meaningful verification.
+
+## Test layers
+
+| Layer | Purpose | Examples |
+|---|---|---|
+| Pure domain | Deterministic business rules | Quote precedence/rounding, transitions, cancellation policy |
+| Database integration | Real constraints/transactions | Last room race, unique idempotency, payout reservation |
+| HTTP integration | Actual handler/extractor/DTO behavior | Auth, CSRF, ownership, pagination, error status |
+| Adapter tests | Correct external boundary | Webhook signatures, stored bytes, mail sandbox |
+| Browser journeys | Frontend/backend interaction | All personas, SSR session, checkout, chat reconnect |
+| Operational rehearsal | Recovery/deployment | Worker retry, database restore, SSE proxy, readiness |
+
+Tests need not target every line or mirror implementation internals. Prioritize invariants and cross-system behavior. Use isolated databases/fixtures and test identities. Never run destructive test setup against a shared/prod database.
+
+## Mandatory acceptance scenarios
+
+### Identity and permission
+
+- Customer cannot approve a provider/listing or call any admin finance endpoint.
+- Provider A cannot change Provider B's rooms, prices, bookings, media, reviews, conversations or support attachments.
+- Inactive/suspended users lose mutation capability and session policies apply consistently.
+- Reset token expires and can be used exactly once, including concurrent submissions.
+- Login/logout/session rotation work through browser and Remix SSR; CSRF/forged origin is rejected.
+- OAuth subject linking does not grant access by matching an unverified supplied email.
+- API/events/logs never return password hashes, tokens, bank secrets or internal notes to unauthorized audiences.
+
+### Inventory and pricing
+
+- Two requests for the final room night cannot both succeed.
+- Multi-night booking fails atomically if one night is unavailable; released holds do not double-increment capacity.
+- Multiple rooms consume requested units, not just booking count; guest capacity is independently validated.
+- Back-to-back half-open stay/vehicle intervals obey defined buffer semantics.
+- Shared tour seats sum participants; private departure is exclusive; guide scheduling rule holds.
+- Seasonal/event price from another property cannot affect this room; tied rules resolve consistently.
+- Modified client totals/fees are ignored/rejected; expired quotes cannot create bookings at stale price.
+- Currency rounding and fee/tax/discount order match published fixtures.
+
+### Booking and finance
+
+- Retried booking/payment requests with same key create one result; mismatched key payload conflicts.
+- Browser visiting payment-return or confirmation does not mark anything paid.
+- Invalid signature/wrong amount/wrong currency/duplicate webhook cannot capture/credit twice.
+- Out-of-order or delayed webhook is reconciled, including capture after hold expiry.
+- Cancellation releases capacity once; partial/full refunds reconcile to captured funds.
+- Offline due/payment-recorded states do not masquerade as online capture.
+- Concurrent payout requests cannot spend the same payable balance.
+- Financial report totals reconcile to ledger by currency; provider net is not confused with platform commission.
+
+### Reviews/media/personal settings
+
+- Only eligible own booking can produce a review for the matching listing; concurrency cannot duplicate it.
+- Provider reply only affects own service; moderation state updates public averages consistently.
+- Uploaded object actually exists; wrong owner/type/size/private access fails; incomplete uploads are cleaned up.
+- Preferences survive reload/relogin; export/deactivation follows reauthentication and retention rules.
+
+### Messaging/support
+
+- Membership is checked on history, send, edit, delete, read, search, events and downloads.
+- Scoped guest session cannot impersonate an existing user or access unrelated guest conversations.
+- Multiple tabs/reconnect/offline retries do not duplicate messages or regress read position.
+- Server restart preserves messages and supports defined catch-up; disconnect cleans resources.
+- Internal ticket notes never leak through public DTOs/events/exports.
+- Broadcast recipient targeting is exact; scheduled automation retries do not duplicate actions or loop.
+
+### Public experience and operations
+
+- Hidden/unapproved listings are absent from catalog and details for unauthorized users.
+- Search filters/pagination yield stable results and honest totals; empty/backend-failed states do not show invented listings.
+- Exchange/weather responses expose freshness/unavailable state.
+- Inquiries persist and delivery status is honest; job publication/expiry works.
+- Both apps build independently; backend unavailable gives useful frontend error; SSR never accesses unguarded browser APIs.
+- Worker failure does not roll back an already committed booking in the client response; retries are visible.
+- Production config forbids demo payment adapters and seed/debug HTTP routes.
+
+## Expected check commands after setup
+
+Backend: `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test` plus database/adapter suites, SQLx migrations/offline metadata validation and OpenAPI generation. Frontend: package-manager lint/typecheck/test/build commands defined by its new package; browser E2E command established during Phase 2 verification.
+
+These are future acceptance commands, not commands already passed. Record exact flags/environment when established. Load tests need a defined workload/budget before pass/fail claims; accessibility needs actual keyboard/screen verification, not only component naming.
+
+## Phase report template
+
+```text
+Phase N — Complete / In progress / Incomplete
+Goal and delivered behavior:
+Completed task IDs and feature IDs:
+Files/apps changed:
+Database migrations and API contract revision:
+Checks run, results, environment:
+Manual/browser acceptance evidence:
+Unresolved issues or explicitly agreed deferrals:
+Decisions made and next-phase dependencies:
+Proposed next phase:
+Status: waiting for user instruction before next phase
+```
+
+Do not mark a phase complete while required tasks are silently replaced by stubs. A bounded adapter-dependent task can remain blocked while unaffected tasks progress; phase status remains honest.

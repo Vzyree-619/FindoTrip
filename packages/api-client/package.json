@@ -1,0 +1,19 @@
+{
+  "name": "@findotrip/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-neutral FindoTrip API transport and generated types for Remix and future React Native clients",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./schema": {
+      "types": "./src/schema.d.ts"
+    }
+  },
+  "files": [
+    "src"
+  ]
+}

@@ -1,0 +1,332 @@
+[
+  {
+    "app": "frontend",
+    "file": ".env.example",
+    "bytes": 67,
+    "sha256": "75611f88ee5eebd46d4edc4f4b4d39adbbbb49efeaaa61ec7b91e72b42fcd80d"
+  },
+  {
+    "app": "frontend",
+    "file": ".gitignore",
+    "bytes": 64,
+    "sha256": "eb0b2c17da11ab16ee99bc15283bb1e97c271a8ab76b8ecc4f5920ad892f5547"
+  },
+  {
+    "app": "frontend",
+    "file": ".prettierignore",
+    "bytes": 80,
+    "sha256": "e31f6d225099b70b2738fa940c82781beb448a99c6d825e4e09679869a65a2a8"
+  },
+  {
+    "app": "frontend",
+    "file": ".prettierrc.json",
+    "bytes": 63,
+    "sha256": "7171ec664c78c31d824095e367c2871b21ec359ec881a217478ab91249aced73"
+  },
+  {
+    "app": "frontend",
+    "file": "README.md",
+    "bytes": 3635,
+    "sha256": "7ac9496e73087994ed04d72e9569113180c9a80d12682a0c4caaf0a95cfaed7e"
+  },
+  {
+    "app": "frontend",
+    "file": "app/api/schema.d.ts",
+    "bytes": 803,
+    "sha256": "17c1808f08a0c83263ef78918653dada446cf5178b7b8ed0c0005196baeb7c9e"
+  },
+  {
+    "app": "frontend",
+    "file": "app/entry.client.tsx",
+    "bytes": 244,
+    "sha256": "babf5e23d3a4c041f1f9e3f2a76ab227dd6f4f2ad64411ff377a5f1000efd110"
+  },
+  {
+    "app": "frontend",
+    "file": "app/entry.server.tsx",
+    "bytes": 1225,
+    "sha256": "5ea282476ea8406fb0a8873c545b5c714dfbeef6138adcacde439024301e31a0"
+  },
+  {
+    "app": "frontend",
+    "file": "app/lib/api-client.ts",
+    "bytes": 3572,
+    "sha256": "658224ff72242364d51e04a3b9621c2ba7d09010e4f62dc40bbd7229255a5484"
+  },
+  {
+    "app": "frontend",
+    "file": "app/lib/backend.server.ts",
+    "bytes": 1227,
+    "sha256": "a74d30b89691ebc5da535d8cda1eb5652f24c673e764d036d477875e601d1e20"
+  },
+  {
+    "app": "frontend",
+    "file": "app/root.tsx",
+    "bytes": 1378,
+    "sha256": "87c83f2c07d0368f715e886ba884d14b706245ee0208912ea68888d4549b8eae"
+  },
+  {
+    "app": "frontend",
+    "file": "app/routes/_index.tsx",
+    "bytes": 4647,
+    "sha256": "8bf74afc47c539d71ef9de0df34fc8a3cc159b26b0dec9be7afb19c75e08663d"
+  },
+  {
+    "app": "frontend",
+    "file": "app/styles.css",
+    "bytes": 465,
+    "sha256": "1fd9e54dbe69a814df7237b14450bfc9c4f8473ebcfafb242e3056de69896eea"
+  },
+  {
+    "app": "frontend",
+    "file": "contracts/README.md",
+    "bytes": 482,
+    "sha256": "81115b91cd458a9442e1bb0fa76f445ffeff8586f3c552037aca392b4145151b"
+  },
+  {
+    "app": "frontend",
+    "file": "contracts/openapi.json",
+    "bytes": 5458,
+    "sha256": "ab1f5e949f9c82054e60bbacd46293814876c548b048093b4e62bb2f519f4fa9"
+  },
+  {
+    "app": "frontend",
+    "file": "eslint.config.mjs",
+    "bytes": 416,
+    "sha256": "c401f6da2ad451e06606e14fc24c71c4155445940b03e293f266da4d156b2a31"
+  },
+  {
+    "app": "frontend",
+    "file": "package.json",
+    "bytes": 1444,
+    "sha256": "9a405ea77e4102efbb6fbe9080db59baf867898a1d8aca0670b1d2066fbf6628"
+  },
+  {
+    "app": "frontend",
+    "file": "postcss.config.cjs",
+    "bytes": 69,
+    "sha256": "fe0d5cf3cb8c1922f71cca2da3796f3e63366623ad6164336655766efe330e6a"
+  },
+  {
+    "app": "frontend",
+    "file": "public/brand/FindoTripLogo.png",
+    "bytes": 3207,
+    "sha256": "de54303c54d2ed6eb4928e4bb01234a125f36ff4af926272a967506da60f13e1"
+  },
+  {
+    "app": "frontend",
+    "file": "public/favicon.ico",
+    "bytes": 16958,
+    "sha256": "39ff6fa1450c106b5bbc2b7368d888e70f6e799df8f117fccee2a469926b4417"
+  },
+  {
+    "app": "frontend",
+    "file": "scripts/check-contract.mjs",
+    "bytes": 904,
+    "sha256": "cff29cefd09dec7d6dcbfd2e349b424fe12efc2e5570a628c13ad39c01791b01"
+  },
+  {
+    "app": "frontend",
+    "file": "scripts/import-contract.mjs",
+    "bytes": 681,
+    "sha256": "8683f9bd509eec56d85f1ad2611c08779547078535285a789faf79a5a6a60f4d"
+  },
+  {
+    "app": "frontend",
+    "file": "server/config.mjs",
+    "bytes": 576,
+    "sha256": "215aea8ef2bfd9e610619a049b61dde5e3ef8597dfdfb7bc19a4edcc01852e3a"
+  },
+  {
+    "app": "frontend",
+    "file": "server/index.mjs",
+    "bytes": 1835,
+    "sha256": "14f86323c8711c41654cda15368e15529aa50903283491af654352518b0349ff"
+  },
+  {
+    "app": "frontend",
+    "file": "tailwind.config.ts",
+    "bytes": 205,
+    "sha256": "f8029c6ab34c292ab9f50117542546501bd2e28875fdc54b4f9ce97da1f614dd"
+  },
+  {
+    "app": "frontend",
+    "file": "tests/api-client.test.ts",
+    "bytes": 3831,
+    "sha256": "6008e992a4a5ccc54990e8ccf490dc877f13ee0b0ee4551c70bb3ffb96343410"
+  },
+  {
+    "app": "frontend",
+    "file": "tests/config.test.mjs",
+    "bytes": 816,
+    "sha256": "1b9137540837ca12fda0729973e0997399e3ffadab434f36bcdfacc6163bc929"
+  },
+  {
+    "app": "frontend",
+    "file": "tsconfig.json",
+    "bytes": 619,
+    "sha256": "79e50cd9520cca73961f339ce3757557d3d9e5e7b755a8b2d84b375b1c22b07d"
+  },
+  {
+    "app": "frontend",
+    "file": "vite.config.ts",
+    "bytes": 780,
+    "sha256": "c73a63bd6c217d15de378963155b973694fe364c065225910aedd978effd10ca"
+  },
+  {
+    "app": "backend",
+    "file": ".env.example",
+    "bytes": 184,
+    "sha256": "7cd8ea24f1d22ae5b3cc86b945ef619ccb0f4baa8d9b6c5d6dc20c9655f2fdec"
+  },
+  {
+    "app": "backend",
+    "file": ".github/workflows/ci.yml",
+    "bytes": 1395,
+    "sha256": "c2bd97e59ef562907cfa36137aaf0bca949fde05586e19969fa37b4e4ccbf360"
+  },
+  {
+    "app": "backend",
+    "file": ".gitignore",
+    "bytes": 58,
+    "sha256": "b38c7de9d13f6814c5d15ffc2bef67af5d9a097fe027c43cbc63cb17f97837d6"
+  },
+  {
+    "app": "backend",
+    "file": "Cargo.toml",
+    "bytes": 810,
+    "sha256": "04c17a8b8ea5e8aa7ec886420509540b99a1cca475d66003c113e68224f4e8e9"
+  },
+  {
+    "app": "backend",
+    "file": "README.md",
+    "bytes": 5913,
+    "sha256": "819f3313321cce11e7d7579643099a2b7c89c3206be5d8196cbe19cc9a52abe7"
+  },
+  {
+    "app": "backend",
+    "file": "build.rs",
+    "bytes": 65,
+    "sha256": "9a929cd0994408a0c221a230650f1b2ca125a70fe34e2161eea4d472c60f437c"
+  },
+  {
+    "app": "backend",
+    "file": "compose.yaml",
+    "bytes": 430,
+    "sha256": "7408931e4c9b784b38e5826e41ab1ea217c65c9a394880aa62719c814f567638"
+  },
+  {
+    "app": "backend",
+    "file": "contracts/README.md",
+    "bytes": 785,
+    "sha256": "02b1b51bd079a3dae2a94494628f8a9668645440007265e53c9f27843cf53143"
+  },
+  {
+    "app": "backend",
+    "file": "contracts/openapi.json",
+    "bytes": 5458,
+    "sha256": "ab1f5e949f9c82054e60bbacd46293814876c548b048093b4e62bb2f519f4fa9"
+  },
+  {
+    "app": "backend",
+    "file": "docs/phase-0-handoff.md",
+    "bytes": 2067,
+    "sha256": "3a43faab8fd3b95d798ba3f8ce0aaebc7607a34ead51425bf764cca8cf811b65"
+  },
+  {
+    "app": "backend",
+    "file": "fixtures/development.sql",
+    "bytes": 245,
+    "sha256": "f2d0e83c50137148a86c3dfa6bf1eb3187eaf9ae996b27aef9f1024f6ec251b6"
+  },
+  {
+    "app": "backend",
+    "file": "migrations/202610290001_foundation.sql",
+    "bytes": 320,
+    "sha256": "1b704fb14fbd2ea838e453cc64b3358e0fd45fecfd6d11c2b399807a04f509e5"
+  },
+  {
+    "app": "backend",
+    "file": "rust-toolchain.toml",
+    "bytes": 86,
+    "sha256": "7458b2d74495e6fb1c1edeea4d5a793705476431dadb60627187111f91441e13"
+  },
+  {
+    "app": "backend",
+    "file": "src/bin/api.rs",
+    "bytes": 682,
+    "sha256": "e5da2896d77d3d6b9db064953a7a8b6b8332f4a3dfdcf59c5ad1d9022cc66e70"
+  },
+  {
+    "app": "backend",
+    "file": "src/bin/db.rs",
+    "bytes": 904,
+    "sha256": "24debc85b6c7e3899dcd32096b9206cd7686be60207ef83237303b92bf03c249"
+  },
+  {
+    "app": "backend",
+    "file": "src/bin/export-openapi.rs",
+    "bytes": 188,
+    "sha256": "bf73faf95c07def5bf39b2be571061597510b10d96e5f35b3d846260f0a8a024"
+  },
+  {
+    "app": "backend",
+    "file": "src/bin/worker.rs",
+    "bytes": 911,
+    "sha256": "acf59027f74b0627f9a5143430434028438274c835f29b4ac80e3a80b5fd7be4"
+  },
+  {
+    "app": "backend",
+    "file": "src/config.rs",
+    "bytes": 2567,
+    "sha256": "e908a43100e00ad7ccbd1d44be278cbf1fe95e3121daa21addf2f41847222883"
+  },
+  {
+    "app": "backend",
+    "file": "src/contracts.rs",
+    "bytes": 2152,
+    "sha256": "9c775a19ad35eecb4def7b515b2c668505d49eb01bf502db32e82c11123168df"
+  },
+  {
+    "app": "backend",
+    "file": "src/database.rs",
+    "bytes": 1298,
+    "sha256": "cf238dce208d540d319b48283d4b5be16762cc4cba2aac4fad2f0e180fd8d965"
+  },
+  {
+    "app": "backend",
+    "file": "src/http.rs",
+    "bytes": 4415,
+    "sha256": "86d9d02401cda956880f5cf8f55e586624432c4c9bbe678c16e7348bbd7672de"
+  },
+  {
+    "app": "backend",
+    "file": "src/lib.rs",
+    "bytes": 169,
+    "sha256": "785eaf6e0a82778a6c812dbb62119978aa7e900971b97d25b61c754e27231811"
+  },
+  {
+    "app": "backend",
+    "file": "src/telemetry.rs",
+    "bytes": 738,
+    "sha256": "98cbd4f0688c7501b19a69a0a8a14512d90be663289bf48e4e2271c472c93d5c"
+  },
+  {
+    "app": "backend",
+    "file": "tests/config.rs",
+    "bytes": 1178,
+    "sha256": "2884b41c6c491fc38a3ec383b4b7808d7dfe3233a1fd457d090fbcab7628f43d"
+  },
+  {
+    "app": "backend",
+    "file": "tests/database.rs",
+    "bytes": 3684,
+    "sha256": "6b9c1401596ee060705343411f41957d45223cb709d9e2ef2ec4e8d7c05a9495"
+  },
+  {
+    "app": "backend",
+    "file": "tests/http.rs",
+    "bytes": 2701,
+    "sha256": "c4ad5d27fa68ea1c8f9cce50085290ed14d815c9f0c961bc13e47df93cbaede8"
+  }
+]

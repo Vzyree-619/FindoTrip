@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function listen(server) {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return server.address().port;
+}
+async function close(server) {
+  server.closeAllConnections();
+  await new Promise((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
+}
+async function stop(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exit = once(child, "exit");
+  child.kill("SIGTERM");
+  const force = setTimeout(() => child.kill("SIGKILL"), 5000);
+  try {
+    await exit;
+  } finally {
+    clearTimeout(force);
+  }
+}
+
+for (const mode of ["development", "production"]) {
+  test(
+    `${mode} proxy preserves JSON, credentials and streaming, and fails safely`,
+    { timeout: 30000 },
+    async () => {
+      const upstream = createServer((request, response) => {
+        if (request.url === "/api/v1/stream-probe") {
+          response.writeHead(200, {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-store",
+          });
+          response.write("event: probe\ndata: first\n\n");
+          setTimeout(() => response.end("event: probe\ndata: second\n\n"), 600);
+          return;
+        }
+        if (request.url === "/api/v1/header-probe") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(
+            JSON.stringify({
+              authorization: request.headers.authorization,
+              cookie: request.headers.cookie,
+            }),
+          );
+          return;
+        }
+        response.setHeader("Content-Type", "application/json");
+        response.end(
+          JSON.stringify({
+            data: {
+              status: "ok",
+              service: "proxy-test-only",
+              version: "0.1.0",
+            },
+            request_id: "proxy-test",
+          }),
+        );
+      });
+      const upstreamPort = await listen(upstream);
+      const reservation = createServer();
+      const port = await listen(reservation);
+      await close(reservation);
+      const args =
+        mode === "production"
+          ? ["server/index.mjs"]
+          : [
+              "node_modules/@react-router/dev/bin.js",
+              "dev",
+              "--host",
+              "127.0.0.1",
+              "--port",
+              String(port),
+            ];
+      const child = spawn(process.execPath, args, {
+        cwd: root,
+        env: {
+          ...process.env,
+          NODE_ENV: mode,
+          API_INTERNAL_ORIGIN: `http://127.0.0.1:${upstreamPort}`,
+          HOST: "127.0.0.1",
+          PORT: String(port),
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let output = "";
+      child.stdout.on("data", (chunk) => {
+        output += chunk;
+      });
+      child.stderr.on("data", (chunk) => {
+        output += chunk;
+      });
+      let upstreamClosed = false;
+      const origin = `http://127.0.0.1:${port}`;
+      try {
+        let started = false;
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (child.exitCode !== null)
+            throw new Error(`Frontend exited before startup: ${output}`);
+          try {
+            const response = await fetch(`${origin}/api/v1/health/live`, {
+              signal: AbortSignal.timeout(500),
+            });
+            if (response.ok) {
+              await response.body?.cancel();
+              started = true;
+              break;
+            }
+            await response.body?.cancel();
+          } catch {
+            /* Startup may still be binding the port. */
+          }
+          await pause(100);
+        }
+        assert(started, `Frontend did not start: ${output}`);
+        const headers = await fetch(`${origin}/api/v1/header-probe`, {
+          headers: {
+            Authorization: "Bearer proxy-test-token",
+            Cookie: "session=proxy-test-cookie",
+          },
+        });
+        assert.deepEqual(await headers.json(), {
+          authorization: "Bearer proxy-test-token",
+          cookie: "session=proxy-test-cookie",
+        });
+        const stream = await fetch(`${origin}/api/v1/stream-probe`, {
+          signal: AbortSignal.timeout(5000),
+        });
+        assert.match(stream.headers.get("content-type"), /text\/event-stream/);
+        const reader = stream.body.getReader();
+        const first = new TextDecoder().decode((await reader.read()).value);
+        assert(first.includes("first"));
+        assert(
+          !first.includes("second"),
+          "Proxy buffered the whole event stream",
+        );
+        let remainder = "";
+        for (;;) {
+          const next = await reader.read();
+          if (next.done) break;
+          remainder += new TextDecoder().decode(next.value);
+        }
+        assert(remainder.includes("second"));
+        await close(upstream);
+        upstreamClosed = true;
+        const outage = await fetch(`${origin}/api/v1/health/live`, {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (mode === "production") {
+          assert.equal(outage.status, 503);
+          const error = await outage.json();
+          assert.equal(error.error.code, "DEPENDENCY_UNAVAILABLE");
+          assert.equal(
+            error.error.request_id,
+            outage.headers.get("x-request-id"),
+          );
+        } else {
+          assert([500, 503].includes(outage.status));
+          await outage.body?.cancel();
+        }
+      } finally {
+        await stop(child);
+        if (!upstreamClosed) await close(upstream);
+      }
+    },
+  );
+}

@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply m-0 bg-cream font-sans text-slate-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-forest;
+  }
+}
+@layer components {
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-forest;
+  }
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3;
+  }
+}

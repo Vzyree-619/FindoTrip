@@ -1,0 +1,27 @@
+name: Frontend foundation
+on:
+  push:
+    paths: ["frontend/**", "packages/api-client/**", ".github/workflows/frontend-foundation.yml"]
+  pull_request:
+    paths: ["frontend/**", "packages/api-client/**", ".github/workflows/frontend-foundation.yml"]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run api:check
+      - run: npm run build
+      - run: npm run test:proxy

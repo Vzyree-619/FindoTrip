@@ -1,0 +1,268 @@
+{
+  "nodes": [
+    {
+      "id": "n00",
+      "type": "file",
+      "file": "00 - Context Wall.md",
+      "x": 0,
+      "y": 0,
+      "width": 500,
+      "height": 280,
+      "color": "4"
+    },
+    {
+      "id": "n01",
+      "type": "file",
+      "file": "02 - Functionality Breakdown.md",
+      "x": 560,
+      "y": 0,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "n02",
+      "type": "file",
+      "file": "03 - User Journeys and Business Rules.md",
+      "x": 1120,
+      "y": 0,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "n03",
+      "type": "file",
+      "file": "04 - Architecture and Route Boundaries.md",
+      "x": 0,
+      "y": 360,
+      "width": 500,
+      "height": 280,
+      "color": "4"
+    },
+    {
+      "id": "n04",
+      "type": "file",
+      "file": "05 - Data Model and Database Design.md",
+      "x": 560,
+      "y": 360,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "n05",
+      "type": "file",
+      "file": "07 - Risks and Implementation Gaps.md",
+      "x": 1120,
+      "y": 360,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "n06",
+      "type": "file",
+      "file": "08 - Rust Architecture Decisions.md",
+      "x": 0,
+      "y": 720,
+      "width": 500,
+      "height": 280,
+      "color": "4"
+    },
+    {
+      "id": "n07",
+      "type": "file",
+      "file": "09 - Implementation Plan.md",
+      "x": 560,
+      "y": 720,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "n08",
+      "type": "file",
+      "file": "10 - Proposed API Contract.md",
+      "x": 1120,
+      "y": 720,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "n09",
+      "type": "file",
+      "file": "11 - Validation and Acceptance.md",
+      "x": 0,
+      "y": 1080,
+      "width": 500,
+      "height": 280,
+      "color": "4"
+    },
+    {
+      "id": "n10",
+      "type": "file",
+      "file": "12 - Phase Ledger and Handoff.md",
+      "x": 560,
+      "y": 1080,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "n11",
+      "type": "file",
+      "file": "13 - Feature Traceability.md",
+      "x": 1120,
+      "y": 1080,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "phase1-report",
+      "type": "file",
+      "file": "14 - Phase 1 Source Report.md",
+      "x": 0,
+      "y": 1440,
+      "width": 1060,
+      "height": 320,
+      "color": "3"
+    },
+    {
+      "id": "native-architecture",
+      "type": "file",
+      "file": "15 - Web and React Native Architecture.md",
+      "x": 0,
+      "y": 1840,
+      "width": 500,
+      "height": 300,
+      "color": "4"
+    },
+    {
+      "id": "phase2-report",
+      "type": "file",
+      "file": "16 - Phase 2 Verification Report.md",
+      "x": 560,
+      "y": 1840,
+      "width": 500,
+      "height": 300,
+      "color": "4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e01",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n01",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e02",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n02",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e03",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n03",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e04",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n04",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e05",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n05",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e06",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n06",
+      "toSide": "top",
+      "label": "context"
+    },
+    {
+      "id": "e07",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n07",
+      "toSide": "top",
+      "label": "execution"
+    },
+    {
+      "id": "e08",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n08",
+      "toSide": "top",
+      "label": "execution"
+    },
+    {
+      "id": "e09",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n09",
+      "toSide": "top",
+      "label": "execution"
+    },
+    {
+      "id": "e10",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n10",
+      "toSide": "top",
+      "label": "execution"
+    },
+    {
+      "id": "e11",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n11",
+      "toSide": "top",
+      "label": "execution"
+    },
+    {
+      "id": "phase1-report-edge",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "phase1-report",
+      "toSide": "top",
+      "label": "latest phase report"
+    },
+    {
+      "id": "native-architecture-edge",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "native-architecture",
+      "toSide": "top",
+      "label": "web and native"
+    },
+    {
+      "id": "phase2-report-edge",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "phase2-report",
+      "toSide": "top",
+      "label": "verified foundation"
+    }
+  ]
+}

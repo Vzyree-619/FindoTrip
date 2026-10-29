@@ -1,0 +1,81 @@
+---
+project: FindoTrip
+date: 2026-10-29
+tags: [findotrip, context, rewrite]
+---
+
+# FindoTrip — Context Wall
+
+> [!abstract] Purpose
+> This vault is the source reference and execution plan for rebuilding FindoTrip as a separate **Rust backend and web frontend** (React Router framework mode, the user-approved Remix upgrade). The old project is a feature reference. It is not live, its URLs and database schema are not compatibility requirements, and its code may be replaced after the replacement passes its phase gates.
+
+## Start here
+
+- [[01 - Scope and Evidence]] — audit scope, counts, confidence, environment, and limitations.
+- [[02 - Functionality Breakdown]] — user roles, domains, actual capabilities, and incomplete features.
+- [[03 - User Journeys and Business Rules]] — workflows and rules to settle before implementation.
+- [[04 - Architecture and Route Boundaries]] — present architecture and clean target boundary.
+- [[05 - Data Model and Database Design]] — current entities and proposed relational design.
+- [[06 - Integrations and Operations]] — payments, media, email, external utilities, deployment.
+- [[07 - Risks and Implementation Gaps]] — evidence-backed defects and capabilities not yet real.
+- [[08 - Rust Architecture Decisions]] — recommended framework, storage, sessions, events, contracts.
+- [[09 - Implementation Plan]] — ordered phases, granular tasks, deliverables, dependencies, gates.
+- [[10 - Proposed API Contract]] — new API resource map, permissions, DTOs, errors, events.
+- [[11 - Validation and Acceptance]] — acceptance scenarios and verification strategy.
+- [[12 - Phase Ledger and Handoff]] — phase status, next instruction, handoff, decisions.
+- [[16 - Phase 2 Verification Report]] — real builds, migrations, checks and the latest handoff.
+- [[15 - Web and React Native Architecture]] — shared API/client and the native authentication contract.
+- [[14 - Phase 1 Source Report]] — source delivered, actual checks and deferred runtime verification.
+- [[13 - Feature Traceability]] — feature IDs mapped to source, phases, and acceptance.
+- [[Context Wall.canvas|Visual context wall]] — navigable Obsidian canvas.
+
+## Project snapshot — 29 October 2026, Asia/Karachi
+
+| Item | Finding |
+|---|---|
+| Source checkout | `/Users/fidaali/FindoTrip` |
+| Backend destination | `/Users/fidaali/Findo Trip Backend` — empty at inspection |
+| Baseline commit | `818d3788f3baeeb5ccb8e23c792178a7897411d3` |
+| Legacy application source | 466 files, 149,952 lines scanned |
+| Candidate route source files | 286; 250 export loaders; 129 export actions |
+| React component files | 117 |
+| Current schema | MongoDB / Prisma; 62 active models, 22 enums, 3,118 schema lines |
+| Current stack | Remix 2 / React 18 / TypeScript / Tailwind / Prisma 6 |
+| Verified target foundation | Axum + Tokio + PostgreSQL + SQLx; React Router framework web app; shared native-compatible API client |
+| Current stage | Phase 2 verified; awaiting Phase 3 instruction |
+
+Counts are source inventory counts, not proof that 286 URLs register or that every page works. The schema excludes the commented legacy `ChatMessage` model. No live database, browser journey, payment gateway, or production deployment was verified.
+
+## What the product actually is
+
+A travel marketplace centered on Pakistan, with accommodations, vehicle rentals, and guided tours. Customers browse and book, providers manage listings and operations, and super administrators approve providers/listings and manage support, finance, moderation, reporting, and platform settings. Room inventory and date pricing are a significant part of the product, as are chat and support. The feature surface is much larger than a booking landing page.
+
+## What the code does not prove
+
+Payment success is simulated in the named Stripe/JazzCash return handlers. Email delivery logs content instead of sending it. Several upload handlers return URLs without storing bytes. Advanced administration includes source/schema drift and mocked measurements. Presence and real-time delivery are process-local. Documentation labels such as “production-ready” are not acceptance evidence.
+
+## Execution update — slow connection
+
+At the user’s earlier request, large installations/builds were deferred. They were authorized and completed in Phase 2, together with the approved web-framework upgrade and shared native client architecture. Phase 1 now delivers foundation **source only**; a new Phase 2 installs dependencies, generates contracts/lockfiles and verifies the apps. Later feature phases shift up by one (identity is Phase 3). There are now 128 implementation tasks across 15 phases. The Phase 1 bootstrap contract/types have now been replaced by compiled exports and generated output. See [[14 - Phase 1 Source Report]] and [[12 - Phase Ledger and Handoff]].
+
+## Rewrite policy
+
+1. Preserve feature intent and useful visual/interaction patterns.
+2. Design new routes, contracts, database tables, and domain services freely.
+3. Keep all persistence, permissions, pricing, booking allocation, and integrations in Rust.
+4. Keep Remix for rendering, routing, forms, browser behavior, and thin API transport.
+5. Build and validate one bounded phase at a time.
+6. Stop after each phase report; the user chooses when to start the next phase.
+7. Remove superseded code only after its replacement is accepted and the source reference is preserved.
+
+## Inventories
+
+- [[Inventories/Route Inventory]] — every candidate route file, exports, inputs, action cases, guards, database calls, dependencies.
+- [[Inventories/Module Inventory]] — server helpers, hooks, models, and context exports.
+- [[Inventories/Data Dictionary]] — every active schema model/enum, fields, defaults, relations, indexes.
+- [[Inventories/Schema Drift]] — database delegates referenced in code but absent from the schema.
+- [[Inventories/Gap Evidence]] — TODO, simulation, and random-data source markers.
+- [[Inventories/Frontend Inventory]] — UI components, hooks, context, browser request paths.
+- [[Inventories/Repository and Test Inventory]] — documentation, infrastructure, scripts, tests, source coverage.
+
+Machine-readable evidence: `Inventories/source-index.json`, `Inventories/census.json`, and `Inventories/repository-index.json`. These support future phase work; they are not a replacement for reviewing implementation behavior.

@@ -1,0 +1,15 @@
+# FindoTrip clean rewrite
+
+The legacy Remix application in `app/` remains a feature reference. New applications are separate:
+
+- Web: [`frontend/README.md`](frontend/README.md), using the user-approved React Router 7 framework-mode upgrade from Remix 2.
+- Rust API: `/Users/fidaali/Findo Trip Backend/README.md`.
+- Shared web/native client: [`packages/api-client/README.md`](packages/api-client/README.md).
+- Obsidian context: [`00 - Context Wall.md`](docs/FindoTrip%20Context%20Vault/00%20-%20Context%20Wall.md).
+- Current handoff: [`12 - Phase Ledger and Handoff.md`](docs/FindoTrip%20Context%20Vault/12%20-%20Phase%20Ledger%20and%20Handoff.md).
+
+Phase 1 delivered source. Phase 2 installed the tools, generated real contracts/locks, built both applications and verified the real API/database/proxies and outage recovery. Native-compatible transport/contracts are prepared; identity, browser/native authentication and provider onboarding are Phase 3, not existing product features.
+
+Run new web commands from `frontend/`, backend commands from its sibling folder. Root npm commands still belong to the legacy app. Existing legacy package manifests/lockfiles and application source remain unchanged. No legacy route compatibility layer or production deployment is assumed.
+
+The user controls phase progression. Read the ledger and stop after each phase report; do not start Phase 3 until instructed.

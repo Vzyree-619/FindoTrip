@@ -1,0 +1,99 @@
+{
+  "phase": 2,
+  "status": "complete",
+  "versions": {
+    "rust": "1.99.1",
+    "cargo": "1.99.1",
+    "axum": "0.8.9",
+    "sqlx": "0.8.6",
+    "postgres": "18.6",
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "react_router": "7.18.5",
+    "vite": "6.4.5",
+    "typescript": "5.8.3",
+    "eslint": "10.13.0",
+    "openapi_typescript": "7.13.0"
+  },
+  "backend": {
+    "tests_passed": 10,
+    "config": 2,
+    "http": 5,
+    "worker_lifecycle": 1,
+    "postgres_integration": 2,
+    "fmt": "passed",
+    "clippy_warnings_denied": "passed",
+    "all_target_check": "passed",
+    "release_bins": "passed",
+    "migrate_twice": "passed",
+    "seed_twice": "passed",
+    "schema_check": "passed",
+    "openapi_export_drift": "passed"
+  },
+  "frontend": {
+    "tests_passed": 11,
+    "transport_config": 9,
+    "proxy_integration": 2,
+    "fresh_locked_offline_install": "passed",
+    "contract_generation_drift": "passed for web/shared copies",
+    "types": "passed",
+    "lint": "passed including shared client",
+    "format": "passed",
+    "production_build": "passed",
+    "npm_audit_advisories": 0,
+    "browser_private_config_scan": "no matches"
+  },
+  "live": {
+    "api_stopped_web_status": 200,
+    "api_stopped_web_unavailable": true,
+    "direct_api": {
+      "status": 200,
+      "database": "up",
+      "request_id_matches": true
+    },
+    "dev_proxy": {
+      "status": 200,
+      "database": "up",
+      "request_id_matches": true
+    },
+    "production_proxy": {
+      "status": 200,
+      "database": "up",
+      "request_id_matches": true
+    },
+    "ssr_5174": "actual API reachable and schema ready",
+    "ssr_3001": "actual API reachable and schema ready",
+    "database_outage_4000": "503 with safe error/request ID",
+    "database_outage_5174": "503 with safe error/request ID",
+    "database_outage_3001": "503 with safe error/request ID",
+    "database_outage_ssr_5174": "API reachable; database not confirmed",
+    "database_outage_ssr_3001": "API reachable; database not confirmed",
+    "database_outage_liveness": 200,
+    "database_recovery": 200,
+    "invalid_production_config": "startup rejected; safe message",
+    "worker_sigterm": "clean exit 0 after observed startup",
+    "authoritative_openapi_drift": "passed",
+    "native_style_real_api": "passed, public endpoints without Cookie/Remix context",
+    "api_sigterm": "clean exit 0",
+    "final_services": {
+      "web": "http://127.0.0.1:5174",
+      "api": "http://127.0.0.1:4000",
+      "postgres": "127.0.0.1:5433",
+      "production_web": "verified and stopped",
+      "worker": "test processes exited"
+    }
+  },
+  "limits": [
+    "No remote CI/push/deployment",
+    "No native app/device build",
+    "Auth/refresh/roles are Phase 3",
+    "Legacy runtime diagnostic optional and not run"
+  ],
+  "git": {
+    "backend_branch": "codex/backend-foundation",
+    "backend_commit": "9ca3c3cb7973a06df193068cdc6f56d87679dc77",
+    "frontend_branch": "codex/web-foundation",
+    "frontend_commit": "See final chat or git log -1; this file is included in that commit",
+    "pushed": false
+  }
+}
