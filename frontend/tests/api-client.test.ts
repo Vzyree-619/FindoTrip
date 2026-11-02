@@ -185,3 +185,81 @@ test("native bearer transport reads current token per request and never sends co
     }),
   );
 });
+
+test("native identity uses JSON bodies, token rotation and safe typed DTOs", async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  let current = "first-access-token";
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    accessToken: () => current,
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), init: init! });
+      return new Response(
+        JSON.stringify({
+          data: {
+            id: "user-id",
+            email: "a@example.test",
+            display_name: "Person",
+            email_verified: true,
+            is_admin: false,
+            capabilities: [],
+            preferences: { language: "en", marketing: false },
+          },
+          request_id: "test-id",
+        }),
+        { headers: { "Content-Type": "application/json" } },
+      );
+    },
+  });
+  await client.updateProfile({
+    display_name: "Person",
+    language: "en",
+    marketing: false,
+  });
+  current = "rotated-access-token";
+  await client.me();
+  assert.equal(calls[0].init.method, "PATCH");
+  assert.equal(calls[0].init.credentials, "omit");
+  assert.equal(JSON.parse(String(calls[0].init.body)).display_name, "Person");
+  assert.equal(
+    new Headers(calls[1].init.headers).get("authorization"),
+    "Bearer rotated-access-token",
+  );
+  assert(!new Headers(calls[1].init.headers).has("cookie"));
+});
+test("web mutation client forwards explicit CSRF token and rejects malformed identity", async () => {
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    cookie: "findotrip_session=test",
+    csrfToken: () => "csrf-token",
+    fetch: async (_url, init) => {
+      assert.equal(
+        new Headers(init?.headers).get("X-CSRF-Token"),
+        "csrf-token",
+      );
+      assert.equal(init?.method, "POST");
+      return new Response(
+        JSON.stringify({
+          data: { message: "Signed out" },
+          request_id: "test-id",
+        }),
+      );
+    },
+  });
+  await client.logout();
+  const malformed = createApiClient({
+    origin: "https://api.example.test",
+    fetch: async () =>
+      new Response(
+        JSON.stringify({
+          data: { id: "missing-required-fields" },
+          request_id: "test-id",
+        }),
+      ),
+  });
+  await assert.rejects(
+    malformed.me(),
+    (e: unknown) =>
+      e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
+  );
+});

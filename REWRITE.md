@@ -8,8 +8,8 @@ The legacy Remix application in `app/` remains a feature reference. New applicat
 - Obsidian context: [`00 - Context Wall.md`](docs/FindoTrip%20Context%20Vault/00%20-%20Context%20Wall.md).
 - Current handoff: [`12 - Phase Ledger and Handoff.md`](docs/FindoTrip%20Context%20Vault/12%20-%20Phase%20Ledger%20and%20Handoff.md).
 
-Phase 1 delivered source. Phase 2 installed the tools, generated real contracts/locks, built both applications and verified the real API/database/proxies and outage recovery. Native-compatible transport/contracts are prepared; identity, browser/native authentication and provider onboarding are Phase 3, not existing product features.
+Phase 1 delivered source. Phase 2 installed the tools, generated real contracts/locks, built both applications and verified the real API/database/proxies and outage recovery. Phase 3 adds real browser/native identity, rotating refresh/revocation, account recovery/profile, provider enrollment and admin approval. See the Phase 3 report for actual test evidence and production-mail/device limits.
 
 Run new web commands from `frontend/`, backend commands from its sibling folder. Root npm commands still belong to the legacy app. Existing legacy package manifests/lockfiles and application source remain unchanged. No legacy route compatibility layer or production deployment is assumed.
 
-The user controls phase progression. Read the ledger and stop after each phase report; do not start Phase 3 until instructed.
+The user controls phase progression. Read the ledger and stop after each phase report; do not start Phase 4 until instructed.

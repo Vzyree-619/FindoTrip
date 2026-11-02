@@ -58,11 +58,92 @@ function isVersion(value: unknown): value is Version {
   );
 }
 
+type Schemas = components["schemas"];
+function isMessage(value: unknown): value is Schemas["MessageResponse"] {
+  return envelope(value) && typeof value.data.message === "string";
+}
+function isMe(value: unknown): value is Schemas["MeResponse"] {
+  return (
+    envelope(value) &&
+    ["id", "email", "display_name"].every(
+      (key) => typeof value.data[key] === "string",
+    ) &&
+    typeof value.data.email_verified === "boolean" &&
+    typeof value.data.is_admin === "boolean" &&
+    Array.isArray(value.data.capabilities) &&
+    value.data.capabilities.every((v) => typeof v === "string") &&
+    object(value.data.preferences) &&
+    typeof value.data.preferences.language === "string" &&
+    typeof value.data.preferences.marketing === "boolean"
+  );
+}
+function isTokens(value: unknown): value is Schemas["TokensResponse"] {
+  return (
+    envelope(value) &&
+    ["access_token", "refresh_token", "session_id"].every(
+      (key) => typeof value.data[key] === "string",
+    ) &&
+    value.data.token_type === "Bearer" &&
+    typeof value.data.expires_in === "number"
+  );
+}
+function list(
+  value: unknown,
+): value is { data: Record<string, unknown>[]; request_id: string } {
+  return (
+    object(value) &&
+    typeof value.request_id === "string" &&
+    Array.isArray(value.data) &&
+    value.data.every(object)
+  );
+}
+function isSessions(value: unknown): value is Schemas["SessionsResponse"] {
+  return (
+    list(value) &&
+    value.data.every(
+      (v) =>
+        ["id", "kind", "device_name", "expires_at", "created_at"].every(
+          (key) => typeof v[key] === "string",
+        ) && typeof v.current === "boolean",
+    )
+  );
+}
+function isEnrollments(
+  value: unknown,
+): value is Schemas["EnrollmentsResponse"] {
+  return (
+    list(value) &&
+    value.data.every(
+      (v) =>
+        [
+          "id",
+          "user_id",
+          "capability",
+          "status",
+          "legal_name",
+          "business_name",
+          "phone",
+          "address",
+          "updated_at",
+        ].every((key) => typeof v[key] === "string") &&
+        Array.isArray(v.history) &&
+        v.history.every(
+          (h) =>
+            object(h) &&
+            ["action", "reason", "at"].every(
+              (key) => typeof h[key] === "string",
+            ),
+        ),
+    )
+  );
+}
+
 export function createApiClient(options: {
   origin: string;
   cookie?: string | null;
   /** Native clients keep short-lived access tokens in memory; refresh belongs to the auth layer. */
   accessToken?: () => string | null;
+  csrfToken?: () => string | null;
   fetch?: Fetch;
   timeoutMs?: number;
 }) {
@@ -86,6 +167,8 @@ export function createApiClient(options: {
   async function request<T>(
     path: string,
     validate: (value: unknown) => value is T,
+    method = "GET",
+    input?: unknown,
   ): Promise<T> {
     // AbortSignal.timeout is unavailable in some native runtimes. AbortController
     // and timers work with standard browser, Node, and React Native fetch adapters.
@@ -99,7 +182,15 @@ export function createApiClient(options: {
       try {
         const token = options.accessToken?.();
         response = await transport(new URL(path, origin).toString(), {
+          method,
+          ...(input !== undefined ? { body: JSON.stringify(input) } : {}),
           headers: {
+            ...(input !== undefined
+              ? { "Content-Type": "application/json" }
+              : {}),
+            ...(options.csrfToken?.()
+              ? { "X-CSRF-Token": options.csrfToken()! }
+              : {}),
             Accept: "application/json",
             ...(options.cookie ? { Cookie: options.cookie } : {}),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -147,6 +238,50 @@ export function createApiClient(options: {
     }
   }
   return {
+    register: (input: components["schemas"]["RegisterInput"]) =>
+      request("/api/v1/auth/register", isMessage, "POST", input),
+    mobileLogin: (input: components["schemas"]["LoginInput"]) =>
+      request("/api/v1/auth/mobile/login", isTokens, "POST", input),
+    mobileRefresh: (token: string) =>
+      request("/api/v1/auth/mobile/refresh", isTokens, "POST", { token }),
+    logout: () => request("/api/v1/auth/logout", isMessage, "POST"),
+    me: () => request("/api/v1/me", isMe),
+    forgotPassword: (email: string) =>
+      request("/api/v1/auth/password/forgot", isMessage, "POST", { email }),
+    resetPassword: (token: string, password: string) =>
+      request("/api/v1/auth/password/reset", isMessage, "POST", {
+        token,
+        password,
+      }),
+    verifyEmail: (token: string) =>
+      request("/api/v1/auth/email/verify", isMessage, "POST", { token }),
+    updateProfile: (input: components["schemas"]["ProfileInput"]) =>
+      request("/api/v1/me", isMe, "PATCH", input),
+    changePassword: (input: components["schemas"]["PasswordInput"]) =>
+      request("/api/v1/me/password", isMessage, "POST", input),
+    deactivate: (password: string) =>
+      request("/api/v1/me/deactivate", isMessage, "POST", { password }),
+    sessions: () => request("/api/v1/me/sessions", isSessions),
+    revokeSession: (sessionId: string) =>
+      request(
+        `/api/v1/me/sessions/${encodeURIComponent(sessionId)}`,
+        isMessage,
+        "DELETE",
+      ),
+    enrollments: () => request("/api/v1/me/enrollments", isEnrollments),
+    saveEnrollment: (input: components["schemas"]["EnrollmentInput"]) =>
+      request("/api/v1/me/enrollments", isEnrollments, "PUT", input),
+    adminEnrollments: () => request("/api/v1/admin/enrollments", isEnrollments),
+    decideEnrollment: (
+      id: string,
+      input: components["schemas"]["DecisionInput"],
+    ) =>
+      request(
+        `/api/v1/admin/enrollments/${encodeURIComponent(id)}/decision`,
+        isMessage,
+        "POST",
+        input,
+      ),
     live: () => request("/api/v1/health/live", isHealth),
     ready: () => request("/api/v1/health/ready", isReady),
     version: () => request("/api/v1/version", isVersion),

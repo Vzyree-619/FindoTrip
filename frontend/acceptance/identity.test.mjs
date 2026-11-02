@@ -1,0 +1,384 @@
+// Explicit integration acceptance: needs both checkouts, compiled backend bins and
+// TEST_DATABASE_ADMIN_URL. Only uniquely named disposable databases are changed.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { spawn, execFileSync } from "node:child_process";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createApiClient } from "../../packages/api-client/src/index.ts";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const backend =
+  process.env.BACKEND_ROOT ?? path.resolve(root, "../../Findo Trip Backend");
+const psql = process.env.PSQL_BIN ?? "psql";
+const adminUrl = process.env.TEST_DATABASE_ADMIN_URL;
+if (!adminUrl)
+  throw new Error(
+    "Set TEST_DATABASE_ADMIN_URL explicitly; this creates/drops disposable databases",
+  );
+const url = new URL(adminUrl);
+const pgEnv = {
+  ...process.env,
+  PGHOST: url.hostname,
+  PGPORT: url.port || "5432",
+  PGUSER: decodeURIComponent(url.username),
+  PGPASSWORD: decodeURIComponent(url.password),
+  PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
+};
+function sql(query) {
+  return execFileSync(psql, ["-X", "-v", "ON_ERROR_STOP=1", "-Atc", query], {
+    env: pgEnv,
+    encoding: "utf8",
+  }).trim();
+}
+async function port() {
+  const s = createServer().listen(0, "127.0.0.1");
+  await once(s, "listening");
+  const n = s.address().port;
+  await new Promise((r) => s.close(r));
+  return n;
+}
+async function stop(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exit = once(child, "exit");
+  child.kill("SIGTERM");
+  const t = setTimeout(() => child.kill("SIGKILL"), 5000);
+  try {
+    await exit;
+  } finally {
+    clearTimeout(t);
+  }
+}
+async function wait(url, child) {
+  for (let i = 0; i < 200; i++) {
+    if (child.exitCode !== null) throw new Error("Acceptance server exited");
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      /* Server is still starting. */
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("Acceptance server did not start");
+}
+for (const mode of ["development", "production"]) {
+  test(
+    `${mode}: real Rust identity, SSR cookies, native auth and enrollment`,
+    { timeout: 120000 },
+    async () => {
+      const name = `findotrip_e2e_${randomUUID().replaceAll("-", "")}`;
+      sql(`CREATE DATABASE ${name}`);
+      const dbUrl = new URL(adminUrl);
+      dbUrl.pathname = `/${name}`;
+      const webOrigin = `http://127.0.0.1:${await port()}`;
+      const apiOrigin = `http://127.0.0.1:${await port()}`;
+      const env = {
+        ...process.env,
+        APP_ENV: "test",
+        DATABASE_URL: dbUrl.toString(),
+        APP_PUBLIC_ORIGIN: webOrigin,
+        WEB_PUBLIC_ORIGIN: webOrigin,
+        PORT: new URL(apiOrigin).port,
+        BIND_HOST: "127.0.0.1",
+        API_INTERNAL_ORIGIN: apiOrigin,
+      };
+      const bins = path.join(backend, "target/debug");
+      const children = [];
+      function start(command, args, options) {
+        const child = spawn(command, args, {
+          ...options,
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+        children.push(child);
+        let logs = "";
+        child.stdout.on("data", (d) => (logs += d));
+        child.stderr.on("data", (d) => (logs += d));
+        child.on("exit", (code) => {
+          if (code && code !== null)
+            process.stderr.write(
+              logs.replaceAll(dbUrl.toString(), "[database]"),
+            );
+        });
+        return child;
+      }
+      const op = (command, email) =>
+        execFileSync(path.join(bins, "identity-admin"), [command, email], {
+          cwd: backend,
+          env,
+          encoding: "utf8",
+        });
+      const mail = (email, kind) => {
+        const messages = JSON.parse(op("mailbox", email));
+        const m = messages.find((m) => m.subject === `FindoTrip ${kind}`);
+        assert(m);
+        assert.equal(m.recipient, email);
+        assert.match(m.body, /single-use/);
+        return m.body.split(/\s+/)[3];
+      };
+      const form = async (route, fields, cookies = "", origin = webOrigin) =>
+        fetch(webOrigin + route, {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            Origin: origin,
+            "Content-Type": "application/x-www-form-urlencoded",
+            ...(cookies ? { Cookie: cookies } : {}),
+          },
+          body: new URLSearchParams(fields),
+        });
+      const publicApi = createApiClient({
+        origin: apiOrigin,
+        timeoutMs: 10000,
+      });
+      try {
+        execFileSync(path.join(bins, "db"), ["migrate"], {
+          cwd: backend,
+          env,
+          stdio: "pipe",
+        });
+        const api = start(path.join(bins, "api"), [], { cwd: backend, env });
+        await wait(apiOrigin + "/api/v1/health/live", api);
+        const args =
+          mode === "production"
+            ? ["server/index.mjs"]
+            : [
+                "node_modules/@react-router/dev/bin.js",
+                "dev",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                new URL(webOrigin).port,
+                "--strictPort",
+              ];
+        const web = start(process.execPath, args, {
+          cwd: root,
+          env: { ...env, PORT: new URL(webOrigin).port, HOST: "127.0.0.1" },
+        });
+        await wait(webOrigin + "/login", web);
+        const email = `${mode}@example.test`;
+        const password = "acceptance password 123";
+        let r = await form("/register", {
+          intent: "register",
+          email,
+          password,
+          display_name: "Acceptance Traveller",
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Check your email/);
+        r = await form("/account", {
+          intent: "verify",
+          token: mail(email, "verify"),
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Email verified/);
+        r = await form("/login", { intent: "login", email, password });
+        assert.equal(r.status, 302);
+        const setCookies = r.headers.getSetCookie();
+        assert.equal(setCookies.length, 2);
+        assert(setCookies.some((c) => c.includes("HttpOnly")));
+        const cookies = setCookies.map((c) => c.split(";")[0]).join("; ");
+        const csrf = setCookies
+          .find((c) => c.startsWith("findotrip_csrf="))
+          .split(";")[0]
+          .split("=")[1];
+        r = await fetch(webOrigin + "/account", {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(r.status, 200);
+        const html = await r.text();
+        assert.match(html, /Welcome, Acceptance Traveller/);
+        assert.match(html, /Signed-in devices/);
+        assert.equal(r.headers.get("cache-control"), "no-store");
+        assert(!html.includes("password_hash"));
+        r = await form(
+          "/account",
+          {
+            intent: "profile",
+            display_name: "Updated Traveller",
+            language: "ur",
+            csrf,
+          },
+          cookies,
+          "https://attacker.test",
+        );
+        // React Router's own origin guard rejects before our 403 action guard.
+        assert.equal(r.status, 400);
+        const unchanged = await fetch(webOrigin + "/api/v1/me", {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(
+          (await unchanged.json()).data.display_name,
+          "Acceptance Traveller",
+        );
+        r = await form(
+          "/account",
+          {
+            intent: "profile",
+            display_name: "Updated Traveller",
+            language: "ur",
+            csrf: "0".repeat(64),
+          },
+          cookies,
+        );
+        assert.equal(r.status, 403);
+        r = await form(
+          "/account",
+          {
+            intent: "profile",
+            display_name: "Updated Traveller",
+            language: "ur",
+            csrf,
+          },
+          cookies,
+        );
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Updated Traveller/);
+        let tokens = (
+          await publicApi.mobileLogin({
+            email,
+            password,
+            device_name: "Acceptance native",
+          })
+        ).data;
+        const native = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => tokens.access_token,
+        });
+        assert.equal(
+          (await native.me()).data.display_name,
+          "Updated Traveller",
+        );
+        const direct = await fetch(webOrigin + "/api/v1/me", {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(direct.status, 200);
+        // Browser proxy preserves separate Set-Cookie headers too.
+        const proxyLogin = await fetch(webOrigin + "/api/v1/auth/login", {
+          method: "POST",
+          headers: { Origin: webOrigin, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        assert.equal(proxyLogin.status, 200);
+        assert.equal(proxyLogin.headers.getSetCookie().length, 2);
+        r = await form(
+          "/providers",
+          {
+            intent: "enroll",
+            csrf,
+            capability: "tour_guide",
+            legal_name: "",
+            business_name: "",
+            phone: "",
+            address: "",
+            submit: "no",
+          },
+          cookies,
+        );
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /draft/);
+        r = await form(
+          "/providers",
+          {
+            intent: "enroll",
+            csrf,
+            capability: "tour_guide",
+            legal_name: "Legal Person",
+            business_name: "Acceptance Tours",
+            phone: "+92 333 1234567",
+            address: "Islamabad address",
+            submit: "yes",
+          },
+          cookies,
+        );
+        assert.equal(r.status, 200);
+        const enrollment = (await native.enrollments()).data[0];
+        assert.equal(enrollment.status, "submitted");
+        await publicApi.register({
+          email: "admin@example.test",
+          password,
+          display_name: "Administrator",
+        });
+        await publicApi.verifyEmail(mail("admin@example.test", "verify"));
+        op("grant-admin", "admin@example.test");
+        const adminTokens = (
+          await publicApi.mobileLogin({ email: "admin@example.test", password })
+        ).data;
+        const admin = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => adminTokens.access_token,
+        });
+        assert.equal(
+          (await admin.adminEnrollments()).data[0].status,
+          "submitted",
+        );
+        r = await form("/login", {
+          intent: "login",
+          email: "admin@example.test",
+          password,
+        });
+        assert.equal(r.status, 302);
+        const ac = r.headers.getSetCookie();
+        const adminCookies = ac.map((c) => c.split(";")[0]).join("; ");
+        const adminCsrf = ac
+          .find((c) => c.startsWith("findotrip_csrf="))
+          .split(";")[0]
+          .split("=")[1];
+        r = await fetch(webOrigin + "/admin", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Acceptance Tours/);
+        r = await form(
+          "/admin",
+          {
+            intent: "decision",
+            id: enrollment.id,
+            decision: "approved",
+            reason: "Acceptance review passed",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Decision recorded/);
+        assert.deepEqual((await native.me()).data.capabilities, ["tour_guide"]);
+        // An installed native client can rotate without any browser Origin/cookie state.
+        tokens = (await publicApi.mobileRefresh(tokens.refresh_token)).data;
+        assert.equal((await native.me()).data.email, email);
+        r = await form("/account", { intent: "logout", csrf }, cookies);
+        assert.equal(r.status, 302);
+        assert.equal(r.headers.getSetCookie().length, 2);
+        assert(r.headers.getSetCookie().every((c) => c.includes("Max-Age=0")));
+        assert.equal(
+          (
+            await fetch(webOrigin + "/api/v1/me", {
+              headers: { Cookie: cookies },
+            })
+          ).status,
+          401,
+        );
+        r = await form("/reset", { intent: "forgot", email });
+        assert.equal(r.status, 200);
+        const reset = mail(email, "reset");
+        r = await form("/reset", {
+          intent: "reset",
+          token: reset,
+          password: "replacement password 456",
+        });
+        assert.equal(r.status, 200);
+        await assert.rejects(native.me(), (e) => e.status === 401);
+        r = await form("/reset", {
+          intent: "reset",
+          token: reset,
+          password: "replacement password 456",
+        });
+        assert.equal(r.status, 401);
+      } finally {
+        for (const child of children.reverse()) await stop(child);
+        sql(`DROP DATABASE ${name} WITH (FORCE)`);
+      }
+    },
+  );
+}

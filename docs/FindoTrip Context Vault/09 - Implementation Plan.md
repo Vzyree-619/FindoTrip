@@ -104,19 +104,21 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** secure identity and role-aware provider enrollment end to end.
 
-- [ ] P03-01 Finalize users, role assignments/provider capability model, profiles, sessions, reset tokens, preferences and audit foundations. Define customer access for providers without duplicate email accounts.
-- [ ] P03-02 Implement normalized-email registration, Argon2id hashing, verification state, browser cookie login/logout and native short-lived bearer access tokens with hashed device-scoped rotating refresh sessions, atomic replay detection/revocation and inactive/suspended account checks.
-- [ ] P03-03 Resolve cookie and bearer transports into one principal/permission model; reject ambiguous credential combinations. Add origin/CSRF protections for cookie credentials, native access without browser Origin requirements, bounded input/body sizes and login/reset rate limits.
-- [ ] P03-04 Implement password change/reset with hashed single-use expiring tokens and atomic consumption. Use test mail delivery adapter and inspect the actual message; avoid account enumeration.
-- [ ] P03-05 Implement current-user/profile/preferences APIs with DTO allowlists. Add reauthentication for sensitive account actions and define account deactivation/retention behavior.
-- [ ] P03-06 Implement property-owner, vehicle-owner and tour-guide onboarding with validated personal/business fields, draft/save/resume and submission states.
-- [ ] P03-07 Implement basic admin approval/request-changes/rejection for provider enrollment, preserving decision history; bootstrap initial admin via dev/operations CLI.
-- [ ] P03-08 Build frontend login/register/reset/profile/onboarding pages and role navigation, including session expiry and denied-access states.
-- [ ] P03-09 Add browser/native auth, refresh rotation/replay/revocation and permission integration tests across every role and cross-owner attempts. Verify SSR receives session state, multiple `Set-Cookie` handling, logout and CSRF rejection.
+- [x] P03-01 Finalize users, role assignments/provider capability model, profiles, sessions, reset tokens, preferences and audit foundations. Define customer access for providers without duplicate email accounts.
+- [x] P03-02 Implement normalized-email registration, Argon2id hashing, verification state, browser cookie login/logout and native short-lived bearer access tokens with hashed device-scoped rotating refresh sessions, atomic replay detection/revocation and inactive/suspended account checks.
+- [x] P03-03 Resolve cookie and bearer transports into one principal/permission model; reject ambiguous credential combinations. Add origin/CSRF protections for cookie credentials, native access without browser Origin requirements, bounded input/body sizes and login/reset rate limits.
+- [x] P03-04 Implement password change/reset with hashed single-use expiring tokens and atomic consumption. Use test mail delivery adapter and inspect the actual message; avoid account enumeration.
+- [x] P03-05 Implement current-user/profile/preferences APIs with DTO allowlists. Add reauthentication for sensitive account actions and define account deactivation/retention behavior.
+- [x] P03-06 Implement property-owner, vehicle-owner and tour-guide onboarding with validated personal/business fields, draft/save/resume and submission states.
+- [x] P03-07 Implement basic admin approval/request-changes/rejection for provider enrollment, preserving decision history; bootstrap initial admin via dev/operations CLI.
+- [x] P03-08 Build frontend login/register/reset/profile/onboarding pages and role navigation, including session expiry and denied-access states.
+- [x] P03-09 Add browser/native auth, refresh rotation/replay/revocation and permission integration tests across every role and cross-owner attempts. Verify SSR receives session state, multiple `Set-Cookie` handling, logout and CSRF rejection.
 
 **Integration policy:** password reset uses a real test inbox or captured test transport. OAuth and full MFA can follow in Phase 12; they are not silently claimed in Phase 3.
 
 **Acceptance:** each persona can register/login and see only permitted areas; provider draft resumes; admin decisions persist; inactive users cannot mutate; reset token cannot be replayed; sensitive fields never appear in API payloads; forged role/user IDs do not grant access.
+
+**Verified outcome:** Phase 3 complete; see [[17 - Phase 3 Identity Report]] for implemented identity policies, all 34 checks/tests, exact scope and remaining production/mobile gates. Stop before Phase 4.
 
 ## Phase 4 — Catalog, listing lifecycle, media and discovery
 

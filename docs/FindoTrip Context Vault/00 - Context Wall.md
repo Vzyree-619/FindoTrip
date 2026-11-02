@@ -23,7 +23,8 @@ tags: [findotrip, context, rewrite]
 - [[10 - Proposed API Contract]] — new API resource map, permissions, DTOs, errors, events.
 - [[11 - Validation and Acceptance]] — acceptance scenarios and verification strategy.
 - [[12 - Phase Ledger and Handoff]] — phase status, next instruction, handoff, decisions.
-- [[16 - Phase 2 Verification Report]] — real builds, migrations, checks and the latest handoff.
+- [[17 - Phase 3 Identity Report]] — implemented accounts/native auth/provider enrollment, verification and latest handoff.
+- [[16 - Phase 2 Verification Report]] — foundation installation/runtime verification snapshot.
 - [[15 - Web and React Native Architecture]] — shared API/client and the native authentication contract.
 - [[14 - Phase 1 Source Report]] — source delivered, actual checks and deferred runtime verification.
 - [[13 - Feature Traceability]] — feature IDs mapped to source, phases, and acceptance.
@@ -42,9 +43,9 @@ tags: [findotrip, context, rewrite]
 | Current schema | MongoDB / Prisma; 62 active models, 22 enums, 3,118 schema lines |
 | Current stack | Remix 2 / React 18 / TypeScript / Tailwind / Prisma 6 |
 | Verified target foundation | Axum + Tokio + PostgreSQL + SQLx; React Router framework web app; shared native-compatible API client |
-| Current stage | Phase 2 verified; awaiting Phase 3 instruction |
+| Current stage | Phase 3 identity/provider enrollment complete; awaiting Phase 4 instruction |
 
-Counts are source inventory counts, not proof that 286 URLs register or that every page works. The schema excludes the commented legacy `ChatMessage` model. No live database, browser journey, payment gateway, or production deployment was verified.
+Counts are source inventory counts, not proof that 286 URLs register or that every page works. The schema excludes the commented legacy `ChatMessage` model. That original static audit did not verify a live database/browser journey/payment gateway/deployment. Later rewrite reports record actual local API/database/browser checks; no payment gateway or production deployment is claimed.
 
 ## What the product actually is
 
@@ -63,7 +64,7 @@ At the user’s earlier request, large installations/builds were deferred. They 
 1. Preserve feature intent and useful visual/interaction patterns.
 2. Design new routes, contracts, database tables, and domain services freely.
 3. Keep all persistence, permissions, pricing, booking allocation, and integrations in Rust.
-4. Keep Remix for rendering, routing, forms, browser behavior, and thin API transport.
+4. Keep the user-approved React Router framework frontend for rendering, routes, forms, browser behavior and thin API transport.
 5. Build and validate one bounded phase at a time.
 6. Stop after each phase report; the user chooses when to start the next phase.
 7. Remove superseded code only after its replacement is accepted and the source reference is preserved.
@@ -79,3 +80,7 @@ At the user’s earlier request, large installations/builds were deferred. They 
 - [[Inventories/Repository and Test Inventory]] — documentation, infrastructure, scripts, tests, source coverage.
 
 Machine-readable evidence: `Inventories/source-index.json`, `Inventories/census.json`, and `Inventories/repository-index.json`. These support future phase work; they are not a replacement for reviewing implementation behavior.
+
+## Current execution — 2 November 2026
+
+Phase 3 implements browser sessions/CSRF, native opaque login/refresh/replay revocation, verification/reset, profiles/preferences, session management and three provider-enrollment/admin decision flows. The shared client and generated contracts serve web and future native UI. All 34 backend/web/integration tests pass; see [[17 - Phase 3 Identity Report]] for evidence and limits. Production real-mail/retention and actual mobile device builds remain explicit later gates. Both repositories receive local commits. Stop before Phase 4.

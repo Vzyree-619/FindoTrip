@@ -86,3 +86,7 @@ Keep `/api/v1` stable. Prefer additive optional fields; do not rename/remove fie
 Mobile token refresh must be coordinated so concurrent calls do not consume a rotating refresh token twice. Mutating operations retain their idempotency key across retries. Network reconnect/refresh behavior must not silently duplicate a booking, charge or message. Token refresh failure prompts reauthentication without discarding an already confirmed server-side operation.
 
 API contracts are separate from web page routes and platform UI components. React Router handles the approved web framework; React Native needs its own views/navigation but shares API DTOs, auth principles, validation contracts and server-side domain rules. The existence of a shared TypeScript transport is not a claim that the web's React DOM components can run unchanged on mobile.
+
+## Implemented Phase 3 update — 2 November 2026
+
+The browser cookie/CSRF principal, native opaque login/rotating refresh/replay revocation, session ownership, reset and provider capability checks described as future work above are now implemented. The earlier sections preserve the foundation design rationale; read [[17 - Phase 3 Identity Report]] and backend `docs/identity-contract.md` for authoritative endpoint names, lifetimes, concurrency/lost-response rules and limits. The shared client now exposes these operations. OAuth/PKCE, actual iOS/Android application builds/storage/networking and production real-mail/retention remain later gates.

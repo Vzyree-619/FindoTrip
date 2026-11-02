@@ -6,7 +6,7 @@ tags: [findotrip, planning, rewrite]
 
 # Proposed API Contract
 
-Status: contract design outline for a **new API**, not existing endpoints and not a complete OpenAPI file. Existing route URLs may be discarded. Phase 1 defines conventions; each domain phase freezes request/response schemas before implementing handlers/client calls.
+Status: initial design outline for a **new API**, not a complete OpenAPI file. Phase 3 identity is now implemented with concrete paths/DTOs in the compiled Rust contract; see [[17 - Phase 3 Identity Report]] and backend `docs/identity-contract.md`. The identity table below preserves the earlier proposal and is not the implementation authority. Existing route URLs may be discarded. Phase 1 defines conventions; each domain phase freezes request/response schemas before implementing handlers/client calls.
 
 ## Conventions
 

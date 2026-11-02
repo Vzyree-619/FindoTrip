@@ -11,7 +11,7 @@ const api = createApiClient({
 const status = await api.live();
 ```
 
-The current endpoints are public foundation health/version endpoints only. The client can transport a bearer token, but **backend bearer authentication and refresh endpoints are Phase 3 work**, not an existing capability. Web SSR can pass an explicit cookie instead. Selecting cookie and bearer transports together is rejected; native bearer requests omit ambient cookies.
+Phase 3 implements registration, native login/refresh, current user/profile, password reset/change, device revocation, provider applications and admin decisions, alongside health/version calls. These are backed by real Rust identity endpoints. Web SSR can pass an explicit cookie instead. Selecting cookie and bearer transports together is rejected; native bearer requests omit ambient cookies.
 
 Token acquisition/refresh/revocation belongs to the auth layer. Never embed a client secret or save refresh tokens in AsyncStorage. A future native app should use the platform's secure credential storage. The package never persists or logs credentials and does not automatically retry mutations or refresh tokens.
 
@@ -20,3 +20,28 @@ Token acquisition/refresh/revocation belongs to the auth layer. Never embed a cl
 Development currently imports the package's TypeScript source directly. A future mobile workspace can link it as a local dependency and configure Metro watch folders/resolution; actual iOS/Android builds and device networking are part of mobile-app acceptance, not proven by a web build. A release package/build pipeline can be added when that app exists.
 
 Native fetch adapters must implement abort signals and must reject redirects **before** forwarding credentials to another origin. Node/browser tests exercise this requirement; native fetch behavior is platform-dependent and needs device tests or a native adapter with redirects disabled. Production API endpoints must not redirect authenticated requests. Use a reachable HTTPS API origin on devices, not the development computer's loopback address.
+
+## Native authentication lifecycle
+
+Use an unauthenticated client for registration, native login, verification/reset and refresh, and a separate authenticated client for protected APIs:
+
+```ts
+const auth = createApiClient({ origin: apiOrigin });
+let pair = (
+  await auth.mobileLogin({ email, password, device_name: "My phone" })
+).data;
+const api = createApiClient({
+  origin: apiOrigin,
+  accessToken: () => pair.access_token,
+});
+const profile = await api.me();
+// Coordinate exactly one refresh request per device. Persist the NEW refresh token securely.
+pair = (await auth.mobileRefresh(pair.refresh_token)).data;
+await api.logout(); // revokes this device family; clear local credentials too
+```
+
+Access expires after 10 minutes; the device family after 30 days absolute. Refresh rotates both tokens; old access is retired. Reuse of a consumed refresh token revokes the whole device family, including the winning response in a concurrent refresh race. There is no lost-response retry grace period: prompt for sign-in if the response is lost. The package does not coordinate refresh or persist either token; those responsibilities belong to the future native application. Only perform automatic retries where a documented operation/idempotency contract permits them.
+
+Web SSR may supply a `cookie` and `csrfToken` getter; cookie mutations also need an exact configured Origin, so the web server uses its dedicated fixed-origin action adapter and forwards separate Set-Cookie values. This generic native client deliberately does not manufacture browser Origin headers. Browser UI talks through its web action/proxy. Unknown identity enum values remain strings so future native UI can present a fallback.
+
+See the backend `docs/identity-contract.md` and vault `17 - Phase 3 Identity Report.md` for endpoint details, permission/retention decisions, limits and test results. The contract does not promise an OAuth, MFA, production mail, booking or mobile UI implementation yet.

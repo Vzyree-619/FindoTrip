@@ -18,7 +18,8 @@
     "api:generate": "node scripts/generate-contract.mjs",
     "api:check": "node scripts/check-contract.mjs",
     "api:import": "node scripts/import-contract.mjs",
-    "test:proxy": "node --test integration/*.test.mjs"
+    "test:proxy": "node --test integration/*.test.mjs",
+    "test:identity": "node --test acceptance/identity.test.mjs"
   },
   "dependencies": {
     "express": "^4.21.2",

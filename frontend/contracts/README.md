@@ -10,4 +10,4 @@ npm run api:generate
 npm run api:check
 ```
 
-Backend CI checks compiled Rust export drift. Frontend CI checks generated type drift for web and shared/native use. Authentication scheme metadata describes the Phase 3 cookie/native-bearer design; it does not implement login/refresh endpoints. Current implemented routes are public health/readiness/version only.
+Backend CI checks compiled Rust export drift. Frontend CI checks generated type drift for web and shared/native use. Phase 3 now documents implemented browser/native identity, rotating refresh, account/session operations and provider enrollment/review with concrete DTOs and safe error envelopes. Public health/readiness/version remain available. Read the backend identity contract for Origin/CSRF, token lifetime/replay, mail and production limits.

@@ -31,9 +31,12 @@ export default function Foundation() {
             alt="FindoTrip"
             className="h-10 w-auto"
           />
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-forest">
-            Development workspace
-          </span>
+          <a
+            href="/account"
+            className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-forest"
+          >
+            Your account
+          </a>
         </div>
       </header>
       <main id="main" className="mx-auto max-w-6xl px-6 py-14 md:py-20">
@@ -52,8 +55,9 @@ export default function Foundation() {
         </div>
         <div className="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
           <strong>Foundation verification.</strong> This page reports the live
-          API and database connection. Accounts, bookings, and mobile
-          authentication arrive in later phases.
+          API and database connection. Account access and provider enrollment
+          are now available through Your account. Bookings arrive in later
+          phases.
         </div>
         <section
           className="mt-8 grid gap-5 md:grid-cols-3"
@@ -111,7 +115,7 @@ export default function Foundation() {
           <div>
             <h2 className="text-lg font-semibold">Built in phases</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
-              This foundation introduces no authentication or booking shortcuts.
+              Account access and provider enrollment use the shared Rust API.
               Each feature will be implemented and verified in its own phase.
             </p>
           </div>

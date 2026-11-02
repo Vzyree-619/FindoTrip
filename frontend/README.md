@@ -31,14 +31,14 @@ Start the backend and database using the backend README. The frontend still rend
 `API_INTERNAL_ORIGIN` is deployment-controlled and must be an HTTP(S) origin without credentials/path/query/fragment. Default: `http://127.0.0.1:4000`. Vite reads `.env` and aligns its SSR process with its proxy target. Production environment must be set explicitly:
 
 ```sh
-API_INTERNAL_ORIGIN=http://127.0.0.1:4000 PORT=3001 npm start
+API_INTERNAL_ORIGIN=http://127.0.0.1:4000 WEB_PUBLIC_ORIGIN=http://127.0.0.1:3001 PORT=3001 npm start
 ```
 
-Both servers bind loopback by default. Browser `/api/v1` requests are proxied to Rust in development and production. SSR forwards Cookie only to the fixed configured API origin and rejects redirects. No database/gateway/storage secret is used in this app. TLS/deployment and actual identity features remain later phases.
+Both servers bind loopback by default. Browser `/api/v1` requests are proxied to Rust in development and production. SSR forwards Cookie only to the fixed configured API origin and rejects redirects. No database/gateway/storage secret is used in this app. Account/identity and enrollment features are implemented in Phase 3. TLS/production deployment remains a later phase. Set backend `APP_PUBLIC_ORIGIN` and frontend `WEB_PUBLIC_ORIGIN` to the same exact browser origin, including port. A preview on port 3001 requires changing/restarting the backend origin too; multiple simultaneous browser origins are deliberately not enabled.
 
 ## Shared API client and contract workflow
 
-`app/lib/api-client.ts` reexports `../packages/api-client/src/index.ts`. That package uses standard fetch/URL/AbortController/timers and generated TypeScript types, with no React/Remix/Node-specific runtime imports. It supports web SSR cookies OR a native access-token getter, rejects mixing them, and keeps no credential storage. Backend login/refresh and authorization are Phase 3 work.
+`app/lib/api-client.ts` reexports `../packages/api-client/src/index.ts`. That package uses standard fetch/URL/AbortController/timers and generated TypeScript types, with no React/Remix/Node-specific runtime imports. It supports web SSR cookies OR a native access-token getter, rejects mixing them, and keeps no credential storage. Backend browser/native login, rotating refresh and authorization are implemented. SSR web actions use a dedicated fixed-origin transport that preserves individual Set-Cookie headers and forwards the session-bound CSRF token.
 
 Rust DTOs/routes → backend OpenAPI export → frontend snapshot → both generated type copies:
 
@@ -61,3 +61,20 @@ Export the authoritative backend contract first. `BACKEND_OPENAPI_PATH` override
 Phase 2 adds actual Rust/PostgreSQL runtime checks separately and records results in the Obsidian phase ledger/report. Native package structure is prepared, but no iOS/Android app is built here. See the shared package README and `15 - Web and React Native Architecture.md` for native credential storage, PKCE, device networking and actual mobile acceptance requirements.
 
 Root legacy TypeScript/ESLint inputs exclude `frontend` and `packages`; this app has independent package/config/build inputs. Frontend CI runs from this directory, with the shared package checked out alongside it.
+
+## Phase 3 account and provider pages
+
+`/login`, `/register`, `/reset`, `/account`, `/providers` and `/admin` are web routes backed by the same Rust identity domain used by native clients. They cover profile/preferences, verification/reset, password change/deactivation, active devices, provider drafts/submission and admin review. Role navigation uses the backend principal; hiding navigation never replaces backend authorization. Account loaders/actions are no-store, form bodies are bounded at 16 KiB, and submitted fields are allowlisted.
+
+Development email is captured in PostgreSQL and inspectable only through the backend CLI (`identity-admin mailbox <email>`); no HTTP endpoint exposes mail tokens. Register and verify an account, then use `identity-admin grant-admin <email>` to bootstrap an administrator. There are no default credentials. Password reset/change revokes all sessions. Production identity startup refuses the captured-mail adapter pending real delivery configuration.
+
+Full cross-repository acceptance (requires this frontend's production build, the sibling backend's debug bins, and PostgreSQL):
+
+```sh
+TEST_DATABASE_ADMIN_URL=postgres://findotrip:findotrip_local@127.0.0.1:5433/postgres \
+PSQL_BIN=/opt/homebrew/opt/postgresql@18/bin/psql npm run test:identity
+```
+
+`BACKEND_ROOT` overrides the sibling source directory. On other hosts use `PSQL_BIN=psql` or its installed path. These two acceptance tests create/drop uniquely named disposable databases and spawn actual Rust and development/production frontend servers on temporary loopback ports. They inspect real captured messages, login/SSR cookie handling, profile/CSRF, provider submission/admin forms, direct native rotation, logout/reset and replay. Backend runs with `APP_ENV=test`; this is not a claim of production backend/mail readiness. Standalone frontend CI cannot run the cross-repository check until a backend remote checkout is configured; it runs the unit/proxy checks and contract/build gates. Backend CI runs the real PostgreSQL identity integration tests independently.
+
+Current verified suite: 11 frontend/shared unit tests, two proxy tests and two real-backend acceptance journeys. Eight isolated backend identity tests cover negative/concurrent cases separately. No iOS/Android app has been built; future device acceptance is still required.
