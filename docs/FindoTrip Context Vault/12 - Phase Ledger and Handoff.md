@@ -8,7 +8,7 @@ tags: [findotrip, planning, rewrite]
 
 ## Current state
 
-**Phases 0–4 complete. Stop before Phase 5; wait for user instruction.**
+**Phases 0–4 complete. Phase 5 started on user continuation; implementation and verification are incomplete.**
 
 Read [[18 - Phase 4 Catalog Report]] for current behavior, verification and storage/deployment limits. [[17 - Phase 3 Identity Report]] and [[16 - Phase 2 Verification Report]] preserve the earlier handoffs. Backend `docs/identity-contract.md` and `docs/catalog-contract.md` are the implemented runbooks; compiled OpenAPI and both generated web/native DTO copies are current.
 
@@ -53,7 +53,7 @@ Implemented: browser/native identity and recovery, provider enrollment, three ty
 | 2 | Install/build/runtime verification | Complete |
 | 3 | Browser/native identity/provider enrollment | Complete |
 | 4 | Catalog/media/discovery | Complete |
-| 5 | Inventory/pricing/calendars | Next; waiting for user |
+| 5 | Inventory/pricing/calendars | In progress: pricing/time primitives implemented; inventory/API/UI pending |
 | 6 | Booking lifecycle | Planned |
 | 7 | Payments/refunds/finance | Planned |
 | 8 | Customer workspace/reviews | Planned |
@@ -84,3 +84,7 @@ Suggested continuation: **Start Phase 5.** Report actual results, commit both re
 ## Local Git handoff
 
 Backend: `codex/backend-foundation`. Web/shared/vault: `codex/web-foundation`. Phase 3 baselines were `b87286d` and `915e662`. Backend Phase 4 commit is `c6f33be13fddbc9cce4b3a40fb3b4a94fa079074`. Both Phase 4 commit IDs are reported in the final chat and `git log -1`, avoiding self-referential hashes in committed reports. No push has been performed.
+
+## Active Phase 5 handoff
+
+Read [[19 - Phase 5 Inventory and Pricing Decisions]] before implementation. Both worktrees were clean at the start of this phase. Domain/transaction/quote decisions and pure pricing/time primitives are implemented. Ten library tests (nine new) and strict Clippy pass. No persisted inventory, live availability, allocation, quote endpoint or web integration is claimed yet. All Phase 5 task checkboxes remain incomplete. Continue the implementation sequence in that note; do not start Phase 6 or report this phase complete.
