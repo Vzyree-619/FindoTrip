@@ -169,6 +169,24 @@
       "width": 500,
       "height": 300,
       "color": "5"
+    },
+    {
+      "id": "n19",
+      "type": "file",
+      "file": "19 - Phase 5 Inventory and Pricing Decisions.md",
+      "x": 1120,
+      "y": 2160,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n20",
+      "type": "file",
+      "file": "20 - Phase 5 Verification Report.md",
+      "x": 0,
+      "y": 2520,
+      "width": 500,
+      "height": 280
     }
   ],
   "edges": [
@@ -296,6 +314,20 @@
       "fromNode": "n17",
       "fromSide": "bottom",
       "toNode": "n18",
+      "toSide": "top"
+    },
+    {
+      "id": "wall-n19",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n19",
+      "toSide": "top"
+    },
+    {
+      "id": "wall-n20",
+      "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n20",
       "toSide": "top"
     }
   ]

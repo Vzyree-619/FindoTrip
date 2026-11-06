@@ -148,14 +148,14 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** one capacity model and one quote engine for every service.
 
-- [ ] P05-01 Freeze service date/time/timezone conventions, stay half-open date ranges, vehicle turnaround and shared/private tour rules using fixtures.
-- [ ] P05-02 Implement canonical room-night capacity/blocks and restrictions, including units, min/max stay and deterministic locking order. Define safe capacity-reduction behavior.
-- [ ] P05-03 Implement vehicle availability intervals with overlap constraints and buffers, and tour departures with seat capacity and guide scheduling rules.
-- [ ] P05-04 Implement base rates, property/room-scoped daily overrides, seasonal weekday/priority rules, event multipliers, eligibility discounts, fees/tax policy and explicit integer rounding.
-- [ ] P05-05 Implement price quotes with expiry/version, immutable itemized snapshots and validated requested options. Ignore/reject submitted total prices.
-- [ ] P05-06 Implement provider/admin date and bulk-edit commands, price/availability calendars, alternative-date suggestions and date-aware catalog filtering.
-- [ ] P05-07 Build frontend availability picker/calendar, pricing breakdown and provider inventory/pricing controls. Clearly show not configured, blocked, sold out and changed price states.
-- [ ] P05-08 Add invariant/property tests for date ranges, cross-property pricing isolation, tie-breaking, rounding, stay restrictions, capacity constraints and DST/timezone boundaries.
+- [x] P05-01 Freeze service date/time/timezone conventions, stay half-open date ranges, vehicle turnaround and shared/private tour rules using fixtures.
+- [x] P05-02 Implement canonical room-night capacity/blocks and restrictions, including units, min/max stay and deterministic locking order. Define safe capacity-reduction behavior.
+- [x] P05-03 Implement vehicle availability intervals with overlap constraints and buffers, and tour departures with seat capacity and guide scheduling rules.
+- [x] P05-04 Implement base rates, property/room-scoped daily overrides, seasonal weekday/priority rules, event multipliers, eligibility discounts, fees/tax policy and explicit integer rounding.
+- [x] P05-05 Implement price quotes with expiry/version, immutable itemized snapshots and validated requested options. Ignore/reject submitted total prices.
+- [x] P05-06 Implement provider/admin date and bulk-edit commands, price/availability calendars, alternative-date suggestions and date-aware catalog filtering.
+- [x] P05-07 Build frontend availability picker/calendar, pricing breakdown and provider inventory/pricing controls. Clearly show not configured, blocked, sold out and changed price states.
+- [x] P05-08 Add invariant/property tests for date ranges, cross-property pricing isolation, tie-breaking, rounding, stay restrictions, capacity constraints and DST/timezone boundaries.
 
 **Acceptance:** quote totals are reproducible; another property cannot affect a quote; back-to-back stays/vehicles obey intervals; changing capacity cannot invalidate existing allocation silently; calendar and search agree; failed bulk edits have defined atomic behavior.
 

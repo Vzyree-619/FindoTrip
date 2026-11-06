@@ -1,0 +1,54 @@
+{
+  "phase": 5,
+  "date": "2026-11-06",
+  "timezone": "Asia/Karachi",
+  "status": "complete",
+  "backend_commit": "60bed86c64bd9b3d21d2742b494c45862eebc684",
+  "schema_version": 4,
+  "tests": {
+    "backend_default": 19,
+    "backend_database_opt_in": 2,
+    "backend_identity_opt_in": 8,
+    "backend_catalog_opt_in": 6,
+    "backend_inventory_opt_in": 5,
+    "frontend_shared_unit": 15,
+    "frontend_proxy_modes": 2,
+    "real_backend_frontend_acceptance_modes": 2,
+    "total_passed": 59
+  },
+  "passed_gates": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --locked --all-targets --all-features -- -D warnings",
+    "cargo test --locked",
+    "TEST_DATABASE_ADMIN_URL=<loopback disposable admin URL> cargo test --locked --test database --test identity --test catalog --test inventory -- --ignored",
+    "cargo build --locked --release --bins",
+    "release export-openapi matches checked-in contract",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run format:check",
+    "npm test",
+    "npm run api:check",
+    "npm run build",
+    "npm run test:proxy",
+    "TEST_DATABASE_ADMIN_URL=<loopback disposable admin URL> npm run test:identity",
+    "local migration, additive inventory fixtures, schema-4 readiness",
+    "browser real available/blocked room-night calendar",
+    "vault link/canvas/task validation",
+    "git diff --check"
+  ],
+  "evidence": [
+    "Evidence/phase-5-calendar.png"
+  ],
+  "limitations": [
+    "Quotes do not reserve inventory; holds/bookings are Phase 6.",
+    "Actual React Native app and device acceptance remain future work.",
+    "Production mail and real cloud bucket acceptance remain future gates.",
+    "No push, deployment, real payments or cloud resource creation."
+  ],
+  "review": {
+    "api": "http://127.0.0.1:4000",
+    "frontend": "http://127.0.0.1:5174",
+    "driver": "local durable media"
+  },
+  "verification_note": "Localhost tests need sandbox network permission; explicit disposable database environment was supplied for final passing acceptance runs. Earlier missing-env/sandbox-denied invocations were rerun successfully."
+}

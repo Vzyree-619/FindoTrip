@@ -7,3 +7,7 @@ Start with [[00 - Context Wall]] or [[Context Wall.canvas]]. Read [[09 - Impleme
 This is a repository-local vault, versioned with the project. Phases 0–4 are complete: analysis, foundations/runtime, browser/native identity, provider enrollment, catalog/listing lifecycle and media/discovery. The user approved React Router framework mode and future React Native support. See [[18 - Phase 4 Catalog Report]] and the phase ledger. Wait before starting Phase 5.
 
 Generated inventories can be refreshed from the repository's tracked source with `python3 "docs/FindoTrip Context Vault/Tools/rebuild-inventories.py"`. This refreshes only the original core generated inventories; frontend/repository indexes and narrative findings are baseline artifacts and need separate review when code changes. Do not treat heuristic output as runtime verification.
+
+## Latest completed phase
+
+[[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, provider/customer calendars, date search and 59 automated checks. Phase 6 awaits user authorization.

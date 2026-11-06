@@ -53,3 +53,7 @@ The client now exposes `catalog`, `listing`, `provider`, owned listing reads/cre
 Upload metadata includes purpose, declared MIME and byte size. Send raw bytes exactly once, then complete validation. Attach only your completed listing images; private provider PDFs remain separate and access-controlled. No DOM File object or bucket secret enters the backend contract. Use an appropriate request timeout for image/storage latency (the web upload control uses 30 seconds); the package does not automatically retry mutations or refresh credentials.
 
 Listing writes/commands require `expected_revision`. Edits invalidate publication/approval. Read the backend catalog contract for visibility, limits, numbered pagination, rating absence and S3/local storage policy. Actual native byte-adapter/device tests remain required; the Node transport test proves standard fetch Uint8Array handling, not every iOS/Android networking implementation.
+
+## Inventory and quotes (Phase 5)
+
+Methods: `inventoryConfig`, `configureInventory`, `providerCalendar`, `inventoryResources`, `calendar`, `availability`, `alternatives`, `searchAvailability`, `createQuote`, `quote`. Requests use generated DTOs; UTC RFC3339 instants work for native clients. Prices are minor-unit decimal strings. Owned immutable quotes expire after five minutes and report configuration changes. A quote is not a reservation. `ApiResponseError` preserves safe status/code/request IDs, including owner-only expired quote status 410.

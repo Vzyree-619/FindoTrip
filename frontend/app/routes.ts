@@ -2,6 +2,10 @@ import { index, route, type RouteConfig } from "@react-router/dev/routes";
 export default [
   index("routes/catalog.tsx", { id: "home" }),
   route("status", "routes/_index.tsx"),
+  route("date-search", "routes/date-search.tsx"),
+  ...["inventory/:id", "availability/:id", "quotes/:quoteId"].map((path) =>
+    route(path, "routes/inventory.tsx", { id: path }),
+  ),
   ...[
     "catalog",
     "listings/:id",

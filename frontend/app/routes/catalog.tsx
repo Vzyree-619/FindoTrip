@@ -298,6 +298,7 @@ function Nav({ admin }: { admin: boolean }) {
         FindoTrip
       </Link>
       <Link to="/catalog">Explore</Link>
+      <Link to="/date-search">Search dates</Link>
       <Link to="/manage">My listings</Link>
       <Link to="/providers">Provider enrollment</Link>
       <Link to="/account">Account</Link>
@@ -843,7 +844,8 @@ function Editor({
         <button>Save listing draft</button>
         <p>
           Editing an approved listing removes publication and requires review
-          again. Dates, availability and bookable quotes come later.
+          again. Date availability is managed in Inventory and pricing; quotes
+          do not reserve capacity.
         </p>
       </Form>
     </>
@@ -871,8 +873,15 @@ function Detail({ l }: { l: Listing }) {
       <p className="my-4 text-xl font-semibold">
         {l.currency} {price(l.rate_minor)} base rate
       </p>
+      <Link
+        className="my-5 block rounded-lg bg-forest p-4 text-white"
+        to={`/availability/${l.id}`}
+      >
+        Check dates and get a quote
+      </Link>
       <p className="notice mb-6">
-        Date-based availability and final pricing are not configured yet.
+        Check the calendar for configured date availability and an expiring
+        price quote.
       </p>
       <p>Facilities: {l.amenities.join(", ") || "None specified"}</p>
       <Link className="my-5 inline-block underline" to={`/hosts/${l.owner_id}`}>
@@ -1062,6 +1071,12 @@ export default function Catalog() {
                   {page.items.map((l) => (
                     <section key={l.id} className="account-card">
                       <h2>{l.title}</h2>
+                      <Link
+                        to={`/inventory/${l.id}`}
+                        className="my-3 inline-block underline"
+                      >
+                        Inventory and pricing
+                      </Link>
                       <p>
                         {l.kind} · {l.status} · Revision {l.revision}
                       </p>
@@ -1155,8 +1170,8 @@ export default function Catalog() {
                   </button>
                 </Form>
                 <p className="mb-5">
-                  {page.total} published listings · Base rates only; no date
-                  availability yet.
+                  {page.total} published listings · Base rates shown. Check
+                  dates for current availability and a complete quote.
                 </p>
                 {page.items.length ? (
                   <Cards items={page.items} />

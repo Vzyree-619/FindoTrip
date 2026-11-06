@@ -6,7 +6,7 @@ tags: [findotrip, inventory, pricing, implementation]
 
 # Phase 5 — Inventory and pricing decisions
 
-Status: started; implementation and verification remain incomplete. Do not mark Phase 5 complete or start Phase 6 from this note.
+Status: implemented and verified. Read [[20 - Phase 5 Verification Report]] for the final behavior and acceptance evidence. The checkpoint sequence below is historical; all P05 tasks are complete. Phase 6 requires the next user instruction.
 
 ## Domain boundaries
 
@@ -70,12 +70,12 @@ Back-to-back intervals and buffered overlaps; room-night min/max stay; private/s
 
 See [[09 - Implementation Plan]] P05-01 through P05-08. These decisions are implementation defaults for this non-live rewrite; commercial tax/fee rules must remain explicit configuration, not an invented legal claim.
 
-## Implemented checkpoint: pricing and time primitives
+## Historical checkpoint: pricing and time primitives
 
 Backend modules `src/pricing.rs` and `src/service_time.rs` now implement checked canonical decimal input, integer component rounding, resource-scoped daily/seasonal/event selection, priority/ID tie breaking, trusted eligibility discounts, fee/tax itemization, strict dates, bounded checkout-exclusive stays, IANA timezone validation, offset/DST consistency and buffered half-open instant overlap.
 
-Rounding is now concrete: round multiplier and discount per service unit, multiply those rounded amounts by quantity, add one fixed fee per line, round tax on that line basis, then sum. Returned lines preserve selected rule IDs, percentage bases, component amounts and quantities. Invalid foreign-resource rules cannot affect a valid resource; duplicate IDs within the requested resource fail rather than depend on input ordering.
+Rounding is now concrete: round multiplier and discount per service unit, multiply those rounded amounts by quantity, add the single quote fee to the first line, round tax on that line basis, then sum. Returned lines preserve selected rule IDs, percentage bases, component amounts and quantities. Invalid foreign-resource rules cannot affect a valid resource; duplicate IDs within the requested resource fail rather than depend on input ordering.
 
 Verification: `cargo test --locked --lib` passes ten tests (nine new pricing/time tests plus the existing S3 protocol test), and strict all-target/all-feature Clippy passes. The rounding invariant test exercises 3,800 amount/quantity combinations. These are unit/domain checks; no inventory, allocation, quote endpoint or web availability integration is claimed. Database schema remains 3 and OpenAPI is unchanged.
 
-Next: canonical inventory/allocation schema, transactional owner/admin configuration and concurrency checks. Then connect this core to persisted pricing rules, immutable quote snapshots, calendars/search and web controls. All P05 task checkboxes remain incomplete until their full acceptance gates pass.
+This checkpoint has been superseded: persisted inventory, allocation primitives, quotes, calendars/search and web controls now pass their acceptance gates. Read [[20 - Phase 5 Verification Report]].

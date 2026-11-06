@@ -1,0 +1,669 @@
+{
+  "phase": 5,
+  "backend_commit": "60bed86c64bd9b3d21d2742b494c45862eebc684",
+  "note": "Current source snapshot; ignored local credentials/data/build files and inventory JSON excluded. Frontend commit hash omitted to avoid self-reference.",
+  "repositories": {
+    "backend": {
+      "root": "/Users/fidaali/Findo Trip Backend",
+      "files": [
+        {
+          "path": ".env.example",
+          "bytes": 812,
+          "sha256": "0384c9dec7ce7e8164d76bb1d7f93a3981b5ebfbf4aaa94c2891d6bd9a59862a"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1581,
+          "sha256": "d65c3b957593e75c019e7855d6985c249a09b991ee50eda1dce86e2c42c65a20"
+        },
+        {
+          "path": ".gitignore",
+          "bytes": 73,
+          "sha256": "094992fdf34f7631b75b540fabecd8a404c41f2626a1bb1108f20e1fbd8c1c66"
+        },
+        {
+          "path": "Cargo.lock",
+          "bytes": 76842,
+          "sha256": "3cedb2c8455d685a57c0c7e01241fad31e710da9a3090cad94972616a4bc26f3"
+        },
+        {
+          "path": "Cargo.toml",
+          "bytes": 1103,
+          "sha256": "870aa99f3d1b8e38066c783e680e456295afb38026a84f87415f2d7e6f891fc4"
+        },
+        {
+          "path": "README.md",
+          "bytes": 11512,
+          "sha256": "4cae4ca5465a739a0f010ce87c6706fb9ab87a7c409764007d655b4413622306"
+        },
+        {
+          "path": "build.rs",
+          "bytes": 65,
+          "sha256": "9a929cd0994408a0c221a230650f1b2ca125a70fe34e2161eea4d472c60f437c"
+        },
+        {
+          "path": "compose.yaml",
+          "bytes": 430,
+          "sha256": "7408931e4c9b784b38e5826e41ab1ea217c65c9a394880aa62719c814f567638"
+        },
+        {
+          "path": "contracts/README.md",
+          "bytes": 855,
+          "sha256": "ca5fdc340de30716506307f8c9e1ce1d7cb0a16ba343ee585e6e8fbc11cd4d0b"
+        },
+        {
+          "path": "contracts/openapi.json",
+          "bytes": 179289,
+          "sha256": "e3a3dcc040651fcb3cce9b20d4972ec5e45a2091a09340f05456e892ced4311e"
+        },
+        {
+          "path": "docs/catalog-contract.md",
+          "bytes": 13269,
+          "sha256": "a9772c02c18e6f4d213c3952e2619550bce250d395fd7feb5f646a7f948a57c3"
+        },
+        {
+          "path": "docs/identity-contract.md",
+          "bytes": 12628,
+          "sha256": "2e23dc715a727beeedd3c41c933c5321af008ed9875fbaa148fc662a20993bb7"
+        },
+        {
+          "path": "docs/inventory-contract.md",
+          "bytes": 10049,
+          "sha256": "c6ea1f4f5a3ba8cbeb10668b093966771fbcd3df392a0d19ed66a3c0ef088264"
+        },
+        {
+          "path": "docs/phase-0-handoff.md",
+          "bytes": 2067,
+          "sha256": "3a43faab8fd3b95d798ba3f8ce0aaebc7607a34ead51425bf764cca8cf811b65"
+        },
+        {
+          "path": "fixtures/development.sql",
+          "bytes": 245,
+          "sha256": "f2d0e83c50137148a86c3dfa6bf1eb3187eaf9ae996b27aef9f1024f6ec251b6"
+        },
+        {
+          "path": "migrations/202610290001_foundation.sql",
+          "bytes": 320,
+          "sha256": "1b704fb14fbd2ea838e453cc64b3358e0fd45fecfd6d11c2b399807a04f509e5"
+        },
+        {
+          "path": "migrations/202611020001_identity.sql",
+          "bytes": 2538,
+          "sha256": "4df9aef7aca47bcc59bd5283cd2b06eb76ed0c0a3103b5c3203a15e2b137df2a"
+        },
+        {
+          "path": "migrations/202611050001_catalog.sql",
+          "bytes": 2481,
+          "sha256": "18e40e0ec838b3a304f7d949b318efc2f41bd5ef22124e77725069a3e2209826"
+        },
+        {
+          "path": "migrations/202611060001_inventory.sql",
+          "bytes": 5498,
+          "sha256": "7cad233623772e22b1bfc9b1426f8bbc23e654f8e0b7f96e235b4470459f62e2"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "bytes": 86,
+          "sha256": "d13306be0ecda81ce779baa290ffb417380d525928477f16200884b5169cca33"
+        },
+        {
+          "path": "scripts/dev-db.sh",
+          "bytes": 1874,
+          "sha256": "f36d9c0f312ff24ca8e70eb820e50a185f42f2f4bcc3b8ab17d4d26d6d453d35"
+        },
+        {
+          "path": "src/bin/api.rs",
+          "bytes": 1060,
+          "sha256": "938a416106e93c8feef550c6cd0ba64aa48f080b809b80b03c72ffdcf87cfc27"
+        },
+        {
+          "path": "src/bin/catalog-fixtures.rs",
+          "bytes": 693,
+          "sha256": "81a59fcb98b7cce99563b8d68e0acf866c571256cdd27921f04abc7b76bf71a5"
+        },
+        {
+          "path": "src/bin/db.rs",
+          "bytes": 904,
+          "sha256": "24debc85b6c7e3899dcd32096b9206cd7686be60207ef83237303b92bf03c249"
+        },
+        {
+          "path": "src/bin/export-openapi.rs",
+          "bytes": 188,
+          "sha256": "bf73faf95c07def5bf39b2be571061597510b10d96e5f35b3d846260f0a8a024"
+        },
+        {
+          "path": "src/bin/identity-admin.rs",
+          "bytes": 3685,
+          "sha256": "bff23dde23669cc37b1a3e9d3a02b1dfd2df65ca267ef6632adfc66b534ca4d0"
+        },
+        {
+          "path": "src/bin/inventory-fixtures.rs",
+          "bytes": 758,
+          "sha256": "b3d10c19d5f845b4885b2ea8d91c0fd7c2bc0576c61c7c3df6392eed88cd6bf3"
+        },
+        {
+          "path": "src/bin/worker.rs",
+          "bytes": 1039,
+          "sha256": "50a7241ecbb575bc4b8b19fe3ef4dc4cfb5b9fb0c2f4e7ff7fa25d45775dd741"
+        },
+        {
+          "path": "src/catalog.rs",
+          "bytes": 39841,
+          "sha256": "f14f312ccdc70d8dd2fc657e74695b1456b170d0508eb0b93098e855a673fc4f"
+        },
+        {
+          "path": "src/catalog_types.rs",
+          "bytes": 4383,
+          "sha256": "fba7ac8af0592eaf843611a4257e86939b78665a8f19d1d4164af1690417f7d5"
+        },
+        {
+          "path": "src/config.rs",
+          "bytes": 2669,
+          "sha256": "5d869613268c681fca7016690e2438f42764e9c390223e848dd62bcfe36d74f6"
+        },
+        {
+          "path": "src/contracts.rs",
+          "bytes": 7258,
+          "sha256": "151fdec6de0a83578cbde39ea0d91d77e72ddc7a3684e97fb492c208a93da85a"
+        },
+        {
+          "path": "src/database.rs",
+          "bytes": 1560,
+          "sha256": "875905839ebe4543aa93924822337a0e2d03c66b91cdd877f3ddecf46daad161"
+        },
+        {
+          "path": "src/http.rs",
+          "bytes": 5887,
+          "sha256": "a600ed3e8d1311bb34b80017f3d54107a1beabe46d977257cdaaf454369b0857"
+        },
+        {
+          "path": "src/identity.rs",
+          "bytes": 53007,
+          "sha256": "7244cc4878e1dbd7c062d92c580304e7dccfe9c3b826ed0cac3318c84b72908b"
+        },
+        {
+          "path": "src/inventory.rs",
+          "bytes": 56204,
+          "sha256": "ee7af348eae8d4f84f48660bc85499235496aeffad0bf116b75da74a717b2d3a"
+        },
+        {
+          "path": "src/inventory_types.rs",
+          "bytes": 4365,
+          "sha256": "924cd226a19ba0c0bbdabf8208b33de568bdc2884ea11505ac12e2ad445cd308"
+        },
+        {
+          "path": "src/lib.rs",
+          "bytes": 325,
+          "sha256": "08dbb11d5ea1560f85b7e21ecc5068caf066ff7f4a3682d09f5f2aed64e8205a"
+        },
+        {
+          "path": "src/media.rs",
+          "bytes": 22835,
+          "sha256": "41cab18bffec19309ad7185fac0ce0b8c7e97348f171a6343eece58d1e77a1c1"
+        },
+        {
+          "path": "src/pricing.rs",
+          "bytes": 13046,
+          "sha256": "caa9352408f41648af635ae050a62776c93b41efa9fb76d55c43ec9b2bd6f9f9"
+        },
+        {
+          "path": "src/service_time.rs",
+          "bytes": 4414,
+          "sha256": "0a16e87c32905655b9dc13c3bfed9e12bdf9ce3b93019a9deac3c26a39040573"
+        },
+        {
+          "path": "src/telemetry.rs",
+          "bytes": 1156,
+          "sha256": "3f09aa17b28da8f764b9cd6629d75685c21be4c9292a1c75be437e522cfb575c"
+        },
+        {
+          "path": "tests/catalog.rs",
+          "bytes": 25136,
+          "sha256": "cf3dbb698b79def849e954afd57a70148e960e198138fe912399f1ebd763ce0c"
+        },
+        {
+          "path": "tests/config.rs",
+          "bytes": 1221,
+          "sha256": "78868e32e6d8e575ac7c9cd15ed8da6e16a3960d5367ff5f4c444d8d4b611c10"
+        },
+        {
+          "path": "tests/database.rs",
+          "bytes": 4099,
+          "sha256": "09f8e57df90e9a4170c28d6e78aaba711aaa553858c90a99a2d29ba7741f4767"
+        },
+        {
+          "path": "tests/http.rs",
+          "bytes": 3758,
+          "sha256": "b62cd2d5942c28f9c96b17907070b6d24bd2394e08aeb31c9d20fc82b78d477c"
+        },
+        {
+          "path": "tests/identity.rs",
+          "bytes": 28286,
+          "sha256": "f7eca3b90c49a6df1a196b383882e132ef33ea522b43cf64170f8234384ff25e"
+        },
+        {
+          "path": "tests/inventory.rs",
+          "bytes": 29390,
+          "sha256": "0f74480814fb2972a2c345ea8c22fed68236a70da454cf5e49b7f6317a5beda8"
+        },
+        {
+          "path": "tests/lifecycle.rs",
+          "bytes": 2215,
+          "sha256": "4758d7da7bca1a1fcd14217be4757a93e5e446d80bf92f5d76f57f3b2492f9fb"
+        }
+      ],
+      "count": 49
+    },
+    "frontend_shared_vault": {
+      "root": "/Users/fidaali/FindoTrip",
+      "files": [
+        {
+          "path": "REWRITE.md",
+          "bytes": 1977,
+          "sha256": "f16ceda7d127616994265dba8e11002c781df295e3a231df10a14d608211c91a"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/.obsidian/app.json",
+          "bytes": 119,
+          "sha256": "2ad32d47b0f493276fbe66bf7f52e611b3b6b1c40356db27facecf9b59bb1ddc"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/.obsidian/appearance.json",
+          "bytes": 25,
+          "sha256": "0d20de9c9c20cc46662f8d883df975b7ddcb323d853efd8055365a7f7519101a"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/.obsidian/core-plugins.json",
+          "bytes": 191,
+          "sha256": "dd1fbd018a335f814f92a7d5e46e687581d9bf535bec8b31fab1f4bae816ebcd"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/00 - Context Wall.md",
+          "bytes": 8260,
+          "sha256": "f4d5812ac1b4ecc79dd77289bd911aa11ff9b6b05714d43cea5243c2e898cbce"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/01 - Scope and Evidence.md",
+          "bytes": 4749,
+          "sha256": "f97f0d2f8b39d7f07ec9e73681b84697e29d78bca3faeae2e285b4bea48f4a5e"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/02 - Functionality Breakdown.md",
+          "bytes": 12099,
+          "sha256": "3d06886c4c3eb4156c472683a416f54c0ea6e7051fae025928da278998f92ef0"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/03 - User Journeys and Business Rules.md",
+          "bytes": 7887,
+          "sha256": "d30c76c00d51cff6bae23a9cc2182402cbf107b0329adf5435466f0170f96c45"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/04 - Architecture and Route Boundaries.md",
+          "bytes": 5606,
+          "sha256": "4a5f2048c4f198783ac58b7ef0d9bfdee5a0fcec7df241176003f6ace7e65d4d"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/05 - Data Model and Database Design.md",
+          "bytes": 8703,
+          "sha256": "8c286257a62633529f5a338a8e7400bb30eeb809ee98458b56a97a2a8fd5c428"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/06 - Integrations and Operations.md",
+          "bytes": 5287,
+          "sha256": "ecff3a3c6768f00a709e3bf09cb8d2bcf47285af3f656630c5327deab7ea96d5"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/07 - Risks and Implementation Gaps.md",
+          "bytes": 6173,
+          "sha256": "9cd58c9c2a416afd1d55915440461ba546e127fbf0bd6aff1f9e6fad9a98ff66"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/08 - Rust Architecture Decisions.md",
+          "bytes": 6839,
+          "sha256": "d76c75745bc160199b6d111e005031a68237e88c7209edcffa93842f092a419f"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/09 - Implementation Plan.md",
+          "bytes": 36627,
+          "sha256": "5346ae2c0dd59523bbcc96ddd7eae15332c56cf5bab1f0b9319786ef39731701"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/10 - Proposed API Contract.md",
+          "bytes": 10553,
+          "sha256": "ed53b1891093bcb5d7bf9dded440f4201bd95cf8fcb75c4205129f52e6c873dc"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/11 - Validation and Acceptance.md",
+          "bytes": 7110,
+          "sha256": "0e37edf8753c9718da0aec14fb8fecd5221e93c476d13a30cdc61649643fc2d5"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/12 - Phase Ledger and Handoff.md",
+          "bytes": 3126,
+          "sha256": "4103e0a3549c5bed5a4f4dbd83a914d0d58c5eab3ff81d94f415021d9d390130"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/13 - Feature Traceability.md",
+          "bytes": 13883,
+          "sha256": "f7d579c095a2cfb83184e3e348a45e2a41ebedecd511601b3241bcc6360185d1"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/14 - Phase 1 Source Report.md",
+          "bytes": 5734,
+          "sha256": "8c60aac8b05bff7664dfd988f0021a27c231b3edd2a269c74c5c9062faee4c9b"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/15 - Web and React Native Architecture.md",
+          "bytes": 9380,
+          "sha256": "a5df0a4d296cc0a1453e4e7919434c287ddc7389be0b7380707a8cd1d2059f3f"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/16 - Phase 2 Verification Report.md",
+          "bytes": 8998,
+          "sha256": "27bbd53e3dd2d186a29dcd8335eb0e3f1dd49ba7bf738c7c01989c9916a02169"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/17 - Phase 3 Identity Report.md",
+          "bytes": 16278,
+          "sha256": "c192e5b088014cfd8b3bf8fdd2df114a2ddfec5b1eb3869955a0f1dc8d08c8b2"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/18 - Phase 4 Catalog Report.md",
+          "bytes": 15704,
+          "sha256": "e5fd5db584722315cab014ce81f888228c55046a15148dc0577b66ed3a45b94d"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/19 - Phase 5 Inventory and Pricing Decisions.md",
+          "bytes": 9010,
+          "sha256": "9f4fe1d721f30acf443db8efbe9819d877e777884305a15a4d023db03600c800"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/20 - Phase 5 Verification Report.md",
+          "bytes": 10049,
+          "sha256": "c6ea1f4f5a3ba8cbeb10668b093966771fbcd3df392a0d19ed66a3c0ef088264"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Context Wall.canvas",
+          "bytes": 6635,
+          "sha256": "908e0b7bb3dfd7d56f9cf80d35b8383d512ee051865519181914f288d0396bda"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-2-foundation.jpg",
+          "bytes": 92698,
+          "sha256": "f3561dffc8ee1e5eb9e6f39746018af1658fd8b1efa9813181cbf67cfc1bdf27"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-3-account.jpg",
+          "bytes": 86203,
+          "sha256": "ec36e2b98c72f65afacae2454bf3425907c509847b49bca16cdc625ad4a57f68"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-4-catalog.jpg",
+          "bytes": 89302,
+          "sha256": "86fe95f26692dd4fdf5cf7ccb23a3422cd6bae5b33b2f4b2624fa34d6d887198"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-4-filtered-catalog.jpg",
+          "bytes": 74993,
+          "sha256": "8e1f6e6012cb78a5d0631cb780546334af700a1ca875e975d22be7c4fccebd8f"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-4-property-detail.jpg",
+          "bytes": 64718,
+          "sha256": "8c90eb6845ed9da6a36a3480aff2536b06dbc4402c20703e7f0176de3e97feeb"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Evidence/phase-5-calendar.png",
+          "bytes": 106815,
+          "sha256": "a227a78160d84ba19eefedd5c6dfc3d00fd80a5f062276ca5d52afa5bd2656cc"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/README.md",
+          "bytes": 1327,
+          "sha256": "070101cfaec9cb0c0f17f41b4cf79a91e40401022c51488a3c1ff24220456fa7"
+        },
+        {
+          "path": "docs/FindoTrip Context Vault/Tools/rebuild-inventories.py",
+          "bytes": 6963,
+          "sha256": "8bba26d73a42de69b89cf56363fa3e91c9a7702e7e83e4b21e285c0f6a456a1f"
+        },
+        {
+          "path": "frontend/.env.example",
+          "bytes": 176,
+          "sha256": "ea800ccd1fe134b5f0884c95d4121fd61019348897c52bb01303fe3914061f7c"
+        },
+        {
+          "path": "frontend/.gitignore",
+          "bytes": 80,
+          "sha256": "113a91efe06fa65d38752b8cff945c4381102bbddae6fa64fa8b07207d30b670"
+        },
+        {
+          "path": "frontend/.nvmrc",
+          "bytes": 8,
+          "sha256": "55075b5ec4e8b31936cbbc282b8829116d1fd48f2f2f1856dee592a6650700ce"
+        },
+        {
+          "path": "frontend/.prettierignore",
+          "bytes": 95,
+          "sha256": "73e5e45c893923bc504e814997788c8afa2462559a38785fdaba7b3717df4e17"
+        },
+        {
+          "path": "frontend/.prettierrc.json",
+          "bytes": 63,
+          "sha256": "7171ec664c78c31d824095e367c2871b21ec359ec881a217478ab91249aced73"
+        },
+        {
+          "path": "frontend/README.md",
+          "bytes": 9901,
+          "sha256": "b933f658bc913de043bfa7ef83b6a887c220ade9234c23350390276819ed8dbb"
+        },
+        {
+          "path": "frontend/acceptance/fixtures/photo.png",
+          "bytes": 160,
+          "sha256": "99f2b6d0ec546d1b96efd7666d80a547db231f73266176c56c146e604623d0bb"
+        },
+        {
+          "path": "frontend/acceptance/identity.test.mjs",
+          "bytes": 21400,
+          "sha256": "050ebd8d142f1cd00b904f44a2cb403febcab494b912aa45e89b0e4f61bee3a1"
+        },
+        {
+          "path": "frontend/app/api/schema.d.ts",
+          "bytes": 149075,
+          "sha256": "d8c202173f32167d01ea77cc31807d8b124c4c990d0e39c1b49f9c4a2d4cc877"
+        },
+        {
+          "path": "frontend/app/entry.client.tsx",
+          "bytes": 275,
+          "sha256": "7089ec9cee1179fb13e5bfca2ce8f1cc482e3f4fcfda89510b4479c430e7ff18"
+        },
+        {
+          "path": "frontend/app/entry.server.tsx",
+          "bytes": 1367,
+          "sha256": "83d637085dddb8bc1d64e116fffefdd8d131fa57ac7ff83bfa8430aa2515e09f"
+        },
+        {
+          "path": "frontend/app/lib/api-client.ts",
+          "bytes": 200,
+          "sha256": "9141e9bc17264540f61289ac3c33cb8b508de8816656dde65e99f901c246cbb7"
+        },
+        {
+          "path": "frontend/app/lib/backend.server.ts",
+          "bytes": 1487,
+          "sha256": "938275a7f61ad123b08012f3166c071438abb63b4b0e584b77fe751a21d211ff"
+        },
+        {
+          "path": "frontend/app/lib/identity.server.ts",
+          "bytes": 2515,
+          "sha256": "4cf248760808ee35231ded3b463ad05608553e92f4a102f81d99ee53e8444532"
+        },
+        {
+          "path": "frontend/app/root.tsx",
+          "bytes": 1608,
+          "sha256": "2aa4c4894e486be38447621b979c013d083f41e46567e071c7231e44d2e8dfb5"
+        },
+        {
+          "path": "frontend/app/routes.ts",
+          "bytes": 737,
+          "sha256": "78ab8473f61cbd5bd69938dd6e2bca18cdd93f0343472869fd1b0769a9ad5479"
+        },
+        {
+          "path": "frontend/app/routes/_index.tsx",
+          "bytes": 5915,
+          "sha256": "08b9c6f43e2c3787d82718cced537b4de280e6117e019dfa7ca296c2a580cc4f"
+        },
+        {
+          "path": "frontend/app/routes/account.tsx",
+          "bytes": 23750,
+          "sha256": "2c8fc38bbca7a31ea89ad95b773abc5aa32e12cde22d35b2ebf0b7acca9a2e2e"
+        },
+        {
+          "path": "frontend/app/routes/catalog.tsx",
+          "bytes": 39587,
+          "sha256": "6f98018c49e4a5705377d793894ade47c9ed0755e43173cd7dcbf8826ac23b15"
+        },
+        {
+          "path": "frontend/app/routes/date-search.tsx",
+          "bytes": 5607,
+          "sha256": "b8592931575d52dc5b1b4016147c870c512baa181f0be1ae8b14f2ab7f49e76a"
+        },
+        {
+          "path": "frontend/app/routes/inventory.tsx",
+          "bytes": 33703,
+          "sha256": "ee5b524001160e07a84f855d1ffff6358910b67e29751bf3241feca5c62c47d8"
+        },
+        {
+          "path": "frontend/app/styles.css",
+          "bytes": 1305,
+          "sha256": "e2515c22572ae81a182506a2baee917aae74a22ad122fde73fc296884bd1787e"
+        },
+        {
+          "path": "frontend/contracts/README.md",
+          "bytes": 1107,
+          "sha256": "0f98cdca8ab1f92c7cff9414bda82c29dfa675049b0d2ac0dda6a977abb98aa2"
+        },
+        {
+          "path": "frontend/contracts/openapi.json",
+          "bytes": 179289,
+          "sha256": "e3a3dcc040651fcb3cce9b20d4972ec5e45a2091a09340f05456e892ced4311e"
+        },
+        {
+          "path": "frontend/eslint.config.mjs",
+          "bytes": 474,
+          "sha256": "1088aec02e247b690876f038ece8fcbe5be7cd62a26d66c3944137fb8f2a2bc1"
+        },
+        {
+          "path": "frontend/integration/proxy.test.mjs",
+          "bytes": 5882,
+          "sha256": "f37ae67417cc76786014726645b79100ae31b4ad0274217ef2f8374caf9b78eb"
+        },
+        {
+          "path": "frontend/package-lock.json",
+          "bytes": 203723,
+          "sha256": "294cd7599727c686b477a6d2ad34a5747b534504aa6923dbe9c49bbe843479c4"
+        },
+        {
+          "path": "frontend/package.json",
+          "bytes": 1816,
+          "sha256": "a6e800f299b2649272311a7129f30032a43802866a63941f53a9c58e315c871a"
+        },
+        {
+          "path": "frontend/postcss.config.cjs",
+          "bytes": 69,
+          "sha256": "fe0d5cf3cb8c1922f71cca2da3796f3e63366623ad6164336655766efe330e6a"
+        },
+        {
+          "path": "frontend/public/brand/FindoTripLogo.png",
+          "bytes": 3207,
+          "sha256": "de54303c54d2ed6eb4928e4bb01234a125f36ff4af926272a967506da60f13e1"
+        },
+        {
+          "path": "frontend/public/favicon.ico",
+          "bytes": 16958,
+          "sha256": "39ff6fa1450c106b5bbc2b7368d888e70f6e799df8f117fccee2a469926b4417"
+        },
+        {
+          "path": "frontend/react-router.config.ts",
+          "bytes": 103,
+          "sha256": "702c9ecfa1c2cd36895e8bd592dbf4e72eeab923223799fe1e5dd98b10fb6dbf"
+        },
+        {
+          "path": "frontend/scripts/check-contract.mjs",
+          "bytes": 1043,
+          "sha256": "2e7e919a06d3b4a09e72874cbcfd320cd4bd0666a8bc52258b05a441cc8e97b5"
+        },
+        {
+          "path": "frontend/scripts/generate-contract.mjs",
+          "bytes": 819,
+          "sha256": "9cefc204e6c6f00a45c2e589e2eb8ab0decefd83aae6ed26272f12d92736b2fc"
+        },
+        {
+          "path": "frontend/scripts/import-contract.mjs",
+          "bytes": 692,
+          "sha256": "cb9899c8e0073d7da3727f7c20fac6ac7ee6a42e6f5011449bbfbb4f785612f1"
+        },
+        {
+          "path": "frontend/scripts/lint-shared.mjs",
+          "bytes": 568,
+          "sha256": "59e5992632c0cdb42cc1cf7fc633604c6d89b326ac6f8fc563b2284539b44f61"
+        },
+        {
+          "path": "frontend/server/config.mjs",
+          "bytes": 589,
+          "sha256": "89d4c32f44bde4b6a8b2f71fb384664fa5b195a47879c6f7f278b3b88aa23bf4"
+        },
+        {
+          "path": "frontend/server/index.mjs",
+          "bytes": 1925,
+          "sha256": "6f5a1e87e6eac8e2eba210b9f1c56b99f3427a857f401c865c6d1eced22adf4c"
+        },
+        {
+          "path": "frontend/tailwind.config.ts",
+          "bytes": 205,
+          "sha256": "f8029c6ab34c292ab9f50117542546501bd2e28875fdc54b4f9ce97da1f614dd"
+        },
+        {
+          "path": "frontend/tests/api-client.test.ts",
+          "bytes": 12462,
+          "sha256": "c8cf1d547f391f6d03c06e78158afa12624bf397cf47d965d5cf81fc1834971b"
+        },
+        {
+          "path": "frontend/tests/config.test.mjs",
+          "bytes": 885,
+          "sha256": "f20a22a7ae1f18a80be7a3523f5d25b6a1961651657a34c75242db628e14ed8a"
+        },
+        {
+          "path": "frontend/tsconfig.json",
+          "bytes": 768,
+          "sha256": "6322451bf2a7430b9b3001bdb7dd787f6e1624fadb2131d054fb032458358437"
+        },
+        {
+          "path": "frontend/vite.config.ts",
+          "bytes": 968,
+          "sha256": "09bb2b339a56f180aa8b7477e0aa425b7331299557b338d8c8a44f862690d8e5"
+        },
+        {
+          "path": "packages/api-client/README.md",
+          "bytes": 6135,
+          "sha256": "894a9cf69559540fb1b41ccf458fcf8458954ce91aa2240fdd5d32bd84fed66f"
+        },
+        {
+          "path": "packages/api-client/package.json",
+          "bytes": 415,
+          "sha256": "7b7202c71910f51f14a2c320edefad97f47fafc27afd9ce4c266c2f88b1799c8"
+        },
+        {
+          "path": "packages/api-client/src/index.ts",
+          "bytes": 17394,
+          "sha256": "968dff936306228ab59ce91595d019ef04ed2fbfc103ed8ddff0763a9d862924"
+        },
+        {
+          "path": "packages/api-client/src/schema.d.ts",
+          "bytes": 149075,
+          "sha256": "d8c202173f32167d01ea77cc31807d8b124c4c990d0e39c1b49f9c4a2d4cc877"
+        }
+      ],
+      "count": 81
+    }
+  }
+}

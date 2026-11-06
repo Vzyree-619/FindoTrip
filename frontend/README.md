@@ -90,3 +90,7 @@ Upload controls send init metadata, raw bytes and completion through the same-or
 Optional review data: run the backend's explicit `catalog-fixtures` command after migration. The three examples are clearly synthetic and do not create a default administrator or known password. Use real registration/provider approval for your own editable listings.
 
 Current suite: **13** shared/frontend unit tests, **two** proxy tests and **two** actual Rust/PostgreSQL identity-plus-catalog journeys. `npm run test:identity` retains its existing name and now covers native image upload, web tour create/review/publish/unpublish and public media/profile access in both frontend modes. It isolates temporary media roots as well as databases. Six backend catalog/media tests cover all three service kinds, negative permissions, pagination, fixtures and byte validation; the local S3 signing/GET/PUT check is separate. Cloud IAM/bucket, actual mobile-device and production mail/deployment acceptance remain future gates.
+
+## Phase 5 inventory and pricing
+
+Provider/admin inventory forms: `/inventory/:id`; public calendars/range pricing: `/availability/:id`; owned expiring quotes: `/quotes/:quoteId`; date-aware discovery: `/date-search`. Rust is authoritative. Generated schema copies support native bearer transport. Current frontend checks total 19: 15 unit, two proxy and two real-server journeys. Read the vault Phase 5 report for search bounds, rounding, eligibility and future booking/mobile limits.

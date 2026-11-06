@@ -458,6 +458,109 @@ for (const mode of ["development", "production"]) {
         r = await fetch(webOrigin + "/hosts/" + owned.owner_id);
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Updated Traveller/);
+        // Phase 5: actual provider scheduling form, public calendar, native quote and web breakdown.
+        const serviceDate = new Date(Date.now() + 2 * 86400000)
+          .toISOString()
+          .slice(0, 10);
+        const departureId = randomUUID();
+        const inventoryFields = {
+          intent: "configure",
+          csrf,
+          version: "0",
+          timezone: "Asia/Karachi",
+          min_stay: "1",
+          max_stay: "30",
+          buffer_minutes: "0",
+          fee: "10",
+          tax: "5",
+          discount: "0",
+          rule_count: "0",
+          departure_count: "1",
+          block_count: "0",
+          departure_0_id: departureId,
+          departure_0_start: `${serviceDate}T10:00:00+05:00`,
+          departure_0_end: `${serviceDate}T12:00:00+05:00`,
+          departure_0_private: "shared",
+          departure_0_capacity: "8",
+          departure_0_blocked: "0",
+          departure_0_rate: "1500",
+        };
+        r = await fetch(webOrigin + "/inventory/" + listingId, {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(r.status, 200);
+        r = await form("/inventory/" + listingId, inventoryFields, cookies);
+        assert.equal(r.status, 302);
+        const config = (await native.inventoryConfig(listingId)).data;
+        assert.equal(config.version, 1);
+        const input = {
+          resource_id: departureId,
+          start: inventoryFields.departure_0_start,
+          end: inventoryFields.departure_0_end,
+          quantity: 2,
+        };
+        assert.equal(
+          (await publicApi.availability(listingId, input)).data.total_minor,
+          "316050",
+        );
+        const cal = await publicApi.calendar(
+          listingId,
+          new URLSearchParams({
+            resource_id: departureId,
+            start: serviceDate,
+            days: "7",
+          }).toString(),
+        );
+        assert.equal(cal.data[0].state, "available");
+        r = await fetch(
+          webOrigin +
+            "/availability/" +
+            listingId +
+            "?" +
+            new URLSearchParams({
+              resource_id: departureId,
+              start: serviceDate,
+              days: "7",
+            }),
+        );
+        assert.equal(r.status, 200);
+        assert((await r.text()).includes("Show calendar"));
+        r = await form(
+          "/availability/" + listingId,
+          { intent: "quote", csrf, ...input, quantity: "2" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        const quoteRoute = r.headers.get("location");
+        assert.match(quoteRoute, /^\/quotes\//);
+        r = await fetch(webOrigin + quoteRoute, {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(r.status, 200);
+        assert((await r.text()).includes("Your price quote"));
+        const issued = (await native.quote(quoteRoute.split("/").pop())).data;
+        assert.equal(issued.snapshot.total_minor, "316050");
+        const matches = await publicApi.searchAvailability({
+          listing_ids: [listingId],
+          start: input.start,
+          end: input.end,
+          quantity: 2,
+        });
+        assert.equal(matches.data.length, 1);
+        r = await form(
+          "/inventory/" + listingId,
+          { ...inventoryFields, version: "1", departure_0_blocked: "8" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        assert.equal(
+          (await publicApi.availability(listingId, input)).data.state,
+          "blocked",
+        );
+        assert.equal(
+          (await native.quote(issued.id)).data.snapshot.total_minor,
+          "316050",
+        );
         r = await form(
           editRoute,
           { intent: "transition", csrf, revision: "1", action: "unpublish" },

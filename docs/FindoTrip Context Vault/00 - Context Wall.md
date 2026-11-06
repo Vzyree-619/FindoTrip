@@ -89,3 +89,7 @@ Phase 3 implements browser sessions/CSRF, native opaque login/refresh/replay rev
 ## Current execution — 6 November 2026
 
 Phase 4 adds typed provider listings/room descriptors, revision-specific review/publication, owned private uploads and actual stored images/documents, durable local and configurable S3-compatible storage, public search/detail/gallery/provider pages and matching management/review forms. All 43 backend/web/integration tests pass. The S3 adapter is protocol-tested locally; actual cloud bucket/IAM acceptance remains a deployment gate. Clearly labelled fixtures are synthetic, with no date availability, reviews or bookings. See [[18 - Phase 4 Catalog Report]]. Stop before Phase 5.
+
+## Latest completed phase
+
+[[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, provider/customer calendars, date search and 59 automated checks. Phase 6 awaits user authorization.

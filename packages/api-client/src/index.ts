@@ -199,6 +199,76 @@ function isProvider(value: unknown): value is Schemas["ProviderResponse"] {
   );
 }
 
+function availabilityData(v: Record<string, unknown>) {
+  return (
+    [
+      "listing_id",
+      "state",
+      "resource_id",
+      "start",
+      "end",
+      "timezone",
+      "currency",
+    ].every((k) => typeof v[k] === "string") &&
+    typeof v.listing_revision === "number" &&
+    typeof v.quantity === "number" &&
+    typeof v.configuration_version === "number" &&
+    typeof v.available_units === "number" &&
+    Array.isArray(v.lines) &&
+    (v.total_minor === null || typeof v.total_minor === "string")
+  );
+}
+function isAvailability(v: unknown): v is Schemas["AvailabilityResponse"] {
+  return envelope(v) && availabilityData(v.data);
+}
+function isCalendar(v: unknown): v is Schemas["CalendarResponse"] {
+  return list(v) && v.data.every(availabilityData);
+}
+function isInventory(v: unknown): v is Schemas["ConfigResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.version === "number" &&
+    object(v.data.listing) &&
+    listingData(v.data.listing) &&
+    (v.data.configuration === null || object(v.data.configuration))
+  );
+}
+function isQuote(v: unknown): v is Schemas["QuoteResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.id === "string" &&
+    typeof v.data.expires_at === "string" &&
+    typeof v.data.configuration_version === "number" &&
+    typeof v.data.current_configuration_version === "number" &&
+    typeof v.data.configuration_changed === "boolean" &&
+    object(v.data.snapshot) &&
+    availabilityData(v.data.snapshot)
+  );
+}
+function isResources(v: unknown): v is Schemas["OptionsResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.timezone === "string" &&
+    typeof v.data.version === "number" &&
+    Array.isArray(v.data.resources) &&
+    v.data.resources.every(
+      (r) =>
+        object(r) &&
+        ["id", "kind", "label"].every((k) => typeof r[k] === "string"),
+    )
+  );
+}
+function isAvailableSearch(v: unknown): v is Schemas["SearchResponse"] {
+  return (
+    list(v) &&
+    v.data.every(
+      (r) =>
+        typeof r.listing_id === "string" &&
+        object(r.availability) &&
+        availabilityData(r.availability),
+    )
+  );
+}
 export function createApiClient(options: {
   origin: string;
   cookie?: string | null;
@@ -306,6 +376,58 @@ export function createApiClient(options: {
     }
   }
   return {
+    inventoryConfig: (id: string) =>
+      request(
+        `/api/v1/provider/listings/${encodeURIComponent(id)}/inventory`,
+        isInventory,
+      ),
+    configureInventory: (id: string, input: Schemas["ConfigInput"]) =>
+      request(
+        `/api/v1/provider/listings/${encodeURIComponent(id)}/inventory`,
+        isInventory,
+        "PUT",
+        input,
+      ),
+    inventoryResources: (id: string) =>
+      request(
+        `/api/v1/listings/${encodeURIComponent(id)}/resources`,
+        isResources,
+      ),
+    availability: (id: string, input: Schemas["AvailabilityInput"]) =>
+      request(
+        `/api/v1/listings/${encodeURIComponent(id)}/availability`,
+        isAvailability,
+        "POST",
+        input,
+      ),
+    providerCalendar: (id: string, query: string) =>
+      request(
+        `/api/v1/provider/listings/${encodeURIComponent(id)}/calendar?${query}`,
+        isCalendar,
+      ),
+    calendar: (id: string, query: string) =>
+      request(
+        `/api/v1/listings/${encodeURIComponent(id)}/calendar?${query}`,
+        isCalendar,
+      ),
+    alternatives: (id: string, input: Schemas["AvailabilityInput"]) =>
+      request(
+        `/api/v1/listings/${encodeURIComponent(id)}/alternatives`,
+        isCalendar,
+        "POST",
+        input,
+      ),
+    createQuote: (id: string, input: Schemas["AvailabilityInput"]) =>
+      request(
+        `/api/v1/listings/${encodeURIComponent(id)}/quotes`,
+        isQuote,
+        "POST",
+        input,
+      ),
+    quote: (id: string) =>
+      request(`/api/v1/quotes/${encodeURIComponent(id)}`, isQuote),
+    searchAvailability: (input: Schemas["SearchInput"]) =>
+      request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>
       request(`/api/v1/catalog${query ? `?${query}` : ""}`, isListings),
     listing: (id: string) =>

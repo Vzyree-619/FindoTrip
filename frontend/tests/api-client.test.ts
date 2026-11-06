@@ -328,3 +328,102 @@ test("catalog client rejects malformed listing pages and keeps query paths fixed
     (e) => e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
   );
 });
+
+test("native availability sends UTC instants and retains decimal-string quote totals", async () => {
+  const snapshot = {
+    listing_id: "listing",
+    listing_revision: 2,
+    state: "available",
+    resource_id: "vehicle",
+    start: "2026-11-10T05:00:00Z",
+    end: "2026-11-10T06:00:00Z",
+    quantity: 1,
+    available_units: 1,
+    configuration_version: 3,
+    timezone: "Asia/Karachi",
+    currency: "PKR",
+    lines: [],
+    total_minor: "1000000000000",
+  };
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    accessToken: () => "native-token",
+    fetch: async (url, init) => {
+      assert.equal(
+        String(url),
+        "https://api.example.test/api/v1/listings/listing/quotes",
+      );
+      assert.equal(init?.credentials, "omit");
+      assert.equal(
+        new Headers(init?.headers).get("authorization"),
+        "Bearer native-token",
+      );
+      const body = JSON.parse(String(init?.body));
+      assert.equal(body.start, "2026-11-10T05:00:00Z");
+      assert(!("total_minor" in body));
+      return new Response(
+        JSON.stringify({
+          data: {
+            id: "quote",
+            configuration_version: 3,
+            current_configuration_version: 3,
+            configuration_changed: false,
+            expires_at: "2026-11-10T05:05:00Z",
+            snapshot,
+          },
+          request_id: "test",
+        }),
+      );
+    },
+  });
+  assert.equal(
+    (
+      await client.createQuote("listing", {
+        resource_id: "vehicle",
+        start: snapshot.start,
+        end: snapshot.end,
+        quantity: 1,
+      })
+    ).data.snapshot.total_minor,
+    "1000000000000",
+  );
+});
+test("malformed availability and expired quotes do not become successful results", async () => {
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    fetch: async () =>
+      new Response(
+        JSON.stringify({ data: { state: "available" }, request_id: "test" }),
+      ),
+  });
+  await assert.rejects(
+    client.availability("listing", {
+      resource_id: "room",
+      start: "2026-11-10",
+      end: "2026-11-11",
+      quantity: 1,
+    }),
+    (e) => e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
+  );
+  const expired = createApiClient({
+    origin: "https://api.example.test",
+    fetch: async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            code: "QUOTE_EXPIRED",
+            message: "safe",
+            request_id: "request",
+          },
+        }),
+        { status: 410 },
+      ),
+  });
+  await assert.rejects(
+    expired.quote("old"),
+    (e) =>
+      e instanceof ApiResponseError &&
+      e.status === 410 &&
+      e.code === "QUOTE_EXPIRED",
+  );
+});
