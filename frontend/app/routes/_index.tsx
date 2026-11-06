@@ -96,7 +96,7 @@ export default function Foundation() {
           </p>
           <button
             type="button"
-            onClick={() => refresh.load("/?index")}
+            onClick={() => refresh.load("/status")}
             disabled={busy}
             className="rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
           >

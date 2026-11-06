@@ -23,7 +23,8 @@ tags: [findotrip, context, rewrite]
 - [[10 - Proposed API Contract]] — new API resource map, permissions, DTOs, errors, events.
 - [[11 - Validation and Acceptance]] — acceptance scenarios and verification strategy.
 - [[12 - Phase Ledger and Handoff]] — phase status, next instruction, handoff, decisions.
-- [[17 - Phase 3 Identity Report]] — implemented accounts/native auth/provider enrollment, verification and latest handoff.
+- [[18 - Phase 4 Catalog Report]] — listings, publication, media/storage, discovery, verification and latest handoff.
+- [[17 - Phase 3 Identity Report]] — accounts/native authentication and provider enrollment snapshot.
 - [[16 - Phase 2 Verification Report]] — foundation installation/runtime verification snapshot.
 - [[15 - Web and React Native Architecture]] — shared API/client and the native authentication contract.
 - [[14 - Phase 1 Source Report]] — source delivered, actual checks and deferred runtime verification.
@@ -43,7 +44,7 @@ tags: [findotrip, context, rewrite]
 | Current schema | MongoDB / Prisma; 62 active models, 22 enums, 3,118 schema lines |
 | Current stack | Remix 2 / React 18 / TypeScript / Tailwind / Prisma 6 |
 | Verified target foundation | Axum + Tokio + PostgreSQL + SQLx; React Router framework web app; shared native-compatible API client |
-| Current stage | Phase 3 identity/provider enrollment complete; awaiting Phase 4 instruction |
+| Current stage | Phase 4 catalog/media/discovery complete; awaiting Phase 5 instruction |
 
 Counts are source inventory counts, not proof that 286 URLs register or that every page works. The schema excludes the commented legacy `ChatMessage` model. That original static audit did not verify a live database/browser journey/payment gateway/deployment. Later rewrite reports record actual local API/database/browser checks; no payment gateway or production deployment is claimed.
 
@@ -84,3 +85,7 @@ Machine-readable evidence: `Inventories/source-index.json`, `Inventories/census.
 ## Current execution — 2 November 2026
 
 Phase 3 implements browser sessions/CSRF, native opaque login/refresh/replay revocation, verification/reset, profiles/preferences, session management and three provider-enrollment/admin decision flows. The shared client and generated contracts serve web and future native UI. All 34 backend/web/integration tests pass; see [[17 - Phase 3 Identity Report]] for evidence and limits. Production real-mail/retention and actual mobile device builds remain explicit later gates. Both repositories receive local commits. Stop before Phase 4.
+
+## Current execution — 6 November 2026
+
+Phase 4 adds typed provider listings/room descriptors, revision-specific review/publication, owned private uploads and actual stored images/documents, durable local and configurable S3-compatible storage, public search/detail/gallery/provider pages and matching management/review forms. All 43 backend/web/integration tests pass. The S3 adapter is protocol-tested locally; actual cloud bucket/IAM acceptance remains a deployment gate. Clearly labelled fixtures are synthetic, with no date availability, reviews or bookings. See [[18 - Phase 4 Catalog Report]]. Stop before Phase 5.

@@ -45,3 +45,11 @@ Access expires after 10 minutes; the device family after 30 days absolute. Refre
 Web SSR may supply a `cookie` and `csrfToken` getter; cookie mutations also need an exact configured Origin, so the web server uses its dedicated fixed-origin action adapter and forwards separate Set-Cookie values. This generic native client deliberately does not manufacture browser Origin headers. Browser UI talks through its web action/proxy. Unknown identity enum values remain strings so future native UI can present a fallback.
 
 See the backend `docs/identity-contract.md` and vault `17 - Phase 3 Identity Report.md` for endpoint details, permission/retention decisions, limits and test results. The contract does not promise an OAuth, MFA, production mail, booking or mobile UI implementation yet.
+
+## Catalog and media (Phase 4)
+
+The client now exposes `catalog`, `listing`, `provider`, owned listing reads/create/update/actions, admin list/review, upload metadata/initiation, `uploadBytes(id, Uint8Array)` and completion. The same endpoints and generated DTOs serve web and future mobile. All amounts remain decimal-string minor units; Phase 4 create/update rates are PKR-only informational base rates.
+
+Upload metadata includes purpose, declared MIME and byte size. Send raw bytes exactly once, then complete validation. Attach only your completed listing images; private provider PDFs remain separate and access-controlled. No DOM File object or bucket secret enters the backend contract. Use an appropriate request timeout for image/storage latency (the web upload control uses 30 seconds); the package does not automatically retry mutations or refresh credentials.
+
+Listing writes/commands require `expected_revision`. Edits invalidate publication/approval. Read the backend catalog contract for visibility, limits, numbered pagination, rating absence and S3/local storage policy. Actual native byte-adapter/device tests remain required; the Node transport test proves standard fetch Uint8Array handling, not every iOS/Android networking implementation.

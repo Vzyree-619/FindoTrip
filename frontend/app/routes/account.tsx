@@ -301,6 +301,7 @@ export default function Account() {
           {user ? (
             <>
               <Link to="/account">Account</Link>
+              <Link to="/manage">My listings</Link>
               <Link to="/providers">Become a provider</Link>
               {user.is_admin && <Link to="/admin">Review providers</Link>}
               <AuthForm intent="logout" csrf={csrf}>

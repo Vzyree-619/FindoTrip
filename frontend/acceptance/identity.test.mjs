@@ -1,6 +1,8 @@
 // Explicit integration acceptance: needs both checkouts, compiled backend bins and
 // TEST_DATABASE_ADMIN_URL. Only uniquely named disposable databases are changed.
 import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:net";
@@ -65,7 +67,7 @@ async function wait(url, child) {
 }
 for (const mode of ["development", "production"]) {
   test(
-    `${mode}: real Rust identity, SSR cookies, native auth and enrollment`,
+    `${mode}: real Rust identity, listing/media lifecycle and SSR`,
     { timeout: 120000 },
     async () => {
       const name = `findotrip_e2e_${randomUUID().replaceAll("-", "")}`;
@@ -74,8 +76,13 @@ for (const mode of ["development", "production"]) {
       dbUrl.pathname = `/${name}`;
       const webOrigin = `http://127.0.0.1:${await port()}`;
       const apiOrigin = `http://127.0.0.1:${await port()}`;
+      const mediaRoot = mkdtempSync(
+        path.join(tmpdir(), "findotrip-acceptance-media-"),
+      );
       const env = {
         ...process.env,
+        MEDIA_ROOT: mediaRoot,
+        MEDIA_DRIVER: "local",
         APP_ENV: "test",
         DATABASE_URL: dbUrl.toString(),
         APP_PUBLIC_ORIGIN: webOrigin,
@@ -344,6 +351,123 @@ for (const mode of ["development", "production"]) {
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Decision recorded/);
         assert.deepEqual((await native.me()).data.capabilities, ["tour_guide"]);
+        // Phase 4: native upload + web listing form + review/publication + real public gallery.
+        const bytes = new Uint8Array(
+          readFileSync(new URL("./fixtures/photo.png", import.meta.url)),
+        );
+        const image = (
+          await native.initiateUpload({
+            purpose: "listing_image",
+            content_type: "image/png",
+            size: bytes.length,
+          })
+        ).data;
+        await native.uploadBytes(image.id, bytes);
+        await native.completeUpload(image.id);
+        r = await fetch(webOrigin + "/manage/new/tour", {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(r.status, 200);
+        assert(
+          (await r.text()).includes('name="duration_minutes"'),
+          "Tour editor renders its fields",
+        );
+        r = await form(
+          "/manage/new/tour",
+          {
+            intent: "save",
+            csrf,
+            title: "Acceptance Valley Tour",
+            description: "A genuine database-backed acceptance tour fixture.",
+            city: "Hunza",
+            country: "Pakistan",
+            rate: "1250.00",
+            amenities: "Guide",
+            duration_minutes: "180",
+            capacity: "8",
+            departure_policy: "shared",
+            languages: "English\nUrdu",
+            itinerary: "Meet the guide\nExplore the valley",
+            inclusions: "Guide",
+            exclusions: "Meals",
+            requirements: "Comfortable walking shoes",
+            meeting_point: "Hunza starting point",
+            media_ids: image.id,
+          },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        const editRoute = r.headers.get("location");
+        assert.match(editRoute, /^\/manage\//);
+        const listingId = editRoute.split("/").pop();
+        const owned = (await native.ownedListing(listingId)).data;
+        assert.equal(owned.tour.duration_minutes, 180);
+        assert.equal(owned.rate_minor, "125000");
+        await assert.rejects(
+          publicApi.listing(listingId),
+          (e) => e.status === 404,
+        );
+        r = await form(
+          editRoute,
+          { intent: "transition", csrf, revision: "1", action: "submit" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        r = await fetch(webOrigin + "/listing-review", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Acceptance Valley Tour/);
+        r = await form(
+          "/listing-review",
+          {
+            intent: "transition",
+            csrf: adminCsrf,
+            id: listingId,
+            revision: "1",
+            action: "approved",
+            reason: "Listing details reviewed",
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 302);
+        await assert.rejects(
+          publicApi.listing(listingId),
+          (e) => e.status === 404,
+        );
+        r = await form(
+          editRoute,
+          { intent: "transition", csrf, revision: "1", action: "publish" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        assert.equal(
+          (await publicApi.catalog("q=Acceptance&city=Hunza&kind=tour")).data
+            .total,
+          1,
+        );
+        r = await fetch(webOrigin + "/listings/" + listingId);
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Meeting point/);
+        r = await fetch(
+          webOrigin + "/api/v1/media/" + image.id + "?variant=thumbnail",
+        );
+        assert.equal(r.status, 200);
+        assert.equal(r.headers.get("content-type"), "image/jpeg");
+        assert((await r.arrayBuffer()).byteLength > 0);
+        r = await fetch(webOrigin + "/hosts/" + owned.owner_id);
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Updated Traveller/);
+        r = await form(
+          editRoute,
+          { intent: "transition", csrf, revision: "1", action: "unpublish" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        await assert.rejects(
+          publicApi.listing(listingId),
+          (e) => e.status === 404,
+        );
         // An installed native client can rotate without any browser Origin/cookie state.
         tokens = (await publicApi.mobileRefresh(tokens.refresh_token)).data;
         assert.equal((await native.me()).data.email, email);
@@ -378,6 +502,7 @@ for (const mode of ["development", "production"]) {
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);
+        rmSync(mediaRoot, { recursive: true, force: true });
       }
     },
   );

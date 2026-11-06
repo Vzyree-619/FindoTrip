@@ -138,6 +138,67 @@ function isEnrollments(
   );
 }
 
+function isListing(value: unknown): value is Schemas["ListingResponse"] {
+  return envelope(value) && listingData(value.data);
+}
+function listingData(v: Record<string, unknown>) {
+  return (
+    [
+      "id",
+      "owner_id",
+      "kind",
+      "title",
+      "description",
+      "city",
+      "country",
+      "currency",
+      "rate_minor",
+      "status",
+    ].every((k) => typeof v[k] === "string") &&
+    typeof v.revision === "number" &&
+    typeof v.published === "boolean" &&
+    Array.isArray(v.amenities) &&
+    Array.isArray(v.media_ids) &&
+    Array.isArray(v.history) &&
+    (v.property === null || object(v.property)) &&
+    (v.vehicle === null || object(v.vehicle)) &&
+    (v.tour === null || object(v.tour))
+  );
+}
+function isListings(value: unknown): value is Schemas["ListingsResponse"] {
+  return (
+    envelope(value) &&
+    Array.isArray(value.data.items) &&
+    value.data.items.every((v) => object(v) && listingData(v)) &&
+    ["total", "page", "per_page"].every(
+      (k) => typeof value.data[k] === "number",
+    ) &&
+    typeof value.data.has_more === "boolean"
+  );
+}
+function mediaData(v: Record<string, unknown>) {
+  return (
+    ["id", "purpose", "content_type", "status"].every(
+      (k) => typeof v[k] === "string",
+    ) && typeof v.size === "number"
+  );
+}
+function isMedia(value: unknown): value is Schemas["MediaResponse"] {
+  return envelope(value) && mediaData(value.data);
+}
+function isMediaList(value: unknown): value is Schemas["MediaListResponse"] {
+  return list(value) && value.data.every(mediaData);
+}
+function isProvider(value: unknown): value is Schemas["ProviderResponse"] {
+  return (
+    envelope(value) &&
+    typeof value.data.id === "string" &&
+    typeof value.data.display_name === "string" &&
+    Array.isArray(value.data.capabilities) &&
+    value.data.capabilities.every((v) => typeof v === "string")
+  );
+}
+
 export function createApiClient(options: {
   origin: string;
   cookie?: string | null;
@@ -169,6 +230,7 @@ export function createApiClient(options: {
     validate: (value: unknown) => value is T,
     method = "GET",
     input?: unknown,
+    raw?: Uint8Array,
   ): Promise<T> {
     // AbortSignal.timeout is unavailable in some native runtimes. AbortController
     // and timers work with standard browser, Node, and React Native fetch adapters.
@@ -183,11 +245,17 @@ export function createApiClient(options: {
         const token = options.accessToken?.();
         response = await transport(new URL(path, origin).toString(), {
           method,
-          ...(input !== undefined ? { body: JSON.stringify(input) } : {}),
-          headers: {
-            ...(input !== undefined
-              ? { "Content-Type": "application/json" }
+          ...(raw
+            ? { body: raw as BodyInit }
+            : input !== undefined
+              ? { body: JSON.stringify(input) }
               : {}),
+          headers: {
+            ...(raw
+              ? { "Content-Type": "application/octet-stream" }
+              : input !== undefined
+                ? { "Content-Type": "application/json" }
+                : {}),
             ...(options.csrfToken?.()
               ? { "X-CSRF-Token": options.csrfToken()! }
               : {}),
@@ -238,6 +306,61 @@ export function createApiClient(options: {
     }
   }
   return {
+    catalog: (query: string = "") =>
+      request(`/api/v1/catalog${query ? `?${query}` : ""}`, isListings),
+    listing: (id: string) =>
+      request(`/api/v1/catalog/${encodeURIComponent(id)}`, isListing),
+    provider: (id: string) =>
+      request(`/api/v1/providers/${encodeURIComponent(id)}`, isProvider),
+    ownedListings: (query: string = "") =>
+      request(
+        `/api/v1/provider/listings${query ? `?${query}` : ""}`,
+        isListings,
+      ),
+    ownedListing: (id: string) =>
+      request(`/api/v1/provider/listings/${encodeURIComponent(id)}`, isListing),
+    createListing: (input: Schemas["ListingInput"]) =>
+      request("/api/v1/provider/listings", isListing, "POST", input),
+    updateListing: (id: string, input: Schemas["ListingInput"]) =>
+      request(
+        `/api/v1/provider/listings/${encodeURIComponent(id)}`,
+        isListing,
+        "PUT",
+        input,
+      ),
+    listingAction: (id: string, input: Schemas["ListingAction"]) =>
+      request(
+        `/api/v1/provider/listings/${encodeURIComponent(id)}/actions`,
+        isListing,
+        "POST",
+        input,
+      ),
+    adminListings: (query: string = "") =>
+      request(`/api/v1/admin/listings${query ? `?${query}` : ""}`, isListings),
+    reviewListing: (id: string, input: Schemas["ListingAction"]) =>
+      request(
+        `/api/v1/admin/listings/${encodeURIComponent(id)}/actions`,
+        isListing,
+        "POST",
+        input,
+      ),
+    media: () => request("/api/v1/media/uploads", isMediaList),
+    initiateUpload: (input: Schemas["UploadInput"]) =>
+      request("/api/v1/media/uploads", isMedia, "POST", input),
+    uploadBytes: (id: string, bytes: Uint8Array) =>
+      request(
+        `/api/v1/media/${encodeURIComponent(id)}/content`,
+        isMedia,
+        "PUT",
+        undefined,
+        bytes,
+      ),
+    completeUpload: (id: string) =>
+      request(
+        `/api/v1/media/${encodeURIComponent(id)}/complete`,
+        isMedia,
+        "POST",
+      ),
     register: (input: components["schemas"]["RegisterInput"]) =>
       request("/api/v1/auth/register", isMessage, "POST", input),
     mobileLogin: (input: components["schemas"]["LoginInput"]) =>

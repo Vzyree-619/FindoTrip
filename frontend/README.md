@@ -26,7 +26,7 @@ The frontend package lock pins resolved dependencies. The sibling `../packages/a
 - Rust API: `http://127.0.0.1:4000`
 - Local PostgreSQL: `127.0.0.1:5433` (owned by the backend's dev cluster/Compose)
 
-Start the backend and database using the backend README. The frontend still renders a useful status page when either is unavailable; it never fabricates backend or schema readiness.
+Start the backend and database using the backend README. The `/status` route still renders a useful status page when either is unavailable; it never fabricates backend or schema readiness.
 
 `API_INTERNAL_ORIGIN` is deployment-controlled and must be an HTTP(S) origin without credentials/path/query/fragment. Default: `http://127.0.0.1:4000`. Vite reads `.env` and aligns its SSR process with its proxy target. Production environment must be set explicitly:
 
@@ -77,4 +77,16 @@ PSQL_BIN=/opt/homebrew/opt/postgresql@18/bin/psql npm run test:identity
 
 `BACKEND_ROOT` overrides the sibling source directory. On other hosts use `PSQL_BIN=psql` or its installed path. These two acceptance tests create/drop uniquely named disposable databases and spawn actual Rust and development/production frontend servers on temporary loopback ports. They inspect real captured messages, login/SSR cookie handling, profile/CSRF, provider submission/admin forms, direct native rotation, logout/reset and replay. Backend runs with `APP_ENV=test`; this is not a claim of production backend/mail readiness. Standalone frontend CI cannot run the cross-repository check until a backend remote checkout is configured; it runs the unit/proxy checks and contract/build gates. Backend CI runs the real PostgreSQL identity integration tests independently.
 
-Current verified suite: 11 frontend/shared unit tests, two proxy tests and two real-backend acceptance journeys. Eight isolated backend identity tests cover negative/concurrent cases separately. No iOS/Android app has been built; future device acceptance is still required.
+Phase 3 suite at that handoff: 11 frontend/shared unit tests, two proxy tests and two real-backend acceptance journeys. Phase 4 updates the current total below. Eight isolated backend identity tests cover negative/concurrent cases separately. No iOS/Android app has been built; future device acceptance is still required.
+
+## Phase 4 catalog and management
+
+The public home now shows actual published catalog entries; `/catalog`, `/listings/:id` and `/hosts/:id` provide discovery, gallery/typed details and safe provider profiles. `/manage`, `/manage/new/:kind`, `/manage/:id` and `/listing-review` provide provider creation/edit/transitions, media upload/selection and admin review. The connection check moved to `/status`.
+
+The shared Rust API owns provider permissions, stable room IDs, validation, revision-specific approval and publication. Editing a live listing takes it back to an unpublished draft. Forms are typed for properties/rooms, vehicles/private credentials and tours. Web forms convert PKR decimal amounts using BigInt; the API stores decimal-string minor units. Date availability, quoted totals and booking are Phase 5 onward, so the UI does not invent them or review ratings.
+
+Upload controls send init metadata, raw bytes and completion through the same-origin API proxy with the session's CSRF token. JPEG/PNG normalization and private PDF visibility belong to Rust. The shared native client accepts Uint8Array rather than a DOM File. The local object store and configurable S3 adapter are documented in backend `docs/catalog-contract.md`; the web app has no bucket credentials.
+
+Optional review data: run the backend's explicit `catalog-fixtures` command after migration. The three examples are clearly synthetic and do not create a default administrator or known password. Use real registration/provider approval for your own editable listings.
+
+Current suite: **13** shared/frontend unit tests, **two** proxy tests and **two** actual Rust/PostgreSQL identity-plus-catalog journeys. `npm run test:identity` retains its existing name and now covers native image upload, web tour create/review/publish/unpublish and public media/profile access in both frontend modes. It isolates temporary media roots as well as databases. Six backend catalog/media tests cover all three service kinds, negative permissions, pagination, fixtures and byte validation; the local S3 signing/GET/PUT check is separate. Cloud IAM/bucket, actual mobile-device and production mail/deployment acceptance remain future gates.

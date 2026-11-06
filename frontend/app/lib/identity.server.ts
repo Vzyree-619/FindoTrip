@@ -53,7 +53,7 @@ export async function identityRequest(
   }
 }
 
-export async function readIdentityForm(request: Request) {
+export async function readIdentityForm(request: Request, maxBytes = 16384) {
   if (
     !request.headers
       .get("Content-Type")
@@ -69,7 +69,7 @@ export async function readIdentityForm(request: Request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 16384) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw new Error("Form too large");
       }

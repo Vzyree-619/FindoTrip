@@ -126,19 +126,21 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** real provider-managed listings and a customer-facing marketplace for all three services.
 
-- [ ] P04-01 Migrate common listings/provider ownership and typed property/room/vehicle/tour detail tables. Define publishable state versus approved state and soft archive behavior.
-- [ ] P04-02 Implement property CRUD including locations, property type, facilities, policies, room descriptors, capacities, bed configuration and initial rates.
-- [ ] P04-03 Implement vehicle CRUD including specifications, location, pricing options, driver/insurance/deposit policy and required credential metadata.
-- [ ] P04-04 Implement tour CRUD including itinerary, duration, language, inclusions/exclusions, requirements, media and initial shared/private departure policy.
-- [ ] P04-05 Implement media upload initiation/completion, file type/size checks, object ownership, public listing transformations and private provider documents. Integrate a local durable adapter and configurable object storage.
-- [ ] P04-06 Implement listing submission, approval/request changes/rejection, publication/unpublication and archive, with audit and ownership checks. Prevent provider self-approval.
-- [ ] P04-07 Implement catalog/detail/search endpoints: approved/published visibility, query/location/type/amenities/rating/price filters, sorting, bounded pagination and stable totals.
-- [ ] P04-08 Build home/catalog/detail/gallery/provider profile screens and provider CRUD forms for all three categories. Show empty/error states using actual data; no random badge/rating/availability values.
-- [ ] P04-09 Add discovery fixtures and tests: hidden/rejected listing never public; other provider cannot edit or use media; attachment URL returns stored bytes; pagination has no gaps/duplicates for fixed data.
+- [x] P04-01 Migrate common listings/provider ownership and typed property/room/vehicle/tour detail tables. Define publishable state versus approved state and soft archive behavior.
+- [x] P04-02 Implement property CRUD including locations, property type, facilities, policies, room descriptors, capacities, bed configuration and initial rates.
+- [x] P04-03 Implement vehicle CRUD including specifications, location, pricing options, driver/insurance/deposit policy and required credential metadata.
+- [x] P04-04 Implement tour CRUD including itinerary, duration, language, inclusions/exclusions, requirements, media and initial shared/private departure policy.
+- [x] P04-05 Implement media upload initiation/completion, file type/size checks, object ownership, public listing transformations and private provider documents. Integrate a local durable adapter and configurable object storage.
+- [x] P04-06 Implement listing submission, approval/request changes/rejection, publication/unpublication and archive, with audit and ownership checks. Prevent provider self-approval.
+- [x] P04-07 Implement catalog/detail/search endpoints: approved/published visibility, query/location/type/amenities/rating/price filters, sorting, bounded pagination and stable totals.
+- [x] P04-08 Build home/catalog/detail/gallery/provider profile screens and provider CRUD forms for all three categories. Show empty/error states using actual data; no random badge/rating/availability values.
+- [x] P04-09 Add discovery fixtures and tests: hidden/rejected listing never public; other provider cannot edit or use media; attachment URL returns stored bytes; pagination has no gaps/duplicates for fixed data.
 
 **Boundaries:** date-aware availability is Phase 5. Do not show a false “available” result before that contract exists. Keep useful destination/service content as fixture/config content until content management is delivered.
 
 **Acceptance:** each provider creates/edits a listing; admin approves; customer finds it and opens details with actual media; changes persist across reload; rejected/private objects remain inaccessible; room deletion/archive respects references.
+
+**Verified outcome:** Phase 4 complete; see [[18 - Phase 4 Catalog Report]] for exact fields, local/S3 storage evidence, all 43 tests/journeys and remaining deployment gates. Stop before Phase 5.
 
 ## Phase 5 — Inventory, calendars and authoritative pricing
 

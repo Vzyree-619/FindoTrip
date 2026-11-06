@@ -82,3 +82,7 @@ This is logical design, not a finalized SQL schema. Phase 3 freezes identity/pro
 Default fixtures cover five personas, multiple providers, approved/pending/rejected listings, each service category, prices/calendar rules, exhausted inventory, pending/paid/offline/cancelled bookings, reviews, chat and support. Fixtures must be deterministic and separate from production startup.
 
 If import is needed: export a controlled subset → validate IDs/ownership/enums → map old IDs → transform floats with documented rounding → import into staging → reconcile counts/totals/media references → review anomalies. Do not import authentication cookies, reset tokens, guessed balances, fabricated bookings, or plaintext passwords from seed routes.
+
+## Implemented catalog schema update — Phase 4
+
+The rewrite now runs PostgreSQL schema 3: common revisioned listings, separate typed property/vehicle/tour JSONB details, stable soft-archived room rows, owned media/attachment relations and a canonical published-listings view. The legacy dictionary above remains the original reference, not this new schema's authority. Read [[18 - Phase 4 Catalog Report]] and the actual additive SQL migration for current fields and visibility rules. Canonical date capacity/allocation and authoritative pricing are still Phase 5.

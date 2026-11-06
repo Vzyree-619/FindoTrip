@@ -263,3 +263,68 @@ test("web mutation client forwards explicit CSRF token and rejects malformed ide
       e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
   );
 });
+
+test("native media upload sends bytes without a DOM File or ambient cookies", async () => {
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    accessToken: () => "native-access",
+    fetch: async (url, init) => {
+      assert.equal(
+        String(url),
+        "https://api.example.test/api/v1/media/media-id/content",
+      );
+      assert.equal(init?.method, "PUT");
+      assert.equal(init?.body, bytes);
+      assert.equal(init?.credentials, "omit");
+      assert.equal(
+        new Headers(init?.headers).get("content-type"),
+        "application/octet-stream",
+      );
+      assert(!new Headers(init?.headers).has("cookie"));
+      return new Response(
+        JSON.stringify({
+          data: {
+            id: "media-id",
+            purpose: "listing_image",
+            content_type: "image/png",
+            status: "uploaded",
+            size: 4,
+          },
+          request_id: "test-request",
+        }),
+      );
+    },
+  });
+  assert.equal(
+    (await client.uploadBytes("media-id", bytes)).data.status,
+    "uploaded",
+  );
+});
+test("catalog client rejects malformed listing pages and keeps query paths fixed", async () => {
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    fetch: async (url) => {
+      assert.equal(
+        String(url),
+        "https://api.example.test/api/v1/catalog?kind=tour&city=Hunza",
+      );
+      return new Response(
+        JSON.stringify({
+          data: {
+            items: ["invalid"],
+            total: 1,
+            page: 1,
+            per_page: 12,
+            has_more: false,
+          },
+          request_id: "test-request",
+        }),
+      );
+    },
+  });
+  await assert.rejects(
+    client.catalog("kind=tour&city=Hunza"),
+    (e) => e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
+  );
+});

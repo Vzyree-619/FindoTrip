@@ -159,6 +159,16 @@
       "width": 500,
       "height": 300,
       "color": "4"
+    },
+    {
+      "id": "n18",
+      "type": "file",
+      "file": "18 - Phase 4 Catalog Report.md",
+      "x": 0,
+      "y": 2240,
+      "width": 500,
+      "height": 300,
+      "color": "5"
     }
   ],
   "edges": [
@@ -279,6 +289,13 @@
       "fromNode": "n00",
       "fromSide": "bottom",
       "toNode": "n17",
+      "toSide": "top"
+    },
+    {
+      "id": "e-phase4",
+      "fromNode": "n17",
+      "fromSide": "bottom",
+      "toNode": "n18",
       "toSide": "top"
     }
   ]

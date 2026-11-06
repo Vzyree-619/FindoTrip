@@ -53,7 +53,7 @@ export function ErrorBoundary() {
           : "Please try again. No internal error details are shown here."}
       </p>
       <a href="/" className="mt-8 inline-block text-forest underline">
-        Return to system status
+        Return to FindoTrip
       </a>
     </main>
   );
