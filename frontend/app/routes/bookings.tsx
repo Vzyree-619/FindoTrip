@@ -67,6 +67,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     csrf: csrfCookie(request),
     key: crypto.randomUUID(),
     provider: q.get("provider") === "true",
+    status: q.get("status") ?? "",
+    voucher: new URL(request.url).pathname.endsWith("/voucher"),
     from: q.get("from") ?? "",
     to: q.get("to") ?? "",
   };
@@ -222,6 +224,8 @@ export default function Bookings() {
     provider,
     from,
     to,
+    status,
+    voucher,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
@@ -233,6 +237,48 @@ export default function Bookings() {
       : "driver_name" in detail
         ? `${detail.driver_name} · ${detail.passengers} passengers`
         : `${detail.lead_name} · ${detail.participants} participants`);
+  if (voucher && booking) {
+    const valid = ["confirmed", "completed"].includes(booking.status);
+    return (
+      <main id="main" className="mx-auto max-w-3xl space-y-4 px-6 py-10">
+        <Link className="underline print:hidden" to={`/bookings/${booking.id}`}>
+          Back to booking
+        </Link>
+        <h1 className="text-3xl font-semibold">Booking voucher</h1>
+        {valid ? (
+          <section className="account-card space-y-2">
+            <h2 className="text-xl font-semibold">{booking.title}</h2>
+            <p>Confirmation reference {booking.id}</p>
+            <p>
+              {booking.snapshot.start} to {booking.snapshot.end} ·{" "}
+              {booking.snapshot.timezone}
+            </p>
+            <p>{contact}</p>
+            <p>Booking total {amount(booking.snapshot.total_minor)}</p>
+            <Link
+              className="underline print:hidden"
+              to={`/bookings/${booking.id}/payment`}
+            >
+              Payment receipt
+            </Link>
+          </section>
+        ) : (
+          <p role="alert">
+            A voucher is available for confirmed or completed bookings.
+          </p>
+        )}
+        {valid && (
+          <button
+            className="print:hidden"
+            type="button"
+            onClick={() => window.print()}
+          >
+            Print voucher
+          </button>
+        )}
+      </main>
+    );
+  }
   return (
     <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-10">
       <nav className="flex flex-wrap gap-4">
@@ -340,6 +386,16 @@ export default function Bookings() {
             {booking.status === "confirmed" && (
               <p>The provider has confirmed your booking.</p>
             )}
+            {["confirmed", "completed"].includes(booking.status) && (
+              <p>
+                <Link
+                  className="underline"
+                  to={`/bookings/${booking.id}/voucher`}
+                >
+                  Booking voucher
+                </Link>
+              </p>
+            )}
             <p>
               For confirmed bookings, cancel at least{" "}
               {booking.policy.free_before_hours} hours before service for full
@@ -393,28 +449,47 @@ export default function Bookings() {
       )}
       {!error && !booking && !quote && (
         <>
-          {provider && (
-            <Form method="get" className="account-card account-form">
-              <input type="hidden" name="provider" value="true" />
-              <label className="field">
-                From (RFC3339 with time zone)
-                <input
-                  name="from"
-                  defaultValue={from}
-                  placeholder="2026-12-01T00:00:00+05:00"
-                />
-              </label>
-              <label className="field">
-                To (exclusive)
-                <input
-                  name="to"
-                  defaultValue={to}
-                  placeholder="2026-12-31T00:00:00+05:00"
-                />
-              </label>
-              <button>Filter service dates</button>
-            </Form>
-          )}
+          <Form method="get" className="account-card account-form">
+            <input type="hidden" name="provider" value={String(provider)} />
+            <label className="field">
+              Booking status
+              <select name="status" defaultValue={status}>
+                <option value="">All statuses</option>
+                {[
+                  "held",
+                  "requested",
+                  "confirmed",
+                  "rejected",
+                  "cancelled",
+                  "expired",
+                  "completed",
+                  "no_show",
+                ].map((v) => (
+                  <option key={v} value={v}>
+                    {v.replaceAll("_", " ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              From (RFC3339 with time zone)
+              <input
+                name="from"
+                defaultValue={from}
+                placeholder="2026-12-01T00:00:00+05:00"
+              />
+            </label>
+            <label className="field">
+              To (exclusive)
+              <input
+                name="to"
+                defaultValue={to}
+                placeholder="2026-12-31T00:00:00+05:00"
+              />
+            </label>
+            <button>Filter service dates</button>
+          </Form>
+
           <ul className="space-y-3">
             {bookings.map((b) => (
               <li className="account-card" key={b.id}>
@@ -432,7 +507,7 @@ export default function Bookings() {
           {bookings.length === 50 && (
             <Link
               className="underline"
-              to={`?provider=${provider}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&before=${bookings.at(-1)?.id}`}
+              to={`?provider=${provider}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&status=${encodeURIComponent(status)}&before=${bookings.at(-1)?.id}`}
             >
               Older bookings
             </Link>

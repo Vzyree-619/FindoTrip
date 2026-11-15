@@ -1,0 +1,42 @@
+{
+  "phase": 8,
+  "date": "2026-11-15",
+  "timezone": "Asia/Karachi",
+  "status": "complete",
+  "backend_commit": "b7dec22b6f0c984c446654406c0b9e5b886cc928",
+  "schema_version": 7,
+  "tests": {
+    "backend_default": 20,
+    "backend_database_opt_in": 2,
+    "backend_identity_opt_in": 8,
+    "backend_catalog_media_opt_in": 6,
+    "backend_inventory_booking_finance_workspace_opt_in": 8,
+    "frontend_shared_unit": 15,
+    "frontend_proxy_modes": 2,
+    "real_backend_frontend_modes": 2
+  },
+  "total_passed": 63,
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --locked --all-targets --all-features -- -D warnings",
+    "cargo test --locked",
+    "cargo test --locked --test database --test identity --test catalog --test inventory -- --ignored (isolated PostgreSQL and synthetic Stripe fixture credentials)",
+    "cargo build --locked --release --bins",
+    "compare compiled release OpenAPI with both repos and npm run api:check",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run format:check",
+    "npm test",
+    "npm run build",
+    "npm run test:proxy",
+    "npm run test:identity (both environments on disposable PostgreSQL)",
+    "ready on schema 7 and worker started",
+    "public review empty and authenticated workspace gate verified"
+  ],
+  "limits": [
+    "Phase 7 real Stripe sandbox acceptance remains open",
+    "Review invitations are in-app",
+    "Privacy deletion requires retention review",
+    "Chat delivery and actual React Native device acceptance remain future work"
+  ]
+}

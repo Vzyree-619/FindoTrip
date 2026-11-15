@@ -300,6 +300,7 @@ function Nav({ admin }: { admin: boolean }) {
       <Link to="/catalog">Explore</Link>
       <Link to="/date-search">Search dates</Link>
       <Link to="/bookings">Bookings</Link>
+      <Link to="/workspace">Workspace</Link>
       <Link to="/manage">My listings</Link>
       <Link to="/providers">Provider enrollment</Link>
       <Link to="/account">Account</Link>
@@ -884,6 +885,15 @@ function Detail({ l }: { l: Listing }) {
         Check the calendar for configured date availability and an expiring
         price quote.
       </p>
+      <Link
+        className="my-5 inline-block underline"
+        to={`/listings/${l.id}/reviews`}
+      >
+        {l.rating_count
+          ? `${l.rating}/5 · ${l.rating_count} reviews`
+          : "Guest reviews"}{" "}
+        and favorites
+      </Link>
       <p>Facilities: {l.amenities.join(", ") || "None specified"}</p>
       <Link className="my-5 inline-block underline" to={`/hosts/${l.owner_id}`}>
         View provider profile
@@ -1160,7 +1170,7 @@ export default function Catalog() {
                       name="min_rating"
                       defaultValue={query.min_rating ?? "0"}
                     >
-                      <option value="0">Any (reviews not available yet)</option>
+                      <option value="0">Any rating</option>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <option key={n}>{n}</option>
                       ))}

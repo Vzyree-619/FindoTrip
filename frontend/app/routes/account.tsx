@@ -470,6 +470,9 @@ export default function Account() {
                     .map((c) => ` · ${c.replaceAll("_", " ")}`)
                     .join("")}
                 </p>
+                <Link className="underline" to="/workspace">
+                  Favorites, reviews, and privacy settings
+                </Link>
                 <AuthForm intent="profile" csrf={csrf}>
                   <Field
                     name="display_name"

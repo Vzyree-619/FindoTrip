@@ -205,6 +205,15 @@
       "y": 2520,
       "width": 500,
       "height": 280
+    },
+    {
+      "id": "phase8-report",
+      "type": "file",
+      "file": "23 - Phase 8 Workspace Report.md",
+      "x": 1680,
+      "y": 2520,
+      "width": 500,
+      "height": 280
     }
   ],
   "edges": [
@@ -360,6 +369,13 @@
       "fromNode": "phase6-report",
       "fromSide": "right",
       "toNode": "phase7-report",
+      "toSide": "left"
+    },
+    {
+      "id": "phase7-to-phase8",
+      "fromNode": "phase7-report",
+      "fromSide": "right",
+      "toNode": "phase8-report",
       "toSide": "left"
     }
   ]

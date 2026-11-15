@@ -6,8 +6,11 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
   useRouteError,
+  useRouteLoaderData,
 } from "react-router";
-import type { LinksFunction } from "react-router";
+import type { LinksFunction, LoaderFunctionArgs } from "react-router";
+import { csrfCookie, identityRequest } from "./lib/identity.server";
+import type { components } from "./api/schema";
 import styles from "./styles.css?url";
 
 export const links: LinksFunction = () => [
@@ -15,9 +18,26 @@ export const links: LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico" },
 ];
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  if (csrfCookie(request)) {
+    try {
+      const result = await identityRequest(request, "/api/v1/me");
+      if (result.response.ok)
+        return {
+          theme: (result.body as components["schemas"]["MeResponse"]).data
+            .preferences.appearance,
+        };
+    } catch {
+      // The page loader handles its own access and availability state.
+    }
+  }
+  return { theme: "system" };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const data = useRouteLoaderData<typeof loader>("root");
   return (
-    <html lang="en">
+    <html lang="en" data-theme={data?.theme ?? "system"}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

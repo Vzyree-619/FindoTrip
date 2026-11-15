@@ -2,12 +2,20 @@ import { index, route, type RouteConfig } from "@react-router/dev/routes";
 export default [
   index("routes/catalog.tsx", { id: "home" }),
   route("status", "routes/_index.tsx"),
-  ...["bookings", "bookings/:id", "checkout/:quoteId"].map((path) =>
-    route(path, "routes/bookings.tsx", { id: path }),
-  ),
+  ...[
+    "bookings",
+    "bookings/:id",
+    "bookings/:id/voucher",
+    "checkout/:quoteId",
+  ].map((path) => route(path, "routes/bookings.tsx", { id: path })),
   route("finance", "routes/finance.tsx", { id: "finance" }),
   route("bookings/:id/payment", "routes/finance.tsx", {
     id: "booking-payment",
+  }),
+  route("workspace/export", "routes/workspace-export.ts"),
+  route("workspace", "routes/workspace.tsx", { id: "workspace" }),
+  route("listings/:id/reviews", "routes/workspace.tsx", {
+    id: "listing-reviews",
   }),
   route("date-search", "routes/date-search.tsx"),
   ...["inventory/:id", "availability/:id", "quotes/:quoteId"].map((path) =>

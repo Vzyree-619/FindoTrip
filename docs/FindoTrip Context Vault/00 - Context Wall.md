@@ -99,3 +99,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 7 finance
 
 [[22 - Phase 7 Finance Report]] records the local payment, refund and provider finance implementation and the remaining sandbox acceptance gate.
+
+## Phase 8 customer workspace
+
+[[23 - Phase 8 Workspace Report]] records favorites, booking vouchers, reviews and ratings, preferences, and privacy requests.

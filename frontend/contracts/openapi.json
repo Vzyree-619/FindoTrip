@@ -1600,6 +1600,54 @@
         ]
       }
     },
+    "/api/v1/booking-reviews/{id}": {
+      "post": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/bookings": {
       "get": {
         "tags": [
@@ -1633,6 +1681,14 @@
           },
           {
             "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
             "in": "query",
             "required": false,
             "schema": {
@@ -2333,6 +2389,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{id}/reviews": {
+      "get": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "public_reviews",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
                 }
               }
             }
@@ -3744,6 +3830,54 @@
         ]
       }
     },
+    "/api/v1/me/favorites/{id}": {
+      "put": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "favorite",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavoriteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/password": {
       "post": {
         "tags": [
@@ -3850,6 +3984,75 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/privacy/deletion": {
+      "post": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "deletion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/privacy/export": {
+      "post": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Private JSON attachment streamed in the authenticated request"
           }
         },
         "security": [
@@ -4073,6 +4276,72 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/settings": {
+      "put": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/workspace": {
+      "get": {
+        "tags": [
+          "crate::workspace"
+        ],
+        "operationId": "workspace",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResponse"
                 }
               }
             }
@@ -5779,6 +6048,14 @@
         },
         "additionalProperties": false
       },
+      "Appearance": {
+        "type": "string",
+        "enum": [
+          "system",
+          "light",
+          "dark"
+        ]
+      },
       "Availability": {
         "type": "object",
         "required": [
@@ -6659,6 +6936,41 @@
         },
         "additionalProperties": false
       },
+      "Favorite": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FavoriteInput": {
+        "type": "object",
+        "required": [
+          "saved"
+        ],
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "FinanceCommand": {
         "oneOf": [
           {
@@ -7000,6 +7312,25 @@
           }
         }
       },
+      "Invitation": {
+        "type": "object",
+        "required": [
+          "booking_id",
+          "title",
+          "reminder"
+        ],
+        "properties": {
+          "booking_id": {
+            "type": "string"
+          },
+          "reminder": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "ListingAction": {
         "type": "object",
         "required": [
@@ -7040,6 +7371,7 @@
           "published",
           "revision",
           "media_ids",
+          "rating_count",
           "history"
         ],
         "properties": {
@@ -7095,6 +7427,16 @@
           },
           "rate_minor": {
             "type": "string"
+          },
+          "rating": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rating_count": {
+            "type": "integer",
+            "format": "int64"
           },
           "revision": {
             "type": "integer",
@@ -7644,10 +7986,22 @@
           "marketing"
         ],
         "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
+          "chat_notifications": {
+            "type": "boolean"
+          },
           "language": {
             "type": "string"
           },
           "marketing": {
+            "type": "boolean"
+          },
+          "private_profile": {
+            "type": "boolean"
+          },
+          "review_reminders": {
             "type": "boolean"
           }
         }
@@ -8068,6 +8422,286 @@
           }
         }
       },
+      "Review": {
+        "type": "object",
+        "required": [
+          "id",
+          "listing_id",
+          "author",
+          "quality",
+          "communication",
+          "value_score",
+          "body",
+          "state",
+          "photo_ids",
+          "created_at",
+          "reports",
+          "report_reasons"
+        ],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "booking_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "communication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "listing_id": {
+            "type": "string"
+          },
+          "photo_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quality": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "report_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reports": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "type": "string"
+          },
+          "value_score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReviewCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "quality",
+              "communication",
+              "value_score",
+              "body",
+              "photo_ids",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "create"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "communication": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "photo_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "quality": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "value_score": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "quality",
+              "communication",
+              "value_score",
+              "body",
+              "photo_ids",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "edit"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "communication": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "photo_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "quality": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "value_score": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "withdraw"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "body",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "reply"
+                ]
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "report"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "hide"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "restore"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "ReviewList": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "Room": {
         "type": "object",
         "required": [
@@ -8268,6 +8902,30 @@
             "type": "string"
           }
         }
+      },
+      "SettingsInput": {
+        "type": "object",
+        "required": [
+          "review_reminders",
+          "chat_notifications",
+          "private_profile",
+          "appearance"
+        ],
+        "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
+          "chat_notifications": {
+            "type": "boolean"
+          },
+          "private_profile": {
+            "type": "boolean"
+          },
+          "review_reminders": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "Statement": {
         "type": "object",
@@ -8656,6 +9314,78 @@
           }
         },
         "additionalProperties": false
+      },
+      "Workspace": {
+        "type": "object",
+        "required": [
+          "favorites",
+          "written",
+          "received",
+          "flagged",
+          "invitations",
+          "deletion_requested",
+          "admin",
+          "eligible"
+        ],
+        "properties": {
+          "admin": {
+            "type": "boolean"
+          },
+          "deletion_requested": {
+            "type": "boolean"
+          },
+          "eligible": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invitation"
+            }
+          },
+          "favorites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Favorite"
+            }
+          },
+          "flagged": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invitation"
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          }
+        }
+      },
+      "WorkspaceResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Workspace"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {

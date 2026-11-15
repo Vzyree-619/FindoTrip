@@ -569,6 +569,49 @@ for (const mode of ["development", "production"]) {
           origin: apiOrigin,
           accessToken: () => guestTokens.access_token,
         });
+        const reviewPage = "/listings/" + listingId + "/reviews";
+        r = await fetch(webOrigin + reviewPage);
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /No guest reviews yet/);
+        r = await form(
+          reviewPage,
+          { intent: "save", csrf: guestCsrf, listing: listingId },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal((await guest.workspace()).data.favorites[0].id, listingId);
+        const settings = {
+          intent: "settings",
+          csrf: guestCsrf,
+          appearance: "dark",
+          review_reminders: "on",
+          private_profile: "on",
+        };
+        r = await form("/workspace", settings, guestCookies);
+        assert.equal(r.status, 200);
+        assert.equal((await guest.me()).data.preferences.appearance, "dark");
+        r = await fetch(webOrigin + "/workspace", {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        const workspaceHtml = await r.text();
+        assert.match(workspaceHtml, /data-theme="dark"/);
+        assert.match(workspaceHtml, /Saved favorites/);
+        r = await form(
+          "/workspace/export",
+          { intent: "export", csrf: guestCsrf, password },
+          guestCookies,
+        );
+        assert.equal(r.status, 200);
+        assert.match(r.headers.get("content-disposition"), /^attachment/);
+        assert.equal((await r.json()).account.email, guestEmail);
+        r = await form(
+          "/workspace",
+          { intent: "deletion", csrf: guestCsrf, password },
+          guestCookies,
+        );
+        assert.equal(r.status, 200);
+        assert.equal((await guest.workspace()).data.deletion_requested, true);
         const guestQuote = (await guest.createQuote(listingId, input)).data;
         const checkout = "/checkout/" + guestQuote.id;
         r = await fetch(webOrigin + checkout, {
@@ -611,6 +654,14 @@ for (const mode of ["development", "production"]) {
         );
         assert.equal(r.status, 302);
         assert.equal((await guest.booking(bookingId)).data.status, "confirmed");
+        r = await fetch(webOrigin + bookingRoute + "/voucher", {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Confirmation reference/);
+        const confirmed = await guest.bookings("status=confirmed");
+        assert.equal(confirmed.data[0].id, bookingId);
+        assert.equal((await guest.bookings("status=completed")).data.length, 0);
         const paymentPage = bookingRoute + "/payment";
         r = await fetch(webOrigin + paymentPage + "?status=paid", {
           headers: { Cookie: guestCookies },

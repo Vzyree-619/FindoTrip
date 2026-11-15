@@ -206,14 +206,14 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** complete personal travel management and trusted reputation.
 
-- [ ] P08-01 Implement current-user booking summaries/history/detail filters, receipts/vouchers and saved favorites across service categories.
-- [ ] P08-02 Implement typed persisted profile, notification/chat/privacy/appearance preferences with reload verification; address draft preference APIs returning success without saving.
-- [ ] P08-03 Implement eligible-booking review creation with unique booking constraint, matching service/customer binding, category scores, photos, and edit/delete policy.
-- [ ] P08-04 Implement provider replies and report/flag actions with strict own-service permissions, plus public visible rating aggregates and reconciliation.
-- [ ] P08-05 Implement review invitations/reminders via durable jobs and correct recipients/preferences. Remove duplicate `ReviewRequest` concepts or implement one explicit invitation table.
-- [ ] P08-06 Implement privacy export/deactivation/deletion requests with reauthentication, domain retention and safe download lifetime.
-- [ ] P08-07 Build account dashboard/favorites/review/profile/settings screens and provider review management; accessible error/empty/success states.
-- [ ] P08-08 Test cross-customer/cross-provider attacks, cancelled/future service reviews, duplicate submission races, photo access, moderation/rating consistency and settings persistence.
+- [x] P08-01 Implement current-user booking summaries/history/detail filters, receipts/vouchers and saved favorites across service categories.
+- [x] P08-02 Implement typed persisted profile, notification/chat/privacy/appearance preferences with reload verification; address draft preference APIs returning success without saving.
+- [x] P08-03 Implement eligible-booking review creation with unique booking constraint, matching service/customer binding, category scores, photos, and edit/delete policy.
+- [x] P08-04 Implement provider replies and report/flag actions with strict own-service permissions, plus public visible rating aggregates and reconciliation.
+- [x] P08-05 Implement review invitations/reminders via durable jobs and correct recipients/preferences. Remove duplicate `ReviewRequest` concepts or implement one explicit invitation table.
+- [x] P08-06 Implement privacy export/deactivation/deletion requests with reauthentication, domain retention and safe download lifetime.
+- [x] P08-07 Build account dashboard/favorites/review/profile/settings screens and provider review management; accessible error/empty/success states.
+- [x] P08-08 Test cross-customer/cross-provider attacks, cancelled/future service reviews, duplicate submission races, photo access, moderation/rating consistency and settings persistence.
 
 **Acceptance:** all displayed personal data comes from the API, favorites survive reload, users review only their own eligible service, replies are ownership-scoped, and disabled/hidden review state is consistently reflected in aggregates.
 

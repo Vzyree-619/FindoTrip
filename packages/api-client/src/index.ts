@@ -303,6 +303,53 @@ function isStatement(v: unknown): v is Schemas["StatementResponse"] {
     Array.isArray(v.data.disputes)
   );
 }
+function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
+  return (
+    envelope(v) &&
+    [
+      "favorites",
+      "written",
+      "received",
+      "flagged",
+      "invitations",
+      "eligible",
+    ].every((key) => Array.isArray(v.data[key])) &&
+    typeof v.data.deletion_requested === "boolean" &&
+    typeof v.data.admin === "boolean"
+  );
+}
+function reviewData(v: Record<string, unknown>) {
+  return (
+    typeof v.id === "string" &&
+    (v.booking_id === null || typeof v.booking_id === "string") &&
+    typeof v.listing_id === "string" &&
+    typeof v.author === "string" &&
+    typeof v.body === "string" &&
+    Array.isArray(v.photo_ids)
+  );
+}
+function isReview(v: unknown): v is Schemas["ReviewResponse"] {
+  return envelope(v) && reviewData(v.data);
+}
+function isReviewList(v: unknown): v is Schemas["ReviewList"] {
+  return list(v) && v.data.every(reviewData);
+}
+function isPrivacyExport(v: unknown): v is {
+  account: Record<string, unknown>;
+  bookings: unknown[];
+  favorites: unknown[];
+  reviews: unknown[];
+  payment_records: unknown[];
+} {
+  return (
+    object(v) &&
+    object(v.account) &&
+    Array.isArray(v.bookings) &&
+    Array.isArray(v.favorites) &&
+    Array.isArray(v.reviews) &&
+    Array.isArray(v.payment_records)
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -524,6 +571,34 @@ export function createApiClient(options: {
     finance: () => request("/api/v1/finance", isStatement),
     financeAction: (input: Schemas["FinanceInput"]) =>
       request("/api/v1/finance", isStatement, "POST", input),
+    workspace: () => request("/api/v1/me/workspace", isWorkspace),
+    saveSettings: (input: Schemas["SettingsInput"]) =>
+      request("/api/v1/me/settings", isMe, "PUT", input),
+    setFavorite: (id: string, saved: boolean) =>
+      request(
+        `/api/v1/me/favorites/${encodeURIComponent(id)}`,
+        isMessage,
+        "PUT",
+        { saved },
+      ),
+    reviews: (id: string) =>
+      request(
+        `/api/v1/catalog/${encodeURIComponent(id)}/reviews`,
+        isReviewList,
+      ),
+    review: (id: string, input: Schemas["ReviewCommand"]) =>
+      request(
+        `/api/v1/booking-reviews/${encodeURIComponent(id)}`,
+        isReview,
+        "POST",
+        input,
+      ),
+    requestDeletion: (password: string) =>
+      request("/api/v1/me/privacy/deletion", isMessage, "POST", { password }),
+    exportPrivacy: (password: string) =>
+      request("/api/v1/me/privacy/export", isPrivacyExport, "POST", {
+        password,
+      }),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

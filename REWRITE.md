@@ -19,3 +19,5 @@ Phase 5 is complete: explicit inventory, scheduling, authoritative pricing, five
 Phase 6 adds durable booking holds, checkout, provider operations, customer history, cancellation entitlement and in-app notifications. The API uses schema 5 and the worker handles hold expiry and notifications. Payment is offline until Phase 7. See the [Phase 6 report](docs/FindoTrip%20Context%20Vault/21%20-%20Phase%206%20Booking%20Report.md).
 
 Phase 7 adds a schema 6 finance ledger, hosted Stripe test Checkout, offline evidence, refunds, payout records and finance screens. Local verification is complete. Real sandbox capture and refund require configured test credentials. See the [Phase 7 finance report](docs/FindoTrip%20Context%20Vault/22%20-%20Phase%207%20Finance%20Report.md).
+
+Phase 8 adds the customer workspace, favorites, booking vouchers, verified reviews/ratings, typed settings, and privacy requests on schema 7. See the [Phase 8 report](docs/FindoTrip%20Context%20Vault/23%20-%20Phase%208%20Workspace%20Report.md).

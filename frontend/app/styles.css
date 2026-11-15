@@ -51,3 +51,50 @@
 .field textarea {
   @apply rounded-lg border border-slate-300 px-3 py-2;
 }
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  background-color: light-dark(#faf8f2, #151a18);
+  color: light-dark(#0f172a, #e9f1eb);
+}
+.account-card,
+.bg-white,
+.field input,
+.field select,
+.field textarea {
+  background-color: light-dark(white, #232c28);
+  border-color: light-dark(#cbd5e1, #45564e);
+}
+.field,
+.account-card p,
+.text-slate-600,
+.text-slate-700 {
+  color: light-dark(#334155, #c6d5cc);
+}
+.field input,
+.field select,
+.field textarea {
+  color: light-dark(#020617, #edf4ed);
+}
+.eyebrow,
+.text-forest {
+  color: light-dark(#204f3a, #a4ddbd);
+}
+@media print {
+  body,
+  .account-card {
+    color: #111;
+    background: white;
+  }
+  .account-card p {
+    color: #111;
+  }
+}

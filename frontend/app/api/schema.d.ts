@@ -244,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/booking-reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings": {
         parameters: {
             query?: never;
@@ -382,6 +398,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_reviews"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -580,6 +612,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/favorites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["favorite"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/password": {
         parameters: {
             query?: never;
@@ -590,6 +638,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["export"];
         delete?: never;
         options?: never;
         head?: never;
@@ -623,6 +703,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workspace"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -845,6 +957,8 @@ export interface components {
             idempotency_key: string;
             reason?: string | null;
         };
+        /** @enum {string} */
+        Appearance: "system" | "light" | "dark";
         Availability: {
             /** Format: int32 */
             available_units: number;
@@ -1062,6 +1176,15 @@ export interface components {
         EvidenceInput: {
             reference: string;
         };
+        Favorite: {
+            available: boolean;
+            id: string;
+            kind: string;
+            title: string;
+        };
+        FavoriteInput: {
+            saved: boolean;
+        };
         FinanceCommand: {
             /** @enum {string} */
             action: "request_payout";
@@ -1144,6 +1267,11 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        Invitation: {
+            booking_id: string;
+            reminder: boolean;
+            title: string;
+        };
         ListingAction: {
             action: string;
             /** Format: int32 */
@@ -1164,6 +1292,9 @@ export interface components {
             property?: null | components["schemas"]["Property"];
             published: boolean;
             rate_minor: string;
+            rating?: string | null;
+            /** Format: int64 */
+            rating_count: number;
             /** Format: int32 */
             revision: number;
             status: string;
@@ -1296,8 +1427,12 @@ export interface components {
             listing_terms: string;
         };
         Preferences: {
+            appearance?: components["schemas"]["Appearance"];
+            chat_notifications?: boolean;
             language: string;
             marketing: boolean;
+            private_profile?: boolean;
+            review_reminders?: boolean;
         };
         PriceLine: {
             base_minor: string;
@@ -1406,6 +1541,76 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        Review: {
+            author: string;
+            body: string;
+            booking_id?: string | null;
+            /** Format: int32 */
+            communication: number;
+            created_at: string;
+            id: string;
+            listing_id: string;
+            photo_ids: string[];
+            /** Format: int32 */
+            quality: number;
+            reply?: string | null;
+            report_reasons: string[];
+            /** Format: int64 */
+            reports: number;
+            state: string;
+            /** Format: int32 */
+            value_score: number;
+        };
+        ReviewCommand: {
+            /** @enum {string} */
+            action: "create";
+            body: string;
+            /** Format: int32 */
+            communication: number;
+            photo_ids: string[];
+            /** Format: int32 */
+            quality: number;
+            /** Format: int32 */
+            value_score: number;
+        } | {
+            /** @enum {string} */
+            action: "edit";
+            body: string;
+            /** Format: int32 */
+            communication: number;
+            photo_ids: string[];
+            /** Format: int32 */
+            quality: number;
+            /** Format: int32 */
+            value_score: number;
+        } | {
+            /** @enum {string} */
+            action: "withdraw";
+        } | {
+            /** @enum {string} */
+            action: "reply";
+            body: string;
+        } | {
+            /** @enum {string} */
+            action: "report";
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "hide";
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "restore";
+            reason: string;
+        };
+        ReviewList: {
+            data: components["schemas"]["Review"][];
+            request_id: string;
+        };
+        ReviewResponse: {
+            data: components["schemas"]["Review"];
+            request_id: string;
+        };
         Room: {
             beds: string;
             /** Format: int32 */
@@ -1455,6 +1660,12 @@ export interface components {
         SessionsResponse: {
             data: components["schemas"]["SessionDto"][];
             request_id: string;
+        };
+        SettingsInput: {
+            appearance: components["schemas"]["Appearance"];
+            chat_notifications: boolean;
+            private_profile: boolean;
+            review_reminders: boolean;
         };
         Statement: {
             admin: boolean;
@@ -1551,6 +1762,20 @@ export interface components {
             end: string;
             id: string;
             start: string;
+        };
+        Workspace: {
+            admin: boolean;
+            deletion_requested: boolean;
+            eligible: components["schemas"]["Invitation"][];
+            favorites: components["schemas"]["Favorite"][];
+            flagged: components["schemas"]["Review"][];
+            invitations: components["schemas"]["Invitation"][];
+            received: components["schemas"]["Review"][];
+            written: components["schemas"]["Review"][];
+        };
+        WorkspaceResponse: {
+            data: components["schemas"]["Workspace"];
+            request_id: string;
         };
     };
     responses: never;
@@ -2782,6 +3007,31 @@ export interface operations {
             };
         };
     };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResponse"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: {
@@ -2789,6 +3039,7 @@ export interface operations {
                 from?: string;
                 to?: string;
                 before?: string;
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -3202,6 +3453,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    public_reviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewList"];
                 };
             };
         };
@@ -4250,6 +4522,31 @@ export interface operations {
             };
         };
     };
+    favorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FavoriteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
     change_password: {
         parameters: {
             query?: never;
@@ -4334,6 +4631,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
                 };
+            };
+        };
+    };
+    deletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReauthInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReauthInput"];
+            };
+        };
+        responses: {
+            /** @description Private JSON attachment streamed in the authenticated request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4501,6 +4843,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResponse"];
                 };
             };
         };

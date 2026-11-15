@@ -65,3 +65,7 @@ Use `createHold`, `booking`, `bookings`, `changeBooking` and `bookingNotificatio
 ## Payments and finance
 
 Use `payment`, `startCardCheckout`, `submitOfflinePayment`, `requestRefund`, `finance` and `financeAction`. Open the Stripe test checkout URL externally, then read payment status again. A return or deep link alone does not confirm payment. Retain the original idempotency key when retrying a refund, payout or finance action. Values are PKR minor-unit decimal strings.
+
+## Customer workspace
+
+Use `workspace`, `saveSettings`, `setFavorite`, `reviews`, `review`, `exportPrivacy` and `requestDeletion`. The review command uses the private booking ID for author/provider/admin actions and the public review ID for reporting. Upload review photos as `review_photo` using the existing upload flow. The privacy export is returned in the reauthenticated request and has no reusable download link.

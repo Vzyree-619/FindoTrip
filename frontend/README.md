@@ -102,3 +102,7 @@ An owned quote links to checkout. Customer history and notifications appear at `
 ## Phase 7 finance
 
 The booking's payment page shows receipt and refund status and can open Stripe test Checkout when the backend sandbox is configured. Offline references are available from the same page. Provider and administrator finance screens are at `/finance`. Start the Rust worker to apply verified provider evidence and reconcile payments and refunds.
+
+## Phase 8 customer workspace
+
+Use `/workspace` for favorites, reviews, preferences and privacy requests. Listing reviews and save controls are at `/listings/:id/reviews`. Confirmed or completed bookings link to a printable voucher. Start the Rust worker for review invitations.
