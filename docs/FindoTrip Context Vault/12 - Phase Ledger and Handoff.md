@@ -16,7 +16,7 @@ Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 V
 
 The user approved a full rewrite using legacy features as reference, a separate Rust backend and React Router 7 framework-mode frontend, plus shared React Native-compatible JSON APIs. Legacy code remains until replacement coverage is accepted. A new Obsidian context vault lives here. Downloads and local commits in both repositories are authorized; no push/deployment occurred.
 
-Complete every authorized phase through implementation, meaningful verification, documentation and both commits. Do not stop at internal checkpoints. Report the complete phase, then await the user's instruction before starting the next phase.
+Complete each phase through implementation, verification, the Obsidian Context Wall update and local commits. Begin the next actionable phase immediately after verification. Record the next task, the commit IDs and any external blockers in the ledger so a later session can resume. External dependencies such as real Stripe sandbox credentials can remain open while independent work proceeds.
 
 ## Phase status
 
