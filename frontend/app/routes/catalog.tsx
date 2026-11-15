@@ -299,6 +299,7 @@ function Nav({ admin }: { admin: boolean }) {
       </Link>
       <Link to="/catalog">Explore</Link>
       <Link to="/date-search">Search dates</Link>
+      <Link to="/bookings">Bookings</Link>
       <Link to="/manage">My listings</Link>
       <Link to="/providers">Provider enrollment</Link>
       <Link to="/account">Account</Link>

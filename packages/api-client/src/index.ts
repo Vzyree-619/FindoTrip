@@ -245,6 +245,44 @@ function isQuote(v: unknown): v is Schemas["QuoteResponse"] {
     availabilityData(v.data.snapshot)
   );
 }
+function isBooking(v: unknown): v is Schemas["BookingResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.id === "string" &&
+    typeof v.data.title === "string" &&
+    typeof v.data.status === "string" &&
+    typeof v.data.payment_state === "string" &&
+    typeof v.data.hold_expires_at === "string" &&
+    object(v.data.details) &&
+    object(v.data.policy) &&
+    Array.isArray(v.data.actions) &&
+    Array.isArray(v.data.history) &&
+    object(v.data.snapshot) &&
+    availabilityData(v.data.snapshot)
+  );
+}
+function isBookings(v: unknown): v is Schemas["BookingsResponse"] {
+  return (
+    list(v) &&
+    v.data.every((row) =>
+      ["id", "title", "kind", "status", "service_start", "service_end"].every(
+        (key) => typeof row[key] === "string",
+      ),
+    )
+  );
+}
+function isBookingNotifications(
+  v: unknown,
+): v is Schemas["NotificationResponse"] {
+  return (
+    list(v) &&
+    v.data.every((row) =>
+      ["booking_id", "status", "created_at"].every(
+        (key) => typeof row[key] === "string",
+      ),
+    )
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -426,6 +464,21 @@ export function createApiClient(options: {
       ),
     quote: (id: string) =>
       request(`/api/v1/quotes/${encodeURIComponent(id)}`, isQuote),
+    createHold: (input: Schemas["HoldInput"]) =>
+      request("/api/v1/bookings", isBooking, "POST", input),
+    booking: (id: string) =>
+      request(`/api/v1/bookings/${encodeURIComponent(id)}`, isBooking),
+    bookings: (query = "") =>
+      request(`/api/v1/bookings${query ? `?${query}` : ""}`, isBookings),
+    changeBooking: (id: string, input: Schemas["ActionInput"]) =>
+      request(
+        `/api/v1/bookings/${encodeURIComponent(id)}/actions`,
+        isBooking,
+        "POST",
+        input,
+      ),
+    bookingNotifications: () =>
+      request("/api/v1/booking-notifications", isBookingNotifications),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

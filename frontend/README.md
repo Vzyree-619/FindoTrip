@@ -94,3 +94,7 @@ Current suite: **13** shared/frontend unit tests, **two** proxy tests and **two*
 ## Phase 5 inventory and pricing
 
 Provider/admin inventory forms: `/inventory/:id`; public calendars/range pricing: `/availability/:id`; owned expiring quotes: `/quotes/:quoteId`; date-aware discovery: `/date-search`. Rust is authoritative. Generated schema copies support native bearer transport. Current frontend checks total 19: 15 unit, two proxy and two real-server journeys. Read the vault Phase 5 report for search bounds, rounding, eligibility and future booking/mobile limits.
+
+## Phase 6 bookings
+
+An owned quote links to checkout. Customer history and notifications appear at `/bookings`. Provider booking operations and date-range filtering are at `/bookings?provider=true`. Start the Rust worker alongside the API for hold expiry and in-app notification delivery. Payment is arranged offline in this phase.

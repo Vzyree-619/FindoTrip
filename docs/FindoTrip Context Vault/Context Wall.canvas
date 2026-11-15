@@ -187,6 +187,15 @@
       "y": 2520,
       "width": 500,
       "height": 280
+    },
+    {
+      "id": "phase6-report",
+      "type": "file",
+      "file": "21 - Phase 6 Booking Report.md",
+      "x": 560,
+      "y": 2520,
+      "width": 500,
+      "height": 280
     }
   ],
   "edges": [
@@ -329,6 +338,13 @@
       "fromSide": "bottom",
       "toNode": "n20",
       "toSide": "top"
+    },
+    {
+      "id": "phase5-to-phase6",
+      "fromNode": "n20",
+      "fromSide": "right",
+      "toNode": "phase6-report",
+      "toSide": "left"
     }
   ]
 }

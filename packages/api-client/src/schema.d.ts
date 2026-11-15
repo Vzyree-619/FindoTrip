@@ -228,6 +228,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/booking-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["hold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog": {
         parameters: {
             query?: never;
@@ -680,6 +744,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActionInput: {
+            action: components["schemas"]["BookingAction"];
+            idempotency_key: string;
+            reason?: string | null;
+        };
         Availability: {
             /** Format: int32 */
             available_units: number;
@@ -708,6 +777,40 @@ export interface components {
         };
         AvailabilityResponse: {
             data: components["schemas"]["Availability"];
+            request_id: string;
+        };
+        Booking: {
+            actions: components["schemas"]["BookingAction"][];
+            created_at: string;
+            details: components["schemas"]["Details"];
+            history: components["schemas"]["Event"][];
+            hold_expires_at: string;
+            id: string;
+            payment_state: string;
+            policy: components["schemas"]["Policy"];
+            refund?: null | components["schemas"]["Refund"];
+            service_end: string;
+            service_start: string;
+            snapshot: components["schemas"]["Availability"];
+            status: string;
+            title: string;
+        };
+        /** @enum {string} */
+        BookingAction: "submit" | "accept" | "reject" | "cancel" | "complete" | "no_show" | "admin_cancel" | "admin_confirm" | "report_offline_payment";
+        BookingResponse: {
+            data: components["schemas"]["Booking"];
+            request_id: string;
+        };
+        BookingSummary: {
+            id: string;
+            kind: string;
+            service_end: string;
+            service_start: string;
+            status: string;
+            title: string;
+        };
+        BookingsResponse: {
+            data: components["schemas"]["BookingSummary"][];
             request_id: string;
         };
         CalendarQuery: {
@@ -788,6 +891,25 @@ export interface components {
             rate_minor: string;
             start: string;
         };
+        Details: {
+            guest_name: string;
+            /** Format: int32 */
+            guests: number;
+            /** @enum {string} */
+            kind: "property";
+        } | {
+            driver_name: string;
+            /** @enum {string} */
+            kind: "vehicle";
+            /** Format: int32 */
+            passengers: number;
+        } | {
+            /** @enum {string} */
+            kind: "tour";
+            lead_name: string;
+            /** Format: int32 */
+            participants: number;
+        };
         EmailInput: {
             email: string;
         };
@@ -830,6 +952,11 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
         };
+        Event: {
+            created_at: string;
+            reason?: string | null;
+            status: string;
+        };
         HealthData: {
             service: string;
             status: components["schemas"]["HealthStatus"];
@@ -841,6 +968,11 @@ export interface components {
         };
         /** @enum {string} */
         HealthStatus: "ok";
+        HoldInput: {
+            details: components["schemas"]["Details"];
+            idempotency_key: string;
+            quote_id: string;
+        };
         IdentityError: {
             code: string;
             message: string;
@@ -956,6 +1088,15 @@ export interface components {
             session_id: string;
             token_type: string;
         };
+        Notification: {
+            booking_id: string;
+            created_at: string;
+            status: string;
+        };
+        NotificationResponse: {
+            data: components["schemas"]["Notification"][];
+            request_id: string;
+        };
         OptionsResponse: {
             data: components["schemas"]["ResourceOptions"];
             request_id: string;
@@ -963,6 +1104,11 @@ export interface components {
         PasswordInput: {
             current_password: string;
             new_password: string;
+        };
+        Policy: {
+            /** Format: int64 */
+            free_before_hours: number;
+            listing_terms: string;
         };
         Preferences: {
             language: string;
@@ -1039,6 +1185,10 @@ export interface components {
         ReadyStatus: "ready";
         ReauthInput: {
             password: string;
+        };
+        Refund: {
+            entitlement_minor: string;
+            status: string;
         };
         RegisterInput: {
             display_name: string;
@@ -2393,6 +2543,166 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                provider?: boolean;
+                from?: string;
+                to?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingsResponse"];
+                };
+            };
+        };
+    };
+    hold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoldInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -165,14 +165,14 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** correct booking operations for stays, vehicles and tours before gateway integration.
 
-- [ ] P06-01 Add common booking aggregate/typed details, state history, inventory allocations, idempotency records and transactional outbox.
-- [ ] P06-02 Implement quote-to-hold transaction for room nights, vehicle intervals and tour seats. Validate quote actor/expiry, listing/provider state, guest counts/options and service identity.
-- [ ] P06-03 Define and implement hold expiration, provider acceptance/rejection, customer cancellation, admin override, completion and no-show transitions with permission checks.
-- [ ] P06-04 Implement booking read/list/detail/history and provider calendar projections; no generic unrestricted status patch.
-- [ ] P06-05 Implement cancellation-policy snapshots, refund entitlement calculation, capacity release and pending refund command without falsely recording a gateway refund.
-- [ ] P06-06 Implement worker claim/retry/idempotency for hold-expiry and booking notification outbox. Ensure side-effect failure does not erase a successful committed booking.
-- [ ] P06-07 Build checkout/guest details/hold countdown/confirmation/history screens and provider booking operations for all three service types.
-- [ ] P06-08 Add concurrent allocation tests and failure injection. Same request retries return the same booking; payload mismatch with reused key returns conflict; exactly one last-unit customer wins; no partial multi-night allocation survives.
+- [x] P06-01 Add common booking aggregate/typed details, state history, inventory allocations, idempotency records and transactional outbox.
+- [x] P06-02 Implement quote-to-hold transaction for room nights, vehicle intervals and tour seats. Validate quote actor/expiry, listing/provider state, guest counts/options and service identity.
+- [x] P06-03 Define and implement hold expiration, provider acceptance/rejection, customer cancellation, admin override, completion and no-show transitions with permission checks.
+- [x] P06-04 Implement booking read/list/detail/history and provider calendar projections; no generic unrestricted status patch.
+- [x] P06-05 Implement cancellation-policy snapshots, refund entitlement calculation, capacity release and pending refund command without falsely recording a gateway refund.
+- [x] P06-06 Implement worker claim/retry/idempotency for hold-expiry and booking notification outbox. Ensure side-effect failure does not erase a successful committed booking.
+- [x] P06-07 Build checkout/guest details/hold countdown/confirmation/history screens and provider booking operations for all three service types.
+- [x] P06-08 Add concurrent allocation tests and failure injection. Same request retries return the same booking; payload mismatch with reused key returns conflict; exactly one last-unit customer wins; no partial multi-night allocation survives.
 
 **Acceptance:** all three services complete a booking lifecycle with explicit test/offline payment state, expiration releases capacity exactly once, unauthorized transitions fail, interrupted side effects retry, and tests prove no overselling under concurrency.
 

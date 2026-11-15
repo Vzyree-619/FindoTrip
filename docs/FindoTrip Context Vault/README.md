@@ -10,4 +10,6 @@ Generated inventories can be refreshed from the repository's tracked source with
 
 ## Latest completed phase
 
-[[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, provider/customer calendars, date search and 59 automated checks. Phase 6 awaits user authorization.
+[[21 - Phase 6 Booking Report]] — booking holds, lifecycle, checkout, settlement state and verification.
+
+[[20 - Phase 5 Verification Report]] — inventory, pricing, quotes and calendars.

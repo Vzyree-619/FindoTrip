@@ -1,0 +1,43 @@
+{
+  "phase": 6,
+  "date": "2026-11-15",
+  "timezone": "Asia/Karachi",
+  "schema_version": 5,
+  "backend_commit": "a86f7f6679e5bfb65771f7d9e26b80822bfc6441",
+  "passed": {
+    "backend_default": 19,
+    "backend_database": 2,
+    "backend_identity": 8,
+    "backend_catalog_media": 6,
+    "backend_inventory_booking": 6,
+    "frontend_shared_unit": 15,
+    "frontend_proxy": 2,
+    "frontend_full_stack": 2
+  },
+  "total": 60,
+  "verification": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --locked --all-targets --all-features -- -D warnings",
+    "cargo test --locked",
+    "cargo test --locked --test database --test identity --test catalog --test inventory -- --ignored (explicit isolated PostgreSQL admin URL)",
+    "cargo build --locked --release --bins",
+    "release OpenAPI byte-for-byte export and frontend import",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run format:check",
+    "npm run api:check",
+    "npm test",
+    "npm run build",
+    "npm run test:proxy",
+    "npm run test:identity (development and production with isolated database)",
+    "local migration and readiness schema 5",
+    "local worker running",
+    "local signed-out booking route and sign-in message",
+    "vault links, canvas, task status, git diff --check"
+  ],
+  "limits": [
+    "Offline payment reporting and refund review only",
+    "Actual native device acceptance is later",
+    "Notification delivery is in-app"
+  ]
+}

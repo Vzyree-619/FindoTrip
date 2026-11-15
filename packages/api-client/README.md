@@ -57,3 +57,7 @@ Listing writes/commands require `expected_revision`. Edits invalidate publicatio
 ## Inventory and quotes (Phase 5)
 
 Methods: `inventoryConfig`, `configureInventory`, `providerCalendar`, `inventoryResources`, `calendar`, `availability`, `alternatives`, `searchAvailability`, `createQuote`, `quote`. Requests use generated DTOs; UTC RFC3339 instants work for native clients. Prices are minor-unit decimal strings. Owned immutable quotes expire after five minutes and report configuration changes. A quote is not a reservation. `ApiResponseError` preserves safe status/code/request IDs, including owner-only expired quote status 410.
+
+## Bookings
+
+Use `createHold`, `booking`, `bookings`, `changeBooking` and `bookingNotifications` with the generated types. Keep a stable idempotency key for each hold or action and reuse it when retrying that exact request. The API returns current booking state, available actions and original quote amounts as decimal strings.

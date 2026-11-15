@@ -8,9 +8,9 @@ tags: [findotrip, planning, rewrite]
 
 ## Current state
 
-**Phases 0–5 complete. Phase 6 has not started.**
+**Phases 0–6 complete. Phase 7 is next.**
 
-Read [[20 - Phase 5 Verification Report]] for implemented inventory/pricing/quotes, API routes, tests and remaining limits. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
+Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 Verification Report]] documents the inventory, pricing and quote foundation. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
 
 ## Authorization and architecture
 
@@ -27,17 +27,19 @@ Complete every authorized phase through implementation, meaningful verification,
 | 3 | Complete: identity and provider enrollment |
 | 4 | Complete: catalog, review/publication, media and discovery |
 | 5 | Complete: inventory, scheduling, pricing, quotes, calendars and date search |
-| 6 | Next: holds/bookings and transactional stock lifecycle |
-| 7–15 | Planned: payments through final acceptance/deployment/legacy removal; see implementation plan |
+| 6 | Complete: bookings, holds, expiry, cancellation entitlement and offline payment state |
+| 7–15 | Planned: payments through final acceptance/deployment/legacy removal. See implementation plan. |
 
 ## Verification and handoff
 
-59 tests/journeys pass (40 Rust/backend, 19 frontend/shared). Schema version 4, compiled OpenAPI and both generated DTO copies agree. See [[20 - Phase 5 Verification Report]] and `Inventories/phase-5-checks.json` for commands and scope. Production mail, real cloud storage acceptance and actual native-device testing remain gates. Quotes are not reservations; there is no booking/payment endpoint.
+60 tests/journeys pass (41 Rust/backend, 19 frontend/shared). Schema version 5, compiled OpenAPI and both generated DTO copies agree. See [[21 - Phase 6 Booking Report]] and `Inventories/phase-6-checks.json`. Phase 6 records payments offline. Production mail, real cloud storage and native-device acceptance remain later gates.
 
 Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex/web-foundation`. The phase included historical partial checkpoint commits `6098b5c` and `f764b06`; the final implementation commits supersede those checkpoints. Final hashes are reported in chat and local Git history. No remote push occurred.
 
 ## Next phase instructions
 
-On user authorization, read P06 tasks and the Phase 5 report, inspect both clean worktrees, then implement the entire booking/hold phase. Revalidate listing revision, quote/configuration version, expiry and permissions while allocating capacity under the same transaction and deterministic locks. Build API/web flows and meaningful concurrency/idempotency/expiry tests, update this vault and commit both repositories before reporting the phase complete.
+Phase 7 adds payment integration and reconciliation. Start from the verified booking lifecycle and its immutable quote amount. Read P07 in [[09 - Implementation Plan]], then implement and verify the authorized phase before committing both repositories.
 
 Final Phase 5 backend commit: `60bed86c64bd9b3d21d2742b494c45862eebc684`. The frontend commit contains this ledger and can be read with `git log -1` (self-referential hash omitted).
+
+Final Phase 6 backend commit: `a86f7f6679e5bfb65771f7d9e26b80822bfc6441`. The current frontend commit contains this ledger.

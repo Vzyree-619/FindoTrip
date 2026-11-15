@@ -540,6 +540,84 @@ for (const mode of ["development", "production"]) {
         assert((await r.text()).includes("Your price quote"));
         const issued = (await native.quote(quoteRoute.split("/").pop())).data;
         assert.equal(issued.snapshot.total_minor, "316050");
+        const guestEmail = "booking-guest@example.test";
+        await publicApi.register({
+          email: guestEmail,
+          password,
+          display_name: "Booking Guest",
+        });
+        await publicApi.verifyEmail(mail(guestEmail, "verify"));
+        const guestLogin = await fetch(webOrigin + "/api/v1/auth/login", {
+          method: "POST",
+          headers: { Origin: webOrigin, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: guestEmail, password }),
+        });
+        assert.equal(guestLogin.status, 200);
+        const guestCookies = guestLogin.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; ");
+        const guestCsrf = (await guestLogin.json()).data.csrf_token;
+        const guestTokens = (
+          await publicApi.mobileLogin({
+            email: guestEmail,
+            password,
+            device_name: "Guest native",
+          })
+        ).data;
+        const guest = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => guestTokens.access_token,
+        });
+        const guestQuote = (await guest.createQuote(listingId, input)).data;
+        const checkout = "/checkout/" + guestQuote.id;
+        r = await fetch(webOrigin + checkout, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Hold availability/);
+        r = await form(
+          checkout,
+          {
+            csrf: guestCsrf,
+            key: randomUUID(),
+            kind: "tour",
+            name: "Booking Guest",
+            count: "2",
+          },
+          guestCookies,
+        );
+        assert.equal(r.status, 302);
+        const bookingRoute = r.headers.get("location");
+        assert.match(bookingRoute, /^\/bookings\//);
+        const bookingId = bookingRoute.split("/").pop();
+        r = await fetch(webOrigin + bookingRoute, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Hold expires at/);
+        r = await form(
+          bookingRoute,
+          { csrf: guestCsrf, key: randomUUID(), action: "submit" },
+          guestCookies,
+        );
+        assert.equal(r.status, 302);
+        const providerBookings = await native.bookings("provider=true");
+        assert.equal(providerBookings.data[0].id, bookingId);
+        r = await form(
+          bookingRoute,
+          { csrf, key: randomUUID(), action: "accept" },
+          cookies,
+        );
+        assert.equal(r.status, 302);
+        assert.equal((await guest.booking(bookingId)).data.status, "confirmed");
+        const cancelled = await guest.changeBooking(bookingId, {
+          idempotency_key: randomUUID(),
+          action: "cancel",
+          reason: null,
+        });
+        assert.equal(cancelled.data.status, "cancelled");
+        assert.equal(cancelled.data.refund.status, "no_money_collected");
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

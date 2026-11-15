@@ -1572,6 +1572,278 @@
         }
       }
     },
+    "/api/v1/booking-notifications": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "operationId": "notifications",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "operationId": "hold",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/actions": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "operationId": "change",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/catalog": {
       "get": {
         "tags": [
@@ -5226,6 +5498,28 @@
   },
   "components": {
     "schemas": {
+      "ActionInput": {
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/BookingAction"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "Availability": {
         "type": "object",
         "required": [
@@ -5330,6 +5624,159 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Availability"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Booking": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "payment_state",
+          "hold_expires_at",
+          "service_start",
+          "service_end",
+          "created_at",
+          "details",
+          "snapshot",
+          "policy",
+          "history",
+          "actions"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingAction"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "hold_expires_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "payment_state": {
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "refund": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Refund"
+              }
+            ]
+          },
+          "service_end": {
+            "type": "string"
+          },
+          "service_start": {
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "BookingAction": {
+        "type": "string",
+        "enum": [
+          "submit",
+          "accept",
+          "reject",
+          "cancel",
+          "complete",
+          "no_show",
+          "admin_cancel",
+          "admin_confirm",
+          "report_offline_payment"
+        ]
+      },
+      "BookingResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Booking"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "BookingSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "status",
+          "service_start",
+          "service_end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "service_end": {
+            "type": "string"
+          },
+          "service_start": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "BookingsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingSummary"
+            }
           },
           "request_id": {
             "type": "string"
@@ -5649,6 +6096,82 @@
         },
         "additionalProperties": false
       },
+      "Details": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "guest_name",
+              "guests",
+              "kind"
+            ],
+            "properties": {
+              "guest_name": {
+                "type": "string"
+              },
+              "guests": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "property"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "driver_name",
+              "passengers",
+              "kind"
+            ],
+            "properties": {
+              "driver_name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "vehicle"
+                ]
+              },
+              "passengers": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "lead_name",
+              "participants",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tour"
+                ]
+              },
+              "lead_name": {
+                "type": "string"
+              },
+              "participants": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
       "EmailInput": {
         "type": "object",
         "required": [
@@ -5819,6 +6342,27 @@
           }
         }
       },
+      "Event": {
+        "type": "object",
+        "required": [
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
       "HealthData": {
         "type": "object",
         "required": [
@@ -5858,6 +6402,26 @@
         "enum": [
           "ok"
         ]
+      },
+      "HoldInput": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "idempotency_key",
+          "details"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "quote_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "IdentityError": {
         "type": "object",
@@ -6348,6 +6912,43 @@
           }
         }
       },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "booking_id",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "booking_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "OptionsResponse": {
         "type": "object",
         "required": [
@@ -6378,6 +6979,22 @@
           }
         },
         "additionalProperties": false
+      },
+      "Policy": {
+        "type": "object",
+        "required": [
+          "free_before_hours",
+          "listing_terms"
+        ],
+        "properties": {
+          "free_before_hours": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "listing_terms": {
+            "type": "string"
+          }
+        }
       },
       "Preferences": {
         "type": "object",
@@ -6668,6 +7285,21 @@
           }
         },
         "additionalProperties": false
+      },
+      "Refund": {
+        "type": "object",
+        "required": [
+          "entitlement_minor",
+          "status"
+        ],
+        "properties": {
+          "entitlement_minor": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
       },
       "RegisterInput": {
         "type": "object",

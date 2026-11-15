@@ -12,6 +12,8 @@ Phase 1 delivered source. Phase 2 installed the tools, generated real contracts/
 
 Run new web commands from `frontend/`, backend commands from its sibling folder. Root npm commands still belong to the legacy app. Existing legacy package manifests/lockfiles and application source remain unchanged. No legacy route compatibility layer or production deployment is assumed.
 
-The user controls phase progression. Read the ledger and stop after each phase report; do not start Phase 6 until instructed.
+The user controls phase progression. Read the ledger and stop after each phase report; the next phase is Phase 7.
 
-Phase 5 is complete: explicit inventory, scheduling, authoritative pricing, five-minute immutable quotes, provider/customer calendars and date-aware matching. Read [the Phase 5 report](docs/FindoTrip%20Context%20Vault/20%20-%20Phase%205%20Verification%20Report.md) for 59 passing tests/journeys and remaining deployment/mobile gates. Phase 6 has not started. Complete an authorized phase fully before reporting; await user instruction between phases.
+Phase 5 is complete: explicit inventory, scheduling, authoritative pricing, five-minute immutable quotes, provider/customer calendars and date-aware matching. Read [the Phase 5 report](docs/FindoTrip%20Context%20Vault/20%20-%20Phase%205%20Verification%20Report.md) for 59 passing tests/journeys and remaining deployment/mobile gates. Phase 6 is also complete. Complete an authorized phase fully before reporting; await user instruction between phases.
+
+Phase 6 adds durable booking holds, checkout, provider operations, customer history, cancellation entitlement and in-app notifications. The API uses schema 5 and the worker handles hold expiry and notifications. Payment is offline until Phase 7. See the [Phase 6 report](docs/FindoTrip%20Context%20Vault/21%20-%20Phase%206%20Booking%20Report.md).

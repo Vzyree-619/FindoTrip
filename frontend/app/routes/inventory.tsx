@@ -835,6 +835,11 @@ export default function Inventory() {
                   </p>
                 )}
                 <Breakdown item={quote.snapshot} />
+                {!quote.configuration_changed && (
+                  <Link to={`/checkout/${quote.id}`} className="underline">
+                    Continue to checkout
+                  </Link>
+                )}{" "}
                 <Link
                   to={`/availability/${quote.snapshot.listing_id}`}
                   className="underline"

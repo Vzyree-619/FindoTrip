@@ -92,4 +92,6 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 
 ## Latest completed phase
 
-[[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, provider/customer calendars, date search and 59 automated checks. Phase 6 awaits user authorization.
+[[21 - Phase 6 Booking Report]] — property, vehicle and tour booking holds, checkout, lifecycle, refund entitlement and notifications.
+
+[[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, calendars and date search.
