@@ -1,0 +1,45 @@
+{
+  "phase": 7,
+  "date": "2026-11-15",
+  "timezone": "Asia/Karachi",
+  "status": "locally_verified_pending_real_sandbox",
+  "backend_commit": "10010b53b02bd7773bd2efb559c9631f92fd441f",
+  "schema_version": 6,
+  "tests": {
+    "backend_default": 20,
+    "backend_database_opt_in": 2,
+    "backend_identity_opt_in": 8,
+    "backend_catalog_media_opt_in": 6,
+    "backend_inventory_booking_finance_opt_in": 7,
+    "frontend_shared_unit": 15,
+    "frontend_proxy_modes": 2,
+    "real_backend_frontend_modes": 2
+  },
+  "total_passed": 62,
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --locked --all-targets --all-features -- -D warnings",
+    "cargo test --locked",
+    "cargo test --locked --test database --test identity --test catalog --test inventory -- --ignored (disposable PostgreSQL and synthetic Stripe signing secret)",
+    "cargo build --locked --release --bins",
+    "compare release export-openapi with committed Rust and frontend copies",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run format:check",
+    "npm run api:check",
+    "npm test",
+    "npm run build",
+    "npm run test:proxy",
+    "npm run test:identity (both frontend modes, isolated PostgreSQL)",
+    "schema 6 local readiness and running worker",
+    "anonymous finance screen and unconfigured gateway behavior"
+  ],
+  "limits": [
+    "No Stripe sandbox credentials present in backend .env",
+    "Third-party checkout and card refund not yet verified against a real Stripe test account",
+    "No JazzCash merchant package nor test credentials",
+    "Payout records use external evidence and do not initiate transfers",
+    "Only sandbox PKR accounting policy is implemented",
+    "No React Native device run"
+  ]
+}

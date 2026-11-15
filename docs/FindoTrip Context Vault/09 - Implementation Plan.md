@@ -186,13 +186,15 @@ The ordering is a default, not a requirement to block independent design. If the
 
 - [ ] P07-01 Resolve business collection/settlement ownership, settlement currencies, gateway eligibility, cancellation fees and gross/platform/provider-net definitions before accounting implementation.
 - [ ] P07-02 Implement gateway adapter interface and real sandbox checkout/intent for selected first provider. Prefer hosted payment entry; backend/frontend do not persist card PAN/CVC.
-- [ ] P07-03 Implement signed raw-body webhook verification, unique receipt storage, amount/currency/booking validation, replay protection and asynchronous reconciliation. Define late/out-of-order events.
-- [ ] P07-04 Implement offline payment selection/evidence/authorized confirmation as a separate flow, plus failure, authorization/capture, cancellation and partial/full refunds.
-- [ ] P07-05 Add auditable ledger transactions/entries, commission policy snapshots, provider balances and admin adjustments. Enforce per-currency balance and transaction uniqueness.
-- [ ] P07-06 Implement payout requests/reservations/approval/process evidence/failure/reconciliation; prevent duplicate allocation of payable funds. Include commission dispute workflow.
-- [ ] P07-07 Integrate JazzCash only with actual merchant documentation/test credentials; otherwise mark disabled with a documented dependency. This is a scoped incomplete integration, not a fake success handler.
-- [ ] P07-08 Build checkout result/pending/error/refund screens, customer receipts, provider earnings/commission/payout pages and initial admin finance screens.
+- [x] P07-03 Implement signed raw-body webhook verification, unique receipt storage, amount/currency/booking validation, replay protection and asynchronous reconciliation. Define late/out-of-order events.
+- [x] P07-04 Implement offline payment selection/evidence/authorized confirmation as a separate flow, plus failure, authorization/capture, cancellation and partial/full refunds.
+- [x] P07-05 Add auditable ledger transactions/entries, commission policy snapshots, provider balances and admin adjustments. Enforce per-currency balance and transaction uniqueness.
+- [x] P07-06 Implement payout requests/reservations/approval/process evidence/failure/reconciliation; prevent duplicate allocation of payable funds. Include commission dispute workflow.
+- [x] P07-07 Integrate JazzCash only with actual merchant documentation/test credentials; otherwise mark disabled with a documented dependency. This is a scoped incomplete integration, not a fake success handler.
+- [x] P07-08 Build checkout result/pending/error/refund screens, customer receipts, provider earnings/commission/payout pages and initial admin finance screens.
 - [ ] P07-09 Test duplicate/invalid/forged/out-of-order callbacks, browser-return tampering, wrong amount/currency, timeout after capture, late paid expired hold, partial refunds, repeated payouts and balance reconciliation.
+
+**Local status:** Implementation and local protocol/finance tests are available. P07-01 still needs commercial policy and account eligibility confirmation. P07-02 and P07-09 require real Stripe sandbox evidence, including PKR capture and refund reconciliation. JazzCash is explicitly disabled as specified in P07-07. See [[22 - Phase 7 Finance Report]].
 
 **Acceptance:** a real sandbox payment reaches captured state only through verified provider evidence; merely loading confirmation cannot pay; all statements reconcile to stored ledger facts; refund/payout status reflects actual adapter/evidence state.
 

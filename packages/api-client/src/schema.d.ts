@@ -292,6 +292,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/payment/offline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["offline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/payment/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/payment/stripe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog": {
         parameters: {
             query?: never;
@@ -334,6 +398,22 @@ export interface paths {
         get: operations["detail"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["statement"];
+        put?: never;
+        post: operations["finance_action"];
         delete?: never;
         options?: never;
         head?: never;
@@ -606,6 +686,22 @@ export interface paths {
         get?: never;
         put: operations["content"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/stripe/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -910,6 +1006,12 @@ export interface components {
             /** Format: int32 */
             participants: number;
         };
+        Dispute: {
+            booking_id: string;
+            provider_id: string;
+            reason: string;
+            resolution?: string | null;
+        };
         EmailInput: {
             email: string;
         };
@@ -956,6 +1058,61 @@ export interface components {
             created_at: string;
             reason?: string | null;
             status: string;
+        };
+        EvidenceInput: {
+            reference: string;
+        };
+        FinanceCommand: {
+            /** @enum {string} */
+            action: "request_payout";
+            amount_minor: string;
+        } | {
+            /** @enum {string} */
+            action: "approve_payout";
+            payout_id: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "record_payout";
+            evidence: string;
+            payout_id: string;
+        } | {
+            /** @enum {string} */
+            action: "fail_payout";
+            payout_id: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "adjust";
+            amount_minor: string;
+            increase: boolean;
+            provider_id: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "dispute";
+            booking_id: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "confirm_offline_refund";
+            evidence: string;
+            refund_id: string;
+        } | {
+            /** @enum {string} */
+            action: "resolve";
+            booking_id: string;
+            resolution: string;
+        };
+        FinanceInput: {
+            command: components["schemas"]["FinanceCommand"];
+            idempotency_key: string;
+        };
+        FinanceRefund: {
+            amount_minor: string;
+            id: string;
+            offline_evidence?: string | null;
+            state: string;
         };
         HealthData: {
             service: string;
@@ -1105,6 +1262,34 @@ export interface components {
             current_password: string;
             new_password: string;
         };
+        Payment: {
+            checkout_url?: string | null;
+            /** Format: int32 */
+            commission_bps: number;
+            currency: string;
+            gross_minor: string;
+            method: string;
+            offline_reference?: string | null;
+            state: string;
+        };
+        PaymentResponse: {
+            data: components["schemas"]["PaymentView"];
+            request_id: string;
+        };
+        PaymentView: {
+            admin: boolean;
+            card_available: boolean;
+            may_pay: boolean;
+            payment?: null | components["schemas"]["Payment"];
+            refunds: components["schemas"]["FinanceRefund"][];
+        };
+        Payout: {
+            amount_minor: string;
+            evidence?: string | null;
+            id: string;
+            provider_id: string;
+            state: string;
+        };
         Policy: {
             /** Format: int64 */
             free_before_hours: number;
@@ -1190,6 +1375,11 @@ export interface components {
             entitlement_minor: string;
             status: string;
         };
+        RefundInput: {
+            amount_minor: string;
+            idempotency_key: string;
+            reason: string;
+        };
         RegisterInput: {
             display_name: string;
             email: string;
@@ -1266,6 +1456,20 @@ export interface components {
             data: components["schemas"]["SessionDto"][];
             request_id: string;
         };
+        Statement: {
+            admin: boolean;
+            available_minor: string;
+            can_request_payout: boolean;
+            currency: string;
+            disputes: components["schemas"]["Dispute"][];
+            payouts: components["schemas"]["Payout"][];
+            reserved_minor: string;
+            transfers: components["schemas"]["Transfer"][];
+        };
+        StatementResponse: {
+            data: components["schemas"]["Statement"];
+            request_id: string;
+        };
         TokenInput: {
             token: string;
         };
@@ -1285,6 +1489,13 @@ export interface components {
             languages: string[];
             meeting_point: string;
             requirements: string;
+        };
+        Transfer: {
+            amount_minor: string;
+            credit: string;
+            debit: string;
+            id: string;
+            provider_id: string;
         };
         UploadInput: {
             content_type: string;
@@ -2712,6 +2923,106 @@ export interface operations {
             };
         };
     };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+        };
+    };
+    offline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+        };
+    };
+    refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+        };
+    };
+    checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
     catalog: {
         parameters: {
             query?: {
@@ -2976,6 +3287,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementResponse"];
+                };
+            };
+        };
+    };
+    finance_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementResponse"];
                 };
             };
         };
@@ -4515,6 +4868,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
                 };
+            };
+        };
+    };
+    webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed receipt stored */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

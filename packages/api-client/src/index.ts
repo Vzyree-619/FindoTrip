@@ -283,6 +283,26 @@ function isBookingNotifications(
     )
   );
 }
+function isPayment(v: unknown): v is Schemas["PaymentResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.card_available === "boolean" &&
+    typeof v.data.may_pay === "boolean" &&
+    typeof v.data.admin === "boolean" &&
+    Array.isArray(v.data.refunds) &&
+    (v.data.payment === null || object(v.data.payment))
+  );
+}
+function isStatement(v: unknown): v is Schemas["StatementResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.available_minor === "string" &&
+    typeof v.data.reserved_minor === "string" &&
+    Array.isArray(v.data.transfers) &&
+    Array.isArray(v.data.payouts) &&
+    Array.isArray(v.data.disputes)
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -479,6 +499,31 @@ export function createApiClient(options: {
       ),
     bookingNotifications: () =>
       request("/api/v1/booking-notifications", isBookingNotifications),
+    payment: (id: string) =>
+      request(`/api/v1/bookings/${encodeURIComponent(id)}/payment`, isPayment),
+    startCardCheckout: (id: string) =>
+      request(
+        `/api/v1/bookings/${encodeURIComponent(id)}/payment/stripe`,
+        isPayment,
+        "POST",
+      ),
+    submitOfflinePayment: (id: string, input: Schemas["EvidenceInput"]) =>
+      request(
+        `/api/v1/bookings/${encodeURIComponent(id)}/payment/offline`,
+        isPayment,
+        "POST",
+        input,
+      ),
+    requestRefund: (id: string, input: Schemas["RefundInput"]) =>
+      request(
+        `/api/v1/bookings/${encodeURIComponent(id)}/payment/refunds`,
+        isPayment,
+        "POST",
+        input,
+      ),
+    finance: () => request("/api/v1/finance", isStatement),
+    financeAction: (input: Schemas["FinanceInput"]) =>
+      request("/api/v1/finance", isStatement, "POST", input),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

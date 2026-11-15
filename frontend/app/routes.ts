@@ -5,6 +5,10 @@ export default [
   ...["bookings", "bookings/:id", "checkout/:quoteId"].map((path) =>
     route(path, "routes/bookings.tsx", { id: path }),
   ),
+  route("finance", "routes/finance.tsx", { id: "finance" }),
+  route("bookings/:id/payment", "routes/finance.tsx", {
+    id: "booking-payment",
+  }),
   route("date-search", "routes/date-search.tsx"),
   ...["inventory/:id", "availability/:id", "quotes/:quoteId"].map((path) =>
     route(path, "routes/inventory.tsx", { id: path }),

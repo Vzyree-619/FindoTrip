@@ -61,3 +61,7 @@ Methods: `inventoryConfig`, `configureInventory`, `providerCalendar`, `inventory
 ## Bookings
 
 Use `createHold`, `booking`, `bookings`, `changeBooking` and `bookingNotifications` with the generated types. Keep a stable idempotency key for each hold or action and reuse it when retrying that exact request. The API returns current booking state, available actions and original quote amounts as decimal strings.
+
+## Payments and finance
+
+Use `payment`, `startCardCheckout`, `submitOfflinePayment`, `requestRefund`, `finance` and `financeAction`. Open the Stripe test checkout URL externally, then read payment status again. A return or deep link alone does not confirm payment. Retain the original idempotency key when retrying a refund, payout or finance action. Values are PKR minor-unit decimal strings.

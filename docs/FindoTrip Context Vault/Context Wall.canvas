@@ -196,6 +196,15 @@
       "y": 2520,
       "width": 500,
       "height": 280
+    },
+    {
+      "id": "phase7-report",
+      "type": "file",
+      "file": "22 - Phase 7 Finance Report.md",
+      "x": 1120,
+      "y": 2520,
+      "width": 500,
+      "height": 280
     }
   ],
   "edges": [
@@ -344,6 +353,13 @@
       "fromNode": "n20",
       "fromSide": "right",
       "toNode": "phase6-report",
+      "toSide": "left"
+    },
+    {
+      "id": "phase6-to-phase7",
+      "fromNode": "phase6-report",
+      "fromSide": "right",
+      "toNode": "phase7-report",
       "toSide": "left"
     }
   ]

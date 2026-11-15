@@ -245,6 +245,9 @@ export default function Bookings() {
         <Link className="underline" to="/bookings?provider=true">
           Provider bookings
         </Link>
+        <Link className="underline" to="/finance">
+          Provider finance
+        </Link>
       </nav>
       <h1 className="text-3xl font-semibold">
         {booking?.title ??
@@ -266,7 +269,7 @@ export default function Bookings() {
             {quote.snapshot.start} to {quote.snapshot.end} ·{" "}
             {amount(quote.snapshot.total_minor)}
           </p>
-          <p>Payment is arranged offline after provider acceptance.</p>
+          <p>Payment options open after provider acceptance.</p>
           {quote.configuration_changed ? (
             <p role="alert">
               Pricing or inventory changed.{" "}
@@ -326,8 +329,11 @@ export default function Bookings() {
             <p>
               {booking.payment_state === "offline_reported"
                 ? "Provider reported receiving payment offline"
-                : "Payment due offline"}
+                : "See payment status"}
             </p>
+            <Link className="underline" to={`/bookings/${booking.id}/payment`}>
+              Payment and refunds
+            </Link>
             {booking.status === "held" && (
               <Countdown expires={booking.hold_expires_at} />
             )}

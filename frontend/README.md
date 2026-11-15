@@ -98,3 +98,7 @@ Provider/admin inventory forms: `/inventory/:id`; public calendars/range pricing
 ## Phase 6 bookings
 
 An owned quote links to checkout. Customer history and notifications appear at `/bookings`. Provider booking operations and date-range filtering are at `/bookings?provider=true`. Start the Rust worker alongside the API for hold expiry and in-app notification delivery. Payment is arranged offline in this phase.
+
+## Phase 7 finance
+
+The booking's payment page shows receipt and refund status and can open Stripe test Checkout when the backend sandbox is configured. Offline references are available from the same page. Provider and administrator finance screens are at `/finance`. Start the Rust worker to apply verified provider evidence and reconcile payments and refunds.

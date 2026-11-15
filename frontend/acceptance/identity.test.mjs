@@ -611,13 +611,67 @@ for (const mode of ["development", "production"]) {
         );
         assert.equal(r.status, 302);
         assert.equal((await guest.booking(bookingId)).data.status, "confirmed");
+        const paymentPage = bookingRoute + "/payment";
+        r = await fetch(webOrigin + paymentPage + "?status=paid", {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /No payment recorded/);
+        r = await form(
+          paymentPage,
+          {
+            csrf: guestCsrf,
+            key: randomUUID(),
+            intent: "offline",
+            reference: "Synthetic offline receipt",
+          },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal(
+          (await guest.payment(bookingId)).data.payment.state,
+          "offline_submitted",
+        );
+        const evidence = await native.changeBooking(bookingId, {
+          idempotency_key: randomUUID(),
+          action: "report_offline_payment",
+          reason: "Synthetic receipt verified",
+        });
+        assert.equal(evidence.data.payment_state, "offline_reported");
+        assert.equal(
+          (await guest.payment(bookingId)).data.payment.state,
+          "offline_confirmed",
+        );
         const cancelled = await guest.changeBooking(bookingId, {
           idempotency_key: randomUUID(),
           action: "cancel",
           reason: null,
         });
         assert.equal(cancelled.data.status, "cancelled");
-        assert.equal(cancelled.data.refund.status, "no_money_collected");
+        assert.equal(cancelled.data.refund.status, "pending_offline_review");
+        const partial = await admin.requestRefund(bookingId, {
+          idempotency_key: randomUUID(),
+          amount_minor: "10000",
+          reason: "Synthetic partial refund",
+        });
+        assert.equal(partial.data.refunds[0].state, "review");
+        r = await form(
+          paymentPage,
+          {
+            csrf: adminCsrf,
+            key: randomUUID(),
+            intent: "confirm_offline_refund",
+            refund_id: partial.data.refunds[0].id,
+            evidence: "Synthetic external refund evidence",
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal(
+          (await guest.payment(bookingId)).data.refunds[0].state,
+          "succeeded",
+        );
+        assert.equal((await native.finance()).data.available_minor, "0");
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

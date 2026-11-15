@@ -95,3 +95,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 [[21 - Phase 6 Booking Report]] — property, vehicle and tour booking holds, checkout, lifecycle, refund entitlement and notifications.
 
 [[20 - Phase 5 Verification Report]] — inventory, schedules, pricing, quotes, calendars and date search.
+
+## Phase 7 finance
+
+[[22 - Phase 7 Finance Report]] records the local payment, refund and provider finance implementation and the remaining sandbox acceptance gate.

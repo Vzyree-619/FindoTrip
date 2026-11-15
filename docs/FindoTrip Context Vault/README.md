@@ -13,3 +13,7 @@ Generated inventories can be refreshed from the repository's tracked source with
 [[21 - Phase 6 Booking Report]] — booking holds, lifecycle, checkout, settlement state and verification.
 
 [[20 - Phase 5 Verification Report]] — inventory, pricing, quotes and calendars.
+
+## Phase 7 finance
+
+[[22 - Phase 7 Finance Report]] records the local payment, refund and provider finance implementation and the remaining sandbox acceptance gate.

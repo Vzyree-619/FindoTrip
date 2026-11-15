@@ -1844,6 +1844,188 @@
         ]
       }
     },
+    "/api/v1/bookings/{id}/payment": {
+      "get": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/payment/offline": {
+      "post": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "offline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/payment/refunds": {
+      "post": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "refund",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/payment/stripe": {
+      "post": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "checkout",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/catalog": {
       "get": {
         "tags": [
@@ -2266,6 +2448,70 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/finance": {
+      "get": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "statement",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "finance_action",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
       }
     },
     "/api/v1/health/live": {
@@ -4343,6 +4589,19 @@
         ]
       }
     },
+    "/api/v1/payments/stripe/webhook": {
+      "post": {
+        "tags": [
+          "crate::finance"
+        ],
+        "operationId": "webhook",
+        "responses": {
+          "204": {
+            "description": "Signed receipt stored"
+          }
+        }
+      }
+    },
     "/api/v1/provider/listings": {
       "get": {
         "tags": [
@@ -6172,6 +6431,31 @@
           }
         ]
       },
+      "Dispute": {
+        "type": "object",
+        "required": [
+          "booking_id",
+          "provider_id",
+          "reason"
+        ],
+        "properties": {
+          "booking_id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "EmailInput": {
         "type": "object",
         "required": [
@@ -6359,6 +6643,243 @@
             ]
           },
           "status": {
+            "type": "string"
+          }
+        }
+      },
+      "EvidenceInput": {
+        "type": "object",
+        "required": [
+          "reference"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinanceCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "amount_minor",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "request_payout"
+                ]
+              },
+              "amount_minor": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "payout_id",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "approve_payout"
+                ]
+              },
+              "payout_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "payout_id",
+              "evidence",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "record_payout"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "payout_id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "payout_id",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "fail_payout"
+                ]
+              },
+              "payout_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "provider_id",
+              "amount_minor",
+              "increase",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "adjust"
+                ]
+              },
+              "amount_minor": {
+                "type": "string"
+              },
+              "increase": {
+                "type": "boolean"
+              },
+              "provider_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "booking_id",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "dispute"
+                ]
+              },
+              "booking_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "refund_id",
+              "evidence",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "confirm_offline_refund"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "refund_id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "booking_id",
+              "resolution",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "resolve"
+                ]
+              },
+              "booking_id": {
+                "type": "string"
+              },
+              "resolution": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "FinanceInput": {
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "$ref": "#/components/schemas/FinanceCommand"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinanceRefund": {
+        "type": "object",
+        "required": [
+          "id",
+          "amount_minor",
+          "state"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "offline_evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
             "type": "string"
           }
         }
@@ -6980,6 +7501,126 @@
         },
         "additionalProperties": false
       },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "method",
+          "state",
+          "gross_minor",
+          "currency",
+          "commission_bps"
+        ],
+        "properties": {
+          "checkout_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commission_bps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "gross_minor": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "offline_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PaymentView"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentView": {
+        "type": "object",
+        "required": [
+          "card_available",
+          "may_pay",
+          "admin",
+          "refunds"
+        ],
+        "properties": {
+          "admin": {
+            "type": "boolean"
+          },
+          "card_available": {
+            "type": "boolean"
+          },
+          "may_pay": {
+            "type": "boolean"
+          },
+          "payment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payment"
+              }
+            ]
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinanceRefund"
+            }
+          }
+        }
+      },
+      "Payout": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider_id",
+          "amount_minor",
+          "state"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
       "Policy": {
         "type": "object",
         "required": [
@@ -7301,6 +7942,26 @@
           }
         }
       },
+      "RefundInput": {
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "amount_minor",
+          "reason"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "RegisterInput": {
         "type": "object",
         "required": [
@@ -7608,6 +8269,69 @@
           }
         }
       },
+      "Statement": {
+        "type": "object",
+        "required": [
+          "currency",
+          "available_minor",
+          "reserved_minor",
+          "admin",
+          "can_request_payout",
+          "transfers",
+          "payouts",
+          "disputes"
+        ],
+        "properties": {
+          "admin": {
+            "type": "boolean"
+          },
+          "available_minor": {
+            "type": "string"
+          },
+          "can_request_payout": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "disputes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dispute"
+            }
+          },
+          "payouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payout"
+            }
+          },
+          "reserved_minor": {
+            "type": "string"
+          },
+          "transfers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transfer"
+            }
+          }
+        }
+      },
+      "StatementResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Statement"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "TokenInput": {
         "type": "object",
         "required": [
@@ -7694,6 +8418,33 @@
           }
         },
         "additionalProperties": false
+      },
+      "Transfer": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider_id",
+          "debit",
+          "credit",
+          "amount_minor"
+        ],
+        "properties": {
+          "amount_minor": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "debit": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          }
+        }
       },
       "UploadInput": {
         "type": "object",
