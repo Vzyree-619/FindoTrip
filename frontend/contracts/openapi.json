@@ -11281,7 +11281,8 @@
           "gross_confirmed_minor",
           "payments",
           "bookings",
-          "support"
+          "support",
+          "provider_response"
         ],
         "properties": {
           "as_of": {
@@ -11304,6 +11305,9 @@
             "items": {
               "$ref": "#/components/schemas/ReportMoney"
             }
+          },
+          "provider_response": {
+            "$ref": "#/components/schemas/ReportProviderResponse"
           },
           "support": {
             "$ref": "#/components/schemas/ReportSupport"
@@ -11363,6 +11367,30 @@
             "type": "string"
           },
           "undated_refunds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportProviderResponse": {
+        "type": "object",
+        "required": [
+          "submitted",
+          "responded"
+        ],
+        "properties": {
+          "mean_response_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "responded": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submitted": {
             "type": "integer",
             "format": "int64"
           }

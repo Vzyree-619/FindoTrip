@@ -2251,6 +2251,7 @@ export interface components {
             from: string;
             gross_confirmed_minor: string;
             payments: components["schemas"]["ReportMoney"][];
+            provider_response: components["schemas"]["ReportProviderResponse"];
             support: components["schemas"]["ReportSupport"];
             to: string;
         };
@@ -2271,6 +2272,14 @@ export interface components {
             refunded_minor: string;
             /** Format: int64 */
             undated_refunds: number;
+        };
+        ReportProviderResponse: {
+            /** Format: int64 */
+            mean_response_seconds?: number | null;
+            /** Format: int64 */
+            responded: number;
+            /** Format: int64 */
+            submitted: number;
         };
         ReportResponse: {
             data: components["schemas"]["Report"];

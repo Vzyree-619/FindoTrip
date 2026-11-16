@@ -62,6 +62,27 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ["bookings", "submitted", "", report.bookings.submitted, "count"],
     ["bookings", "ever_confirmed", "", report.bookings.confirmed, "count"],
     ["bookings", "cancelled", "", report.bookings.cancelled, "count"],
+    [
+      "provider_response",
+      "submitted",
+      "",
+      report.provider_response.submitted,
+      "count",
+    ],
+    [
+      "provider_response",
+      "responded",
+      "",
+      report.provider_response.responded,
+      "count",
+    ],
+    [
+      "provider_response",
+      "mean_response",
+      "",
+      report.provider_response.mean_response_seconds,
+      "seconds",
+    ],
     ["support", "opened", "", report.support.opened, "count"],
     ["support", "replied", "", report.support.replied, "count"],
     [

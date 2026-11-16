@@ -119,6 +119,23 @@ export default function AdminReports() {
             </p>
           </section>
           <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Provider responses</h2>
+            <p>
+              {report.provider_response.responded} of{" "}
+              {report.provider_response.submitted} requests submitted in this
+              period were accepted or rejected by their provider before the
+              cutoff.
+              {report.provider_response.submitted > 0 &&
+                ` (${((100 * report.provider_response.responded) / report.provider_response.submitted).toFixed(1)}%)`}
+            </p>
+            <p>
+              Mean time to decision:{" "}
+              {report.provider_response.mean_response_seconds == null
+                ? "No provider decisions recorded"
+                : `${report.provider_response.mean_response_seconds} seconds`}
+            </p>
+          </section>
+          <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">
               Tickets opened in this period
             </h2>

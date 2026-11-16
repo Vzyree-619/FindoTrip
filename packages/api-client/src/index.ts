@@ -570,6 +570,11 @@ function isAdminReport(v: unknown): v is Schemas["ReportResponse"] {
     ["holds_created", "submitted", "confirmed", "cancelled"].every((key) =>
       Number.isInteger((d.bookings as Record<string, unknown>)[key]),
     ) &&
+    object(d.provider_response) &&
+    Number.isInteger(d.provider_response.submitted) &&
+    Number.isInteger(d.provider_response.responded) &&
+    (d.provider_response.mean_response_seconds == null ||
+      Number.isInteger(d.provider_response.mean_response_seconds)) &&
     object(d.support) &&
     Number.isInteger(d.support.opened) &&
     Number.isInteger(d.support.replied) &&

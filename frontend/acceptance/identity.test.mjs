@@ -1349,6 +1349,12 @@ for (const mode of ["development", "production"]) {
           confirmed: 1,
           cancelled: 1,
         });
+        assert.equal(report.provider_response.submitted, 1);
+        assert.equal(report.provider_response.responded, 1);
+        assert(
+          Number.isInteger(report.provider_response.mean_response_seconds),
+        );
+        assert(report.provider_response.mean_response_seconds >= 0);
         assert(report.support.opened >= 1 && report.support.replied >= 1);
         assert(report.support.mean_first_reply_seconds >= 0);
         const emptyPeriod = (
@@ -1392,6 +1398,9 @@ for (const mode of ["development", "production"]) {
           csv.includes(
             '"payments","net_collected","offline","306050","PKR minor units"',
           ),
+        );
+        assert.ok(
+          csv.includes('"provider_response","responded","","1","count"'),
         );
         assert.ok(csv.includes('"bookings","ever_confirmed","","1","count"'));
         const emptyExport = await fetch(
