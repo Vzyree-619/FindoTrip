@@ -13,6 +13,13 @@ export default [
     id: "booking-payment",
   }),
   route("workspace/export", "routes/workspace-export.ts"),
+  route("support", "routes/support.tsx", { id: "visitor-support" }),
+  route("staff/support", "routes/support.tsx", { id: "staff-support" }),
+  route("staff/support/:id", "routes/support.tsx", {
+    id: "staff-support-thread",
+  }),
+  route("chat", "routes/chat.tsx", { id: "chat-inbox" }),
+  route("chat/:id", "routes/chat.tsx", { id: "chat-conversation" }),
   route("workspace", "routes/workspace.tsx", { id: "workspace" }),
   route("listings/:id/reviews", "routes/workspace.tsx", {
     id: "listing-reviews",

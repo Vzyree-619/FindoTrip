@@ -8,7 +8,7 @@ tags: [findotrip, planning, rewrite]
 
 ## Current state
 
-**Phase 8 is complete. Phase 7 finance is locally verified and still needs a real Stripe sandbox charge and refund.**
+**Phase 9 is complete. Phase 7 finance is locally verified and still needs a real Stripe sandbox charge and refund.**
 
 Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 Verification Report]] documents the inventory, pricing and quote foundation. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
 
@@ -30,7 +30,8 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 6 | Complete: bookings, holds, expiry, cancellation entitlement and offline payment state |
 | 7 | Implemented locally. Merchant rules and real Stripe test capture/refund are pending. |
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
-| 9–15 | Planned. See implementation plan. |
+| 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
+| 10–15 | Planned. See implementation plan. |
 
 ## Verification and handoff
 
@@ -40,7 +41,7 @@ Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex
 
 ## Next phase instructions
 
-Phase 9 covers chat, real-time notifications and offline behavior. Review [[23 - Phase 8 Workspace Report]] for the typed chat notification preference and the existing booking/identity boundaries before beginning.
+Phase 10 starts with support tickets, customer-visible replies and separately stored internal notes. Reuse the identity and media boundaries from [[24 - Phase 9 Messaging Report]].
 
 Follow the sandbox checklist in [[22 - Phase 7 Finance Report]] and the Rust finance contract. Once test credentials are configured, prove a real PKR Checkout capture and refund, compare Stripe IDs and amounts to the app ledger, and update the evidence and task status. The provider balances and payouts remain sandbox records. JazzCash requires merchant documentation and credentials.
 
@@ -51,3 +52,5 @@ Final Phase 6 backend commit: `a86f7f6679e5bfb65771f7d9e26b80822bfc6441`. The cu
 Phase 7 implementation commit in Rust: `10010b53b02bd7773bd2efb559c9631f92fd441f`. Both local checkouts contain the verified payment and finance code. The real sandbox gate is open.
 
 Phase 8 backend commit `b7dec22b6f0c984c446654406c0b9e5b886cc928`. The workspace, review, preference and privacy changes passed 63 local tests and journeys.
+
+Phase 9 backend commit `1c5592424a4ae5cd7d30d43bdaee0aa428d90e3d`. The frontend includes generated contracts, messaging and the updated Context Wall. The previous frontend handoff `9155e10` was pushed to GitHub.

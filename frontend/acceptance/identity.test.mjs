@@ -662,6 +662,135 @@ for (const mode of ["development", "production"]) {
         const confirmed = await guest.bookings("status=confirmed");
         assert.equal(confirmed.data[0].id, bookingId);
         assert.equal((await guest.bookings("status=completed")).data.length, 0);
+        r = await form(
+          "/chat",
+          { intent: "open", booking: bookingId, csrf: guestCsrf },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        const chatRoute = r.headers.get("location");
+        assert.match(chatRoute, /^\/chat\//);
+        const chatId = chatRoute.split("/").pop();
+        assert.equal(
+          (await native.openConversation(bookingId)).data.message,
+          chatId,
+        );
+        r = await form(
+          chatRoute,
+          {
+            intent: "send",
+            body: "Where should we meet for the tour?",
+            key: randomUUID(),
+            csrf: guestCsrf,
+          },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await fetch(webOrigin + chatRoute, {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Where should we meet for the tour/);
+        r = await fetch(webOrigin + `/api/v1/conversations/${chatId}/events`, {
+          headers: { Cookie: cookies },
+          signal: AbortSignal.timeout(5000),
+        });
+        assert.equal(r.status, 200);
+        const live = r.body.getReader();
+        try {
+          assert.match(
+            new TextDecoder().decode((await live.read()).value),
+            /event: changed/,
+          );
+        } finally {
+          await live.cancel();
+        }
+        await assert.rejects(admin.messages(chatId), (e) => e.status === 404);
+        const replicaPort = await port();
+        const replica = start(path.join(bins, "api"), [], {
+          cwd: backend,
+          env: { ...env, PORT: String(replicaPort) },
+        });
+        const replicaOrigin = `http://127.0.0.1:${replicaPort}`;
+        await wait(replicaOrigin + "/api/v1/health/live", replica);
+        const replicaStream = await fetch(
+          replicaOrigin + `/api/v1/conversations/${chatId}/events`,
+          {
+            headers: { Authorization: `Bearer ${tokens.access_token}` },
+            signal: AbortSignal.timeout(8000),
+          },
+        );
+        assert.equal(replicaStream.status, 200);
+        const replicaReader = replicaStream.body.getReader();
+        try {
+          assert.match(
+            new TextDecoder().decode((await replicaReader.read()).value),
+            /event: changed/,
+          );
+          const draft = {
+            action: "send",
+            client_message_id: randomUUID(),
+            body: "A replayed offline message",
+          };
+          const first = await guest.chatCommand(chatId, draft);
+          const replay = await guest.chatCommand(chatId, draft);
+          assert.equal(first.data.id, replay.data.id);
+          assert.match(
+            new TextDecoder().decode((await replicaReader.read()).value),
+            /event: changed/,
+          );
+          assert.equal(
+            (await native.messages(chatId)).data.filter(
+              (m) => m.body === draft.body,
+            ).length,
+            1,
+          );
+        } finally {
+          await replicaReader.cancel();
+        }
+        r = await fetch(webOrigin + "/support");
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Start a visitor conversation/);
+        const visitorStart = await fetch(
+          webOrigin + "/api/v1/visitor-support",
+          { method: "POST", headers: { Origin: webOrigin } },
+        );
+        assert.equal(visitorStart.status, 200);
+        const visitorCookie = visitorStart.headers
+          .getSetCookie()[0]
+          .split(";")[0];
+        const visitor = (await visitorStart.json()).data;
+        const visitorSend = await fetch(
+          webOrigin + "/api/v1/visitor-support/messages",
+          {
+            method: "POST",
+            headers: {
+              Origin: webOrigin,
+              Cookie: visitorCookie,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ body: "A question for visitor support" }),
+          },
+        );
+        assert.equal(visitorSend.status, 200);
+        r = await fetch(webOrigin + "/staff/support/" + visitor.id, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /A question for visitor support/);
+        r = await form(
+          "/staff/support/" + visitor.id,
+          { csrf: adminCsrf, body: "Here is a staff reply" },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await fetch(webOrigin + "/api/v1/visitor-support", {
+          headers: { Cookie: visitorCookie },
+        });
+        assert.equal(
+          (await r.json()).data.messages.at(-1).body,
+          "Here is a staff reply",
+        );
         const paymentPage = bookingRoute + "/payment";
         r = await fetch(webOrigin + paymentPage + "?status=paid", {
           headers: { Cookie: guestCookies },

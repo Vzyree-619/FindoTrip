@@ -377,6 +377,16 @@ export default function Bookings() {
                 ? "Provider reported receiving payment offline"
                 : "See payment status"}
             </p>
+            {!["held", "expired"].includes(booking.status) &&
+              booking.history.some((e) => e.status === "requested") && (
+                <Form method="post" action="/chat" className="account-form">
+                  <input type="hidden" name="csrf" value={csrf} />
+                  <input type="hidden" name="booking" value={booking.id} />
+                  <button name="intent" value="open">
+                    Open booking messages
+                  </button>
+                </Form>
+              )}
             <Link className="underline" to={`/bookings/${booking.id}/payment`}>
               Payment and refunds
             </Link>

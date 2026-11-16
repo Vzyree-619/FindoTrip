@@ -49,6 +49,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {children}
+        <a
+          href="/support"
+          className="fixed bottom-4 right-4 z-20 rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white shadow print:hidden"
+        >
+          Support
+        </a>
         <ScrollRestoration />
         <Scripts />
       </body>

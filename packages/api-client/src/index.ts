@@ -350,6 +350,56 @@ function isPrivacyExport(v: unknown): v is {
     Array.isArray(v.payment_records)
   );
 }
+function isConversations(v: unknown): v is Schemas["ConversationsResponse"] {
+  return (
+    list(v) &&
+    v.data.every(
+      (row) =>
+        typeof row.id === "string" &&
+        typeof row.title === "string" &&
+        typeof row.unread === "number" &&
+        typeof row.archived === "boolean",
+    )
+  );
+}
+function chatMessage(v: Record<string, unknown>) {
+  return (
+    typeof v.id === "string" &&
+    typeof v.mine === "boolean" &&
+    (v.body === null || typeof v.body === "string") &&
+    typeof v.created_at === "string"
+  );
+}
+function isMessages(v: unknown): v is Schemas["MessagesResponse"] {
+  return list(v) && v.data.every(chatMessage);
+}
+function isChatCommand(v: unknown): v is Schemas["MessageResponse"] {
+  return (
+    object(v) &&
+    typeof v.request_id === "string" &&
+    (v.data === null || (object(v.data) && chatMessage(v.data)))
+  );
+}
+function isPresence(v: unknown): v is Schemas["PresenceResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.online === "boolean" &&
+    typeof v.data.typing === "boolean"
+  );
+}
+function visitorThread(v: Record<string, unknown>) {
+  return (
+    typeof v.id === "string" &&
+    typeof v.expires_at === "string" &&
+    Array.isArray(v.messages)
+  );
+}
+function isVisitorInbox(v: unknown): v is Schemas["VisitorInbox"] {
+  return list(v) && v.data.every(visitorThread);
+}
+function isVisitorThread(v: unknown): v is Schemas["VisitorResponse"] {
+  return envelope(v) && visitorThread(v.data);
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -599,6 +649,54 @@ export function createApiClient(options: {
       request("/api/v1/me/privacy/export", isPrivacyExport, "POST", {
         password,
       }),
+    openConversation: (bookingId: string) =>
+      request(
+        `/api/v1/booking-conversations/${encodeURIComponent(bookingId)}`,
+        isMessage,
+        "POST",
+      ),
+    conversations: (before?: string) =>
+      request(
+        `/api/v1/conversations${before ? `?before=${encodeURIComponent(before)}` : ""}`,
+        isConversations,
+      ),
+    messages: (id: string, query = "") =>
+      request(
+        `/api/v1/conversations/${encodeURIComponent(id)}${query ? `?${query}` : ""}`,
+        isMessages,
+      ),
+    chatCommand: (id: string, input: Schemas["Command"]) =>
+      request(
+        `/api/v1/conversations/${encodeURIComponent(id)}`,
+        isChatCommand,
+        "POST",
+        input,
+      ),
+    chatPresence: (id: string) =>
+      request(
+        `/api/v1/conversations/${encodeURIComponent(id)}/presence`,
+        isPresence,
+      ),
+    updateChatPresence: (id: string, typing: boolean) =>
+      request(
+        `/api/v1/conversations/${encodeURIComponent(id)}/presence`,
+        isMessage,
+        "POST",
+        { typing },
+      ),
+    visitorInbox: () => request("/api/v1/staff/visitor-inbox", isVisitorInbox),
+    visitorThread: (id: string) =>
+      request(
+        `/api/v1/staff/visitor-inbox/${encodeURIComponent(id)}`,
+        isVisitorThread,
+      ),
+    replyToVisitor: (id: string, body: string) =>
+      request(
+        `/api/v1/staff/visitor-inbox/${encodeURIComponent(id)}`,
+        isVisitorThread,
+        "POST",
+        { body },
+      ),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

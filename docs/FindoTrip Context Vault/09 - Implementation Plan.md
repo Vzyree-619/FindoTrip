@@ -223,15 +223,15 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** coherent private and guest messaging with reliable live updates.
 
-- [ ] P09-01 Implement normalized conversation memberships, message/revision/receipt tables and attachment references; decide booking/service contextual conversation uniqueness.
-- [ ] P09-02 Implement list/history/send/reply/edit/delete/archive/hide/search commands with membership/actor checks and stable pagination.
-- [ ] P09-03 Add `client_message_id` idempotency, atomic conversation tracking and monotonic read receipts/unread projections. Do not increment JSON counters by competing read-modify-write operations.
-- [ ] P09-04 Implement notification inbox, mark-read/preferences and SSE events from outbox with event IDs, authorization, bounded queue, heartbeat, disconnect cleanup and reconnect/refetch contract.
-- [ ] P09-05 Implement typing/presence TTL and multi-tab/multi-session behavior; use shared fanout/presence if running more than one process. Never persist ephemeral typing as durable history.
-- [ ] P09-06 Implement scoped visitor support session, visitor conversation access and anti-spam controls without reusing verified users based on typed email alone.
-- [ ] P09-07 Build responsive desktop/mobile conversations, floating support entry, unread badges, attachment previews and browser notification permission UX.
-- [ ] P09-08 Implement offline send queue with replay deduplication. Use IndexedDB for attachment blobs or prompt to reattach after reload; avoid JSON-serializing `File` objects. Initialize browser APIs safely under SSR.
-- [ ] P09-09 Test membership isolation across every operation, disconnect leaks, multiple replicas/tabs, reconnect without duplicates, denied attachments, guest identity tampering, edit/read race and offline retries.
+- [x] P09-01 Implement normalized conversation memberships, message/revision/receipt tables and attachment references; decide booking/service contextual conversation uniqueness.
+- [x] P09-02 Implement list/history/send/reply/edit/delete/archive/hide/search commands with membership/actor checks and stable pagination.
+- [x] P09-03 Add `client_message_id` idempotency, atomic conversation tracking and monotonic read receipts/unread projections. Do not increment JSON counters by competing read-modify-write operations.
+- [x] P09-04 Implement notification inbox, mark-read/preferences and SSE events from outbox with event IDs, authorization, bounded queue, heartbeat, disconnect cleanup and reconnect/refetch contract.
+- [x] P09-05 Implement typing/presence TTL and multi-tab/multi-session behavior; use shared fanout/presence if running more than one process. Never persist ephemeral typing as durable history.
+- [x] P09-06 Implement scoped visitor support session, visitor conversation access and anti-spam controls without reusing verified users based on typed email alone.
+- [x] P09-07 Build responsive desktop/mobile conversations, floating support entry, unread badges, attachment previews and browser notification permission UX.
+- [x] P09-08 Implement offline send queue with replay deduplication. Use IndexedDB for attachment blobs or prompt to reattach after reload; avoid JSON-serializing `File` objects. Initialize browser APIs safely under SSR.
+- [x] P09-09 Test membership isolation across every operation, disconnect leaks, multiple replicas/tabs, reconnect without duplicates, denied attachments, guest identity tampering, edit/read race and offline retries.
 
 **Acceptance:** two isolated browser contexts exchange and read messages through real backend data/events; disconnect/reconnect does not lose durable history or duplicate sends; strangers cannot read/send by knowing IDs; guest chat cannot impersonate an existing account.
 

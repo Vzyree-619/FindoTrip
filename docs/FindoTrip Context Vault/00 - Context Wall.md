@@ -103,3 +103,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 8 customer workspace
 
 [[23 - Phase 8 Workspace Report]] records favorites, booking vouchers, reviews and ratings, preferences, and privacy requests.
+
+## Phase 9 messaging
+
+[[24 - Phase 9 Messaging Report]] records private booking chat, live updates, offline retries and visitor support.
