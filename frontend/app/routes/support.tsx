@@ -227,6 +227,9 @@ export default function Support() {
             Staff inbox
           </Link>
         )}
+        <Link className="underline" to={staff ? "/staff/tickets" : "/tickets"}>
+          {staff ? "Staff ticket queue" : "Sign-in support tickets"}
+        </Link>
       </nav>
       <h1 className="text-3xl font-semibold">
         {staff ? "Visitor support inbox" : "Visitor support"}

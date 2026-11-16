@@ -387,6 +387,11 @@ export default function Bookings() {
                   </button>
                 </Form>
               )}
+            <p>
+              <Link className="underline" to={`/tickets?booking=${booking.id}`}>
+                Open a support ticket
+              </Link>
+            </p>
             <Link className="underline" to={`/bookings/${booking.id}/payment`}>
               Payment and refunds
             </Link>

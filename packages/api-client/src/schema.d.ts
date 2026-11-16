@@ -1012,6 +1012,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_detail"];
+        put?: never;
+        post: operations["staff_command"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tickets/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/visitor-inbox": {
         parameters: {
             query?: never;
@@ -1038,6 +1086,38 @@ export interface paths {
         get: operations["staff_thread"];
         put?: never;
         post: operations["reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customer_list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customer_detail"];
+        put?: never;
+        post: operations["customer_command"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1447,6 +1527,11 @@ export interface components {
         IdentityErrorResponse: {
             error: components["schemas"]["IdentityError"];
         };
+        InternalNote: {
+            author_id: string;
+            body: string;
+            created_at: string;
+        };
         InventoryConfig: {
             configuration?: null | components["schemas"]["ConfigInput"];
             listing: components["schemas"]["ListingDto"];
@@ -1575,6 +1660,9 @@ export interface components {
             refresh_token: string;
             session_id: string;
             token_type: string;
+        };
+        NoteInput: {
+            body: string;
         };
         Notification: {
             booking_id: string;
@@ -1878,6 +1966,17 @@ export interface components {
             private_profile: boolean;
             review_reminders: boolean;
         };
+        StaffTicket: {
+            assignee_id?: string | null;
+            detail: components["schemas"]["TicketDetail"];
+            events: components["schemas"]["TicketEvent"][];
+            notes: components["schemas"]["InternalNote"][];
+            requester_id: string;
+        };
+        StaffTicketResponse: {
+            data: components["schemas"]["StaffTicket"];
+            request_id: string;
+        };
         Statement: {
             admin: boolean;
             available_minor: string;
@@ -1891,6 +1990,78 @@ export interface components {
         StatementResponse: {
             data: components["schemas"]["Statement"];
             request_id: string;
+        };
+        TicketCommand: {
+            /** @enum {string} */
+            action: "reply";
+            attachment_id?: string | null;
+            body: string;
+        } | {
+            /** @enum {string} */
+            action: "assign";
+            assignee_id?: string | null;
+        } | {
+            /** @enum {string} */
+            action: "prioritize";
+            priority: string;
+        } | {
+            /** @enum {string} */
+            action: "wait";
+        } | {
+            /** @enum {string} */
+            action: "resolve";
+            resolution: string;
+        } | {
+            /** @enum {string} */
+            action: "reopen";
+        } | {
+            /** @enum {string} */
+            action: "rate";
+            /** Format: int32 */
+            score: number;
+        };
+        TicketDetail: {
+            messages: components["schemas"]["TicketMessage"][];
+            resolution?: string | null;
+            ticket: components["schemas"]["TicketSummary"];
+        };
+        TicketEvent: {
+            action: string;
+            actor_id: string;
+            created_at: string;
+            detail?: string | null;
+        };
+        TicketInput: {
+            attachment_id?: string | null;
+            body: string;
+            booking_id?: string | null;
+            category: string;
+            subject: string;
+        };
+        TicketMessage: {
+            attachment_id?: string | null;
+            body: string;
+            created_at: string;
+            staff: boolean;
+        };
+        TicketResponse: {
+            data: components["schemas"]["TicketDetail"];
+            request_id: string;
+        };
+        TicketSummaries: {
+            data: components["schemas"]["TicketSummary"][];
+            request_id: string;
+        };
+        TicketSummary: {
+            booking_id?: string | null;
+            category: string;
+            id: string;
+            priority: string;
+            /** Format: int32 */
+            satisfaction?: number | null;
+            state: string;
+            subject: string;
+            updated_at: string;
         };
         TokenInput: {
             token: string;
@@ -6467,6 +6638,99 @@ export interface operations {
             };
         };
     };
+    staff_list: {
+        parameters: {
+            query?: {
+                state?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummaries"];
+                };
+            };
+        };
+    };
+    staff_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTicketResponse"];
+                };
+            };
+        };
+    };
+    staff_command: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTicketResponse"];
+                };
+            };
+        };
+    };
+    note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTicketResponse"];
+                };
+            };
+        };
+    };
     inbox: {
         parameters: {
             query?: never;
@@ -6528,6 +6792,97 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisitorResponse"];
+                };
+            };
+        };
+    };
+    customer_list: {
+        parameters: {
+            query?: {
+                state?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketSummaries"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+        };
+    };
+    customer_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+        };
+    };
+    customer_command: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
                 };
             };
         };

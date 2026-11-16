@@ -107,3 +107,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 9 messaging
 
 [[24 - Phase 9 Messaging Report]] records private booking chat, live updates, offline retries and visitor support.
+
+## Phase 10 support tickets
+
+[[25 - Phase 10 Support Handoff]] captures the verified ticket workflow and the next operations tasks.

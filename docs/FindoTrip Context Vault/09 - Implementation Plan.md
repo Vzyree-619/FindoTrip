@@ -241,8 +241,8 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** real support and trust operations including advanced existing UI intents.
 
-- [ ] P10-01 Implement support ticket categories/priorities/states, assignment/history, public replies, attachments, resolution/reopen and satisfaction.
-- [ ] P10-02 Store internal notes separately; enforce distinct response DTOs and event visibility. Add ticket/customer/provider/admin access matrix.
+- [x] P10-01 Implement support ticket categories/priorities/states, assignment/history, public replies, attachments, resolution/reopen and satisfaction.
+- [x] P10-02 Store internal notes separately; enforce distinct response DTOs and event visibility. Add ticket/customer/provider/admin access matrix.
 - [ ] P10-03 Implement canned/response templates, status/quick actions, additional-document requests and approval-linked support context.
 - [ ] P10-04 Implement scheduled broadcasts, recipient targeting, delivery/read tracking and idempotent fanout with preferences.
 - [ ] P10-05 Define versioned SLA policies/business-hours handling and an explicit limited automation rule schema. Implement scheduling/execution logs/retry, loop prevention and dry run; no arbitrary untrusted code execution.

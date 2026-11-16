@@ -13,6 +13,9 @@ export default [
     id: "booking-payment",
   }),
   route("workspace/export", "routes/workspace-export.ts"),
+  ...["tickets", "tickets/:id", "staff/tickets", "staff/tickets/:id"].map(
+    (path) => route(path, "routes/tickets.tsx", { id: path }),
+  ),
   route("support", "routes/support.tsx", { id: "visitor-support" }),
   route("staff/support", "routes/support.tsx", { id: "staff-support" }),
   route("staff/support/:id", "routes/support.tsx", {

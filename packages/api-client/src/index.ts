@@ -400,6 +400,31 @@ function isVisitorInbox(v: unknown): v is Schemas["VisitorInbox"] {
 function isVisitorThread(v: unknown): v is Schemas["VisitorResponse"] {
   return envelope(v) && visitorThread(v.data);
 }
+function ticketSummary(v: Record<string, unknown>) {
+  return ["id", "subject", "category", "priority", "state", "updated_at"].every(
+    (k) => typeof v[k] === "string",
+  );
+}
+function ticketData(v: Record<string, unknown>) {
+  return (
+    object(v.ticket) && ticketSummary(v.ticket) && Array.isArray(v.messages)
+  );
+}
+function isTicketList(v: unknown): v is Schemas["TicketSummaries"] {
+  return list(v) && v.data.every(ticketSummary);
+}
+function isTicket(v: unknown): v is Schemas["TicketResponse"] {
+  return envelope(v) && ticketData(v.data);
+}
+function isStaffTicket(v: unknown): v is Schemas["StaffTicketResponse"] {
+  return (
+    envelope(v) &&
+    object(v.data.detail) &&
+    ticketData(v.data.detail) &&
+    Array.isArray(v.data.notes) &&
+    Array.isArray(v.data.events)
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -694,6 +719,37 @@ export function createApiClient(options: {
       request(
         `/api/v1/staff/visitor-inbox/${encodeURIComponent(id)}`,
         isVisitorThread,
+        "POST",
+        { body },
+      ),
+    tickets: (query = "") =>
+      request(`/api/v1/tickets${query ? `?${query}` : ""}`, isTicketList),
+    openTicket: (input: Schemas["TicketInput"]) =>
+      request("/api/v1/tickets", isTicket, "POST", input),
+    ticket: (id: string) =>
+      request(`/api/v1/tickets/${encodeURIComponent(id)}`, isTicket),
+    changeTicket: (id: string, input: Schemas["TicketCommand"]) =>
+      request(
+        `/api/v1/tickets/${encodeURIComponent(id)}`,
+        isTicket,
+        "POST",
+        input,
+      ),
+    staffTickets: (query = "") =>
+      request(`/api/v1/staff/tickets${query ? `?${query}` : ""}`, isTicketList),
+    staffTicket: (id: string) =>
+      request(`/api/v1/staff/tickets/${encodeURIComponent(id)}`, isStaffTicket),
+    staffChangeTicket: (id: string, input: Schemas["TicketCommand"]) =>
+      request(
+        `/api/v1/staff/tickets/${encodeURIComponent(id)}`,
+        isStaffTicket,
+        "POST",
+        input,
+      ),
+    addTicketNote: (id: string, body: string) =>
+      request(
+        `/api/v1/staff/tickets/${encodeURIComponent(id)}/notes`,
+        isStaffTicket,
         "POST",
         { body },
       ),

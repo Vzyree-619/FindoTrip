@@ -791,6 +791,79 @@ for (const mode of ["development", "production"]) {
           (await r.json()).data.messages.at(-1).body,
           "Here is a staff reply",
         );
+        r = await form(
+          "/tickets",
+          {
+            intent: "create",
+            subject: "Question about my tour",
+            category: "booking",
+            booking: bookingId,
+            body: "Can you confirm this itinerary?",
+            csrf: guestCsrf,
+          },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        const ticketRoute = r.headers.get("location");
+        const staffRoute = "/staff" + ticketRoute;
+        const ticketId = ticketRoute.split("/").pop();
+        assert.equal(
+          (await guest.ticket(ticketId)).data.ticket.booking_id,
+          bookingId,
+        );
+        assert.equal(
+          (await admin.staffTicket(ticketId)).data.detail.ticket.id,
+          ticketId,
+        );
+
+        r = await form(
+          staffRoute,
+          {
+            intent: "note",
+            body: "Staff-only verification detail",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await fetch(webOrigin + staffRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Staff-only verification detail/);
+        r = await fetch(webOrigin + ticketRoute, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.doesNotMatch(await r.text(), /Staff-only verification detail/);
+        assert.equal(
+          (
+            await fetch(webOrigin + ticketRoute, {
+              headers: { Cookie: cookies },
+            })
+          ).status,
+          404,
+        );
+        r = await form(
+          staffRoute,
+          {
+            intent: "resolve",
+            body: "The itinerary is confirmed",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await fetch(webOrigin + ticketRoute, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.match(await r.text(), /The itinerary is confirmed/);
+        r = await form(
+          ticketRoute,
+          { intent: "rate", score: "5", csrf: guestCsrf },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
         const paymentPage = bookingRoute + "/payment";
         r = await fetch(webOrigin + paymentPage + "?status=paid", {
           headers: { Cookie: guestCookies },

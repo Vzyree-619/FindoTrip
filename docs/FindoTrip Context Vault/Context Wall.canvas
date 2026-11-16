@@ -223,6 +223,15 @@
       "y": 2520,
       "width": 500,
       "height": 280
+    },
+    {
+      "id": "phase10-handoff",
+      "type": "file",
+      "file": "25 - Phase 10 Support Handoff.md",
+      "x": 2800,
+      "y": 2520,
+      "width": 500,
+      "height": 280
     }
   ],
   "edges": [
@@ -392,6 +401,13 @@
       "fromNode": "phase8-report",
       "fromSide": "right",
       "toNode": "phase9-report",
+      "toSide": "left"
+    },
+    {
+      "id": "phase9-to-phase10",
+      "fromNode": "phase9-report",
+      "fromSide": "right",
+      "toNode": "phase10-handoff",
       "toSide": "left"
     }
   ]
