@@ -80,3 +80,5 @@ Phase 11 audit history backend commit `9902bdab2df17980a6fcece2d5a2ce6fb0effba9`
 Phase 11 request diagnostics backend commit `e85334a4cf6e6595c4b4e07a6e80ee6468d9295e`. Schema 14 and all 67 local checks passed.
 
 Phase 11 provider response reporting backend commit `821e2e0ad8f96116a89b6a2065032e73a661b978`. Schema 14 and all 67 local checks passed.
+
+Phase 11 booked capacity backend commit `f6545620ffed8b570b9ad032d66aac0f498391a2`. Room nights and shared tour seats verified with 67 local checks on schema 14.

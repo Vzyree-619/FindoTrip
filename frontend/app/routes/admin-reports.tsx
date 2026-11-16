@@ -19,6 +19,11 @@ function money(minor: string) {
   const cents = (absolute % 100n).toString().padStart(2, "0");
   return `${amount < 0 ? "−" : ""}${decimal.format(whole).replace(/00$/, cents)}`;
 }
+function utilization(booked: number, capacity: number) {
+  if (capacity === 0) return "No configured capacity in this period";
+  return `${booked} of ${capacity} booked (${((100 * booked) / capacity).toFixed(1)}%)`;
+}
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const { status, ...report } = await readAdminReport(request);
   return data(report, { status });
@@ -133,6 +138,31 @@ export default function AdminReports() {
               {report.provider_response.mean_response_seconds == null
                 ? "No provider decisions recorded"
                 : `${report.provider_response.mean_response_seconds} seconds`}
+            </p>
+          </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">
+              Booked capacity by service date
+            </h2>
+            <dl>
+              <dt>Room nights</dt>
+              <dd>
+                {utilization(
+                  report.utilization.room_nights_booked,
+                  report.utilization.room_nights_capacity,
+                )}
+              </dd>
+              <dt>Shared tour seats</dt>
+              <dd>
+                {utilization(
+                  report.utilization.shared_seats_booked,
+                  report.utilization.shared_seats_capacity,
+                )}
+              </dd>
+            </dl>
+            <p>
+              Uses current configured capacity and confirmed or completed
+              bookings, including future service dates in the selected range.
             </p>
           </section>
           <section className="account-card space-y-3">

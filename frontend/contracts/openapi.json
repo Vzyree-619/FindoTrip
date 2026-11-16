@@ -11282,7 +11282,8 @@
           "payments",
           "bookings",
           "support",
-          "provider_response"
+          "provider_response",
+          "utilization"
         ],
         "properties": {
           "as_of": {
@@ -11314,6 +11315,9 @@
           },
           "to": {
             "type": "string"
+          },
+          "utilization": {
+            "$ref": "#/components/schemas/ReportUtilization"
           }
         }
       },
@@ -11430,6 +11434,33 @@
             "format": "int64"
           },
           "replied": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportUtilization": {
+        "type": "object",
+        "required": [
+          "room_nights_capacity",
+          "room_nights_booked",
+          "shared_seats_capacity",
+          "shared_seats_booked"
+        ],
+        "properties": {
+          "room_nights_booked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "room_nights_capacity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shared_seats_booked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shared_seats_capacity": {
             "type": "integer",
             "format": "int64"
           }

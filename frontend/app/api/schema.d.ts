@@ -2254,6 +2254,7 @@ export interface components {
             provider_response: components["schemas"]["ReportProviderResponse"];
             support: components["schemas"]["ReportSupport"];
             to: string;
+            utilization: components["schemas"]["ReportUtilization"];
         };
         ReportBookings: {
             /** Format: int64 */
@@ -2292,6 +2293,16 @@ export interface components {
             opened: number;
             /** Format: int64 */
             replied: number;
+        };
+        ReportUtilization: {
+            /** Format: int64 */
+            room_nights_booked: number;
+            /** Format: int64 */
+            room_nights_capacity: number;
+            /** Format: int64 */
+            shared_seats_booked: number;
+            /** Format: int64 */
+            shared_seats_capacity: number;
         };
         ResetInput: {
             password: string;

@@ -575,6 +575,15 @@ function isAdminReport(v: unknown): v is Schemas["ReportResponse"] {
     Number.isInteger(d.provider_response.responded) &&
     (d.provider_response.mean_response_seconds == null ||
       Number.isInteger(d.provider_response.mean_response_seconds)) &&
+    object(d.utilization) &&
+    [
+      "room_nights_capacity",
+      "room_nights_booked",
+      "shared_seats_capacity",
+      "shared_seats_booked",
+    ].every((key) =>
+      Number.isInteger((d.utilization as Record<string, unknown>)[key]),
+    ) &&
     object(d.support) &&
     Number.isInteger(d.support.opened) &&
     Number.isInteger(d.support.replied) &&

@@ -43,7 +43,7 @@ Account management, listing moderation, and the booking queue and calendar are v
 - Booking counts use a hold-creation cohort. Submitted, ever-confirmed and cancelled outcomes are observed through the cutoff and can overlap. Support counts use a ticket-creation cohort and first public staff replies. The mean covers answered tickets only. Zero observations yield an unavailable mean.
 - **Download CSV** exports the selected bounds as an administrator-only attachment. It takes a fresh snapshot and includes its timestamp. It preserves integer PKR minor units and leaves unavailable values blank.
 - Provider response uses requests submitted in the selected period. A response counts when the first decision is a confirmation or rejection from the booking provider. The mean uses those responses only. CSV includes both counts and the mean.
-- Occupancy, service-level targets, and production volume checks remain open.
+- Booked capacity reports show confirmed and completed room nights and shared tour seats against current configured capacity after blocks. Private departures are outside the shared-seat measure. Room nights use the inventory timezone. Departures use start instants. Historical capacity, actual attendance, service-level targets, and production volume checks remain open.
 
 ## Operations
 
@@ -76,10 +76,12 @@ Request diagnostics passed all 67 local checks on schema 14. Both web journeys v
 
 Provider response metrics passed all 67 local checks. Both web acceptance runs verified the submitted cohort, one provider decision, and the CSV response count. Backend commit `821e2e0ad8f96116a89b6a2065032e73a661b978`.
 
+Booked capacity passed all 67 local checks on schema 14. The PostgreSQL fixture verified one booked room night out of two configured. Both web journeys verified two of eight seats booked and zero after cancellation. Backend commit `f6545620ffed8b570b9ad032d66aac0f498391a2`.
+
 ## Resume
 
 P11-02 and P11-03 are complete locally. P11-04 has a verified booking pause. Inventory which additional operational controls are backed by real configuration before extending the typed API. Keep gateway credentials in runtime configuration.
 
-P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define support SLA measures against persisted action times and versioned targets. P11-07 has worker health and bounded audit history. Request diagnostics cover recent failures in the current API process. Shared lookup across replicas would need a common observability store. Production query plans and broader metrics acceptance remain open.
+P11-05 and P11-06 have a verified first report. Current service-date room and shared-tour utilization is verified. Historical occupancy requires capacity and attendance history. Define support SLA measures against persisted action times and versioned targets. P11-07 has worker health and bounded audit history. Request diagnostics cover recent failures in the current API process. Shared lookup across replicas would need a common observability store. Production query plans and broader metrics acceptance remain open.
 
 P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].

@@ -784,6 +784,14 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Confirmation reference/);
+        const serviceFrom = `${serviceDate}T00:00:00+05:00`;
+        const serviceTo = new Date(
+          Date.parse(serviceFrom) + 86400000,
+        ).toISOString();
+        const utilization = (await admin.adminReport(serviceFrom, serviceTo))
+          .data.utilization;
+        assert.equal(utilization.shared_seats_capacity, 8);
+        assert.equal(utilization.shared_seats_booked, 2);
         const confirmed = await guest.bookings("status=confirmed");
         assert.equal(confirmed.data[0].id, bookingId);
         assert.equal((await guest.bookings("status=completed")).data.length, 0);
@@ -1291,6 +1299,11 @@ for (const mode of ["development", "production"]) {
           reason: null,
         });
         assert.equal(cancelled.data.status, "cancelled");
+        const afterCancellation = (
+          await admin.adminReport(serviceFrom, serviceTo)
+        ).data.utilization;
+        assert.equal(afterCancellation.shared_seats_capacity, 8);
+        assert.equal(afterCancellation.shared_seats_booked, 0);
         assert.equal(cancelled.data.refund.status, "pending_offline_review");
         const partial = await admin.requestRefund(bookingId, {
           idempotency_key: randomUUID(),
