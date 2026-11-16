@@ -1,4 +1,5 @@
 import {
+  Link,
   Links,
   Meta,
   Outlet,
@@ -49,6 +50,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {children}
+        <footer className="mx-auto max-w-6xl px-6 py-6 pb-16 print:hidden">
+          <nav aria-label="Site information" className="flex flex-wrap gap-4">
+            <Link to="/about" className="underline">
+              About
+            </Link>
+            <Link to="/help" className="underline">
+              Help
+            </Link>
+            <Link to="/accessibility" className="underline">
+              Accessibility
+            </Link>
+          </nav>
+        </footer>
         <a
           href="/support"
           className="fixed bottom-4 right-4 z-20 rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white shadow print:hidden"

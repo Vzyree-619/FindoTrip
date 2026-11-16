@@ -1,0 +1,122 @@
+import { Link, useLocation, type MetaFunction } from "react-router";
+
+type InformationPage = {
+  title: string;
+  description: string;
+  sections: Array<{
+    title: string;
+    text: string;
+    href: string;
+    link: string;
+    extra?: { href: string; link: string };
+  }>;
+};
+
+const pages = {
+  "/about": {
+    title: "About FindoTrip",
+    description:
+      "Find places to stay, vehicles to rent, and tours in Pakistan.",
+    sections: [
+      {
+        title: "Plan a trip",
+        text: "Browse listings or search by travel dates. Each listing describes the service and its booking terms.",
+        href: "/date-search",
+        link: "Search by date",
+      },
+      {
+        title: "List a service",
+        text: "Create an account and apply to become a provider. Once approved, you can submit listings for review.",
+        href: "/providers",
+        link: "Provider applications",
+      },
+    ],
+  },
+  "/help": {
+    title: "FindoTrip Help",
+    description:
+      "Find help with bookings, account access, and contacting support.",
+    sections: [
+      {
+        title: "Manage a booking",
+        text: "Open your booking to check its status, see the cancellation terms, send a message, or download a calendar event once it is confirmed.",
+        href: "/bookings",
+        link: "View bookings",
+      },
+      {
+        title: "Reset a password",
+        text: "Request a password reset using the email address associated with your account.",
+        href: "/reset",
+        link: "Reset password",
+      },
+      {
+        title: "Ask for help",
+        text: "Sign in to open a support ticket for a booking, listing, or account issue. If you cannot sign in, use visitor support.",
+        href: "/tickets",
+        link: "Open support tickets",
+        extra: { href: "/support", link: "Visitor support" },
+      },
+    ],
+  },
+  "/accessibility": {
+    title: "Accessibility",
+    description: "Get help using FindoTrip and report accessibility barriers.",
+    sections: [
+      {
+        title: "Navigate the site",
+        text: "The first link on each page lets keyboard users skip to the main content. You can change your appearance preference in your account.",
+        href: "/workspace",
+        link: "Account preferences",
+      },
+      {
+        title: "Report a barrier",
+        text: "Tell support which page you were using and which action you could not complete. If relevant, include your browser and assistive technology.",
+        href: "/support",
+        link: "Contact support",
+      },
+    ],
+  },
+};
+
+function informationPage(pathname: string): InformationPage {
+  const path = pathname.toLowerCase().replace(/\/+$/, "");
+  if (path === "/about" || path === "/accessibility") return pages[path];
+  return pages["/help"];
+}
+
+export const meta: MetaFunction = ({ location }) => {
+  const { title, description } = informationPage(location.pathname);
+  return [
+    { title: title === "Accessibility" ? title + " · FindoTrip" : title },
+    { name: "description", content: description },
+  ];
+};
+
+export default function PublicInformation() {
+  const page = informationPage(useLocation().pathname);
+  return (
+    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+      <Link to="/" className="underline">
+        FindoTrip home
+      </Link>
+      <h1 className="text-3xl font-semibold">{page.title}</h1>
+      <p>{page.description}</p>
+      {page.sections.map((section) => (
+        <section key={section.title} className="account-card space-y-3">
+          <h2 className="text-xl font-semibold">{section.title}</h2>
+          <p>{section.text}</p>
+          <div className="flex flex-wrap gap-4">
+            <Link to={section.href} className="underline">
+              {section.link}
+            </Link>
+            {section.extra && (
+              <Link to={section.extra.href} className="underline">
+                {section.extra.link}
+              </Link>
+            )}
+          </div>
+        </section>
+      ))}
+    </main>
+  );
+}

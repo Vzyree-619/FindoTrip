@@ -164,6 +164,20 @@ for (const mode of ["development", "production"]) {
           env: { ...env, PORT: new URL(webOrigin).port, HOST: "127.0.0.1" },
         });
         await wait(webOrigin + "/login", web);
+        for (const [path, heading, action] of [
+          ["/about", "About FindoTrip", "/date-search"],
+          ["/help", "FindoTrip Help", "/tickets"],
+          ["/accessibility", "Accessibility", "/support"],
+        ]) {
+          const response = await fetch(webOrigin + path);
+          assert.equal(response.status, 200);
+          const html = await response.text();
+          assert(html.includes(`>${heading}</h1>`));
+          assert(html.includes('name="description"'));
+          assert(html.includes('id="main"'));
+          assert(html.includes(`href="${action}"`));
+          assert(html.includes('aria-label="Site information"'));
+        }
         const email = `${mode}@example.test`;
         const password = "acceptance password 123";
         let r = await form("/register", {
