@@ -236,6 +236,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
                 "feature",
                 "unfeature",
                 "archive",
+                "archive_room",
               ]
             : ["submit", "publish", "unpublish", "archive"]
         ).includes(action)
@@ -246,6 +247,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         expected_revision: Number(v("revision")),
         action,
         reason: v("reason") || null,
+        ...(action === "archive_room" ? { room_id: v("room_id") } : {}),
       };
     } else throw new Error("Unknown action.");
   } catch (e) {
@@ -273,13 +275,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
               ? "Upload and select an image before submitting."
               : code === "INVALID_MEDIA"
                 ? "Select only your completed images and a completed private credential document."
-                : response.status === 409
-                  ? "This listing changed or its status does not allow this action. Reload and try again."
-                  : response.status === 403
-                    ? "Provider approval or administrator permission is required."
-                    : response.status === 404
-                      ? "The listing or room belongs to another account or is unavailable."
-                      : "Check the fields and session, then try again.",
+                : code === "ROOM_HAS_ALLOCATIONS"
+                  ? "This room has inventory allocations and cannot be archived."
+                  : code === "LAST_ACTIVE_ROOM"
+                    ? "Archive the listing to remove its last active room."
+                    : response.status === 409
+                      ? "This listing changed or its status does not allow this action. Reload and try again."
+                      : response.status === 403
+                        ? "Provider approval or administrator permission is required."
+                        : response.status === 404
+                          ? "The listing or room belongs to another account or is unavailable."
+                          : "Check the fields and session, then try again.",
         },
         { status: response.status },
       );
@@ -475,6 +481,39 @@ function Transition({
         </button>
       ))}
     </Form>
+  );
+}
+function RoomArchive({ listing, csrf }: { listing: Listing; csrf: string }) {
+  const rooms = listing.property?.rooms;
+  if (listing.status === "archived" || !rooms || rooms.length < 2) return null;
+  return (
+    <details className="mt-4">
+      <summary>Archive a room type</summary>
+      <p className="my-2">
+        Archiving a room sends the listing back for review.
+      </p>
+      <Form method="post" className="account-form">
+        <input type="hidden" name="intent" value="transition" />
+        <input type="hidden" name="csrf" value={csrf} />
+        <input type="hidden" name="id" value={listing.id} />
+        <input type="hidden" name="revision" value={listing.revision} />
+        <label className="field">
+          Room type
+          <select name="room_id" required defaultValue="">
+            <option value="">Choose a room type</option>
+            {rooms.map((room) => (
+              <option key={room.id} value={room.id ?? ""}>
+                {room.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Field name="reason" label="Reason for archival" />
+        <button name="action" value="archive_room">
+          Archive room type
+        </button>
+      </Form>
+    </details>
   );
 }
 function ListingHistory({ l }: { l: Listing }) {
@@ -1200,6 +1239,7 @@ export default function Catalog() {
                           )}
                           <ListingHistory l={l} />
                           <Transition l={l} csrf={csrf} review />
+                          <RoomArchive listing={l} csrf={csrf} />
                         </>
                       )}
                     </section>

@@ -1,0 +1,16 @@
+{
+  "phase": 11,
+  "completed_task": "P11-02",
+  "schema_version": 12,
+  "backend_commit": "cd53557f7b9eca60069ac2c46b7c18c69e1f6733",
+  "backend_tests": 47,
+  "frontend_tests": 20,
+  "total_passed": 67,
+  "coverage": [
+    "Staff-only archival, last active room and allocated room protection",
+    "Property review transition, audit history and inventory revision invalidation",
+    "Development and production web acceptance with disposable PostgreSQL databases",
+    "Local API readiness on the existing schema and matching versioned OpenAPI contracts"
+  ],
+  "next": "P11-04 typed platform settings"
+}

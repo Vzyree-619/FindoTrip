@@ -1827,6 +1827,7 @@ export interface components {
             /** Format: int32 */
             expected_revision: number;
             reason?: string | null;
+            room_id?: string | null;
         };
         ListingDto: {
             amenities: string[];

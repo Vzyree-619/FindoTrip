@@ -1256,6 +1256,59 @@ for (const mode of ["development", "production"]) {
           "archived",
         );
         assert.equal((await guest.booking(bookingId)).data.id, bookingId);
+        execFileSync(path.join(bins, "catalog-fixtures"), [], {
+          cwd: backend,
+          env,
+        });
+        const property = (await publicApi.catalog("kind=property")).data
+          .items[0];
+        assert.match(property.id, /^[a-f0-9-]{36}$/);
+        const spareId = randomUUID();
+        execFileSync(
+          psql,
+          [
+            "-X",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-Atc",
+            `INSERT INTO room_types(id,listing_id,details)
+           SELECT '${spareId}',listing_id, details || jsonb_build_object('id','${spareId}','name','Acceptance spare room')
+           FROM room_types WHERE listing_id='${property.id}' AND NOT archived LIMIT 1`,
+          ],
+          { env: { ...pgEnv, PGDATABASE: name }, encoding: "utf8" },
+        );
+        const roomReview = "/listing-review?kind=property";
+        r = await fetch(webOrigin + roomReview, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Archive a room type/);
+        r = await form(
+          roomReview,
+          {
+            intent: "transition",
+            csrf: adminCsrf,
+            id: property.id,
+            revision: String(property.revision),
+            action: "archive_room",
+            room_id: spareId,
+            reason: "Acceptance room inspection",
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 302);
+        await assert.rejects(
+          publicApi.listing(property.id),
+          (e) => e.status === 404,
+        );
+        const propertyReview = (await admin.adminListings("kind=property")).data
+          .items[0];
+        assert.equal(propertyReview.status, "changes_requested");
+        assert.equal(propertyReview.property.rooms.length, 1);
+        assert.match(
+          propertyReview.history[0].reason,
+          /Acceptance room inspection/,
+        );
         // An installed native client can rotate without any browser Origin/cookie state.
         tokens = (await publicApi.mobileRefresh(tokens.refresh_token)).data;
         assert.equal((await native.me()).data.email, email);

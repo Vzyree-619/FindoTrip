@@ -9493,6 +9493,12 @@
               "string",
               "null"
             ]
+          },
+          "room_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false

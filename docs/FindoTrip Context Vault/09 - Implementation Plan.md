@@ -260,7 +260,7 @@ The ordering is a default, not a requirement to block independent design. If the
 **Goal:** coherent administrator controls and trustworthy metrics.
 
 - [x] P11-01 Complete role/user/provider management, filtered lists/detail, verification, suspension and audit; no debug account inspection routes.
-- [ ] P11-02 Complete property/vehicle/tour/room service management, approval history, featured status, publication and safe archive/delete commands. Listing controls, approval history and soft archival verified. Independent room controls remain open.
+- [x] P11-02 Complete property/vehicle/tour/room service management, approval history, featured status, publication and safe archive/delete commands. Listing controls, approval history, and allocation-safe listing and room soft archival verified.
 - [x] P11-03 Complete unified booking administration, status queues/detail/calendar and restricted overrides that use the same domain services as provider/customer operations. Verified with the Pakistan-time weekly calendar and existing staff detail/actions.
 - [ ] P11-04 Consolidate platform settings, feature flags, limits, maintenance state, gateway configuration references, email templates and notification/security settings into typed APIs. Store secret references, not returned raw secrets.
 - [ ] P11-05 Define reporting measures: gross/captured/refunded/net amounts, booking conversion, cancellation/occupancy/seat utilization, provider performance, response time/rate and support SLA. Specify period/timezone and event definitions.
