@@ -5,13 +5,9 @@ import {
   useLoaderData,
   type LoaderFunctionArgs,
 } from "react-router";
-import { createApiClient, ApiResponseError } from "../lib/api-client";
-import { readBackendOrigin } from "../../server/config.mjs";
+import { readAdminReport } from "../lib/admin-report.server";
 
 export const headers = () => ({ "Cache-Control": "no-store" });
-const pakistanDay = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Karachi",
-});
 const decimal = new Intl.NumberFormat("en-PK", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -23,45 +19,9 @@ function money(minor: string) {
   const cents = (absolute % 100n).toString().padStart(2, "0");
   return `${amount < 0 ? "−" : ""}${decimal.format(whole).replace(/00$/, cents)}`;
 }
-function isDay(day: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-  const date = new Date(`${day}T00:00:00Z`);
-  return (
-    Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day
-  );
-}
-
 export async function loader({ request }: LoaderFunctionArgs) {
-  const q = new URL(request.url).searchParams;
-  const now = Date.now();
-  const from = q.get("from") ?? pakistanDay.format(now - 29 * 86400000);
-  const to = q.get("to") ?? pakistanDay.format(now + 86400000);
-  if (!isDay(from) || !isDay(to))
-    return data(
-      { from, to, report: null, error: "Choose valid report dates." },
-      { status: 422 },
-    );
-  try {
-    const client = createApiClient({
-      origin: readBackendOrigin(process.env.API_INTERNAL_ORIGIN),
-      cookie: request.headers.get("Cookie"),
-    });
-    const report = (
-      await client.adminReport(`${from}T00:00:00+05:00`, `${to}T00:00:00+05:00`)
-    ).data;
-    return data({ from, to, report, error: null });
-  } catch (error) {
-    const status = error instanceof ApiResponseError ? error.status : 503;
-    const message =
-      status === 401
-        ? "Sign in to view reports."
-        : status === 403
-          ? "Administrator access is required."
-          : status === 422
-            ? "Choose a date range of 1 to 93 days."
-            : "Reports are temporarily unavailable.";
-    return data({ from, to, report: null, error: message }, { status });
-  }
+  const { status, ...report } = await readAdminReport(request);
+  return data(report, { status });
 }
 
 export default function AdminReports() {
@@ -91,6 +51,12 @@ export default function AdminReports() {
             <p>Dates use Pakistan time.</p>
             <button>Run report</button>
           </Form>
+          <a
+            className="underline"
+            href={`/admin/reports/export?${new URLSearchParams({ from, to })}`}
+          >
+            Download CSV
+          </a>
           <p>
             Data as of <time dateTime={report.as_of}>{report.as_of}</time>.
           </p>

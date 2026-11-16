@@ -41,7 +41,13 @@ Account management, listing moderation, and the booking queue and calendar are v
 - Open `/admin/reports` and choose a Pakistan date range with an exclusive end date. Each report uses one database snapshot, includes its timestamp, and accepts up to 93 days.
 - Gross is the quoted value at first confirmation. Collections are grouped by recorded capture time. Confirmed offline payments remain distinct from Stripe. Completed refunds use the Stripe refund transfer or the audited offline confirmation time. Undated refunds are flagged separately and excluded from dated totals. Exact minor units travel through the shared API as strings.
 - Booking counts use a hold-creation cohort. Submitted, ever-confirmed and cancelled outcomes are observed through the cutoff and can overlap. Support counts use a ticket-creation cohort and first public staff replies. The mean covers answered tickets only. Zero observations yield an unavailable mean.
-- Occupancy, provider response, service-level targets, operational diagnostics, export, and production volume checks remain open.
+- **Download CSV** exports the selected bounds as an administrator-only attachment. It takes a fresh snapshot and includes its timestamp. It preserves integer PKR minor units and leaves unavailable values blank.
+- Occupancy, provider response, service-level targets, and production volume checks remain open.
+
+## Operations
+
+- Open `/admin/operations` to see recorded worker outcomes and the count of booking notifications due for delivery. The worker writes observation timestamps after each tick. An observation older than 45 seconds is marked stale.
+- The job table describes background work across worker instances. A successful tick may have an empty queue or a disabled integration. Audit search, request diagnostics, and external infrastructure monitoring remain open.
 
 ## Verification
 
@@ -57,10 +63,12 @@ The booking pause update passed all 67 local checks. Both web journeys verified 
 
 The reports passed both development and production web acceptance with known offline totals and authorization checks. The synthetic Stripe ledger regression reconciled 30,000 minor units collected, 2,500 refunded and 27,500 net. The 67-check local suite passed, and the preview remained on schema 13. Backend commit `903e74b476d11a9a5a1a334bfc06595f773adf5f`. See `Inventories/phase-11-report-checks.json`.
 
+CSV export and worker health passed all 67 local checks. Both web journeys verified download access and totals, and observed the live worker updating health after a broadcast. The local preview reached schema 14 and recorded all five jobs. Backend commit `e6c9a3914ab46c5e4875e055774f5c3c914a8790`. See `Inventories/phase-11-operations-checks.json`.
+
 ## Resume
 
 P11-02 and P11-03 are complete locally. P11-04 has a verified booking pause. Inventory which additional operational controls are backed by real configuration before extending the typed API. Keep gateway credentials in runtime configuration.
 
-P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define provider response and support SLA measures against persisted action times and versioned targets. P11-07 can proceed independently with real job health and bounded audit views. Exports, production query plans and broader metrics acceptance remain open.
+P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define provider response and support SLA measures against persisted action times and versioned targets. P11-07 has worker health and can continue independently with bounded audit views and request diagnostics. Production query plans and broader metrics acceptance remain open.
 
 P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].

@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["operations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports": {
         parameters: {
             query?: never;
@@ -1986,6 +2002,17 @@ export interface components {
             data: components["schemas"]["Notification"][];
             request_id: string;
         };
+        Operations: {
+            /** Format: date-time */
+            as_of: string;
+            /** Format: int64 */
+            booking_notifications_due: number;
+            jobs: components["schemas"]["WorkerJobHealth"][];
+        };
+        OperationsResponse: {
+            data: components["schemas"]["Operations"];
+            request_id: string;
+        };
         OptionsResponse: {
             data: components["schemas"]["ResourceOptions"];
             request_id: string;
@@ -2576,6 +2603,15 @@ export interface components {
             id: string;
             start: string;
         };
+        WorkerJobHealth: {
+            job: string;
+            /** Format: date-time */
+            last_finished_at?: string | null;
+            /** Format: date-time */
+            last_succeeded_at?: string | null;
+            outcome?: string | null;
+            stale: boolean;
+        };
         Workspace: {
             admin: boolean;
             deletion_requested: boolean;
@@ -3037,6 +3073,41 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    operations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

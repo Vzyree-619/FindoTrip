@@ -32,7 +32,7 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
 | 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
-| 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. First report verified. Remaining settings, metrics and diagnostics are open. |
+| 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. Reports, CSV export and worker health verified. Remaining settings, metrics and diagnostics are open. |
 | 12–15 | Planned. See implementation plan. |
 
 ## Verification and handoff
@@ -43,7 +43,7 @@ Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex
 
 ## Next phase instructions
 
-Continue P11-04 with remaining typed settings, extend P11-05 and P11-06 metrics, and start P11-07 operations diagnostics. [[26 - Phase 11 Administration Handoff]] describes the current administration scope. P10-05 through P10-09 remain open. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
+Continue P11-04 with remaining typed settings, extend P11-05 and P11-06 metrics, and continue P11-07 with bounded audit views and request diagnostics. [[26 - Phase 11 Administration Handoff]] describes the current administration scope. P10-05 through P10-09 remain open. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
 
 Follow the sandbox checklist in [[22 - Phase 7 Finance Report]] and the Rust finance contract. Once test credentials are configured, prove a real PKR Checkout capture and refund, compare Stripe IDs and amounts to the app ledger, and update the evidence and task status. The provider balances and payouts remain sandbox records. JazzCash requires merchant documentation and credentials.
 
@@ -72,3 +72,5 @@ Phase 11 room administration backend commit `cd53557f7b9eca60069ac2c46b7c18c69e1
 Phase 11 booking pause backend commit `07644ee6a2e67fe75568a5bc13f4b954ad7ee07f`. Schema 13 and 67 local checks passed. P11-04 remains open for other typed settings.
 
 Phase 11 reporting backend commit `903e74b476d11a9a5a1a334bfc06595f773adf5f`. Schema 13 and all 67 local checks passed. P11-05 and P11-06 remain open for additional metrics and exports.
+
+Phase 11 worker health backend commit `e6c9a3914ab46c5e4875e055774f5c3c914a8790`. CSV export and worker health passed all 67 local checks on schema 14.

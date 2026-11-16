@@ -1147,6 +1147,14 @@ for (const mode of ["development", "production"]) {
           ],
           { env: { ...pgEnv, PGDATABASE: name }, encoding: "utf8" },
         );
+        const operationsPath = "/admin/operations";
+        assert.equal((await fetch(webOrigin + operationsPath)).status, 401);
+        await assert.rejects(guest.adminOperations(), (e) => e.status === 403);
+        const beforeWorker = (await admin.adminOperations()).data;
+        assert.equal(beforeWorker.jobs.length, 5);
+        assert(
+          beforeWorker.jobs.every((job) => job.outcome == null && job.stale),
+        );
         const worker = start(path.join(bins, "worker"), [], {
           cwd: backend,
           env,
@@ -1157,6 +1165,23 @@ for (const mode of ["development", "production"]) {
           if ((await guest.announcements()).data.unread === 1) break;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
+        let observedJobs;
+        for (let attempt = 0; attempt < 40; attempt++) {
+          observedJobs = (await admin.adminOperations()).data.jobs;
+          if (observedJobs.every((job) => job.last_finished_at)) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        const broadcastJob = observedJobs.find(
+          (job) => job.job === "broadcast",
+        );
+        assert.equal(broadcastJob.outcome, "ok");
+        assert.equal(broadcastJob.stale, false);
+        assert.ok(broadcastJob.last_succeeded_at);
+        r = await fetch(webOrigin + operationsPath, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Background jobs/);
         assert.equal((await guest.announcements()).data.unread, 1);
         assert.equal((await native.announcements()).data.unread, 0);
         r = await fetch(webOrigin + announcementPath, {
@@ -1287,7 +1312,53 @@ for (const mode of ["development", "production"]) {
           headers: { Cookie: adminCookies },
         });
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /3,060\.50/);
+        const reportHtml = await r.text();
+        assert.match(reportHtml, /3,060\.50/);
+        const exportPath = "/admin/reports/export";
+        assert.match(reportHtml, /href="\/admin\/reports\/export\?from=/);
+        assert.equal((await fetch(webOrigin + exportPath)).status, 401);
+        const deniedExport = await fetch(webOrigin + exportPath, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(deniedExport.status, 403);
+        assert.equal(deniedExport.headers.get("Content-Disposition"), null);
+        const exported = await fetch(webOrigin + exportPath, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(exported.status, 200);
+        assert.match(exported.headers.get("Content-Type"), /^text\/csv/);
+        assert.match(
+          exported.headers.get("Content-Disposition"),
+          /^attachment; filename="findotrip-report-/,
+        );
+        assert.match(exported.headers.get("Cache-Control"), /no-store/);
+        const csv = await exported.text();
+        assert.ok(
+          csv.includes(
+            '"payments","net_collected","offline","306050","PKR minor units"',
+          ),
+        );
+        assert.ok(csv.includes('"bookings","ever_confirmed","","1","count"'));
+        const emptyExport = await fetch(
+          webOrigin + exportPath + "?from=2000-01-01&to=2000-01-02",
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(emptyExport.status, 200);
+        assert.ok(
+          (await emptyExport.text()).includes(
+            '"support","mean_first_reply","","","seconds"',
+          ),
+        );
+        const invalidExport = await fetch(
+          webOrigin + exportPath + "?from=2026-02-30&to=2026-03-02",
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(invalidExport.status, 422);
+        assert.equal(invalidExport.headers.get("Content-Disposition"), null);
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

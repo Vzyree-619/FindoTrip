@@ -759,6 +759,54 @@
         ]
       }
     },
+    "/api/v1/admin/operations": {
+      "get": {
+        "tags": [
+          "crate::administration"
+        ],
+        "operationId": "operations",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "tags": [
@@ -10252,6 +10300,45 @@
           }
         }
       },
+      "Operations": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "jobs",
+          "booking_notifications_due"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "booking_notifications_due": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkerJobHealth"
+            }
+          }
+        }
+      },
+      "OperationsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Operations"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "OptionsResponse": {
         "type": "object",
         "required": [
@@ -12629,6 +12716,41 @@
           }
         },
         "additionalProperties": false
+      },
+      "WorkerJobHealth": {
+        "type": "object",
+        "required": [
+          "job",
+          "stale"
+        ],
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "last_finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_succeeded_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
       },
       "Workspace": {
         "type": "object",

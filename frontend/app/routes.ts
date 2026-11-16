@@ -28,6 +28,8 @@ export default [
     "admin/bookings/calendar",
   ].map((path) => route(path, "routes/administration.tsx", { id: path })),
   route("admin/reports", "routes/admin-reports.tsx"),
+  route("admin/reports/export", "routes/admin-report-export.ts"),
+  route("admin/operations", "routes/admin-operations.tsx"),
   route("admin/settings", "routes/platform-settings.tsx"),
   route("announcements", "routes/announcements.tsx", { id: "announcements" }),
   route("staff/broadcasts", "routes/announcements.tsx", {

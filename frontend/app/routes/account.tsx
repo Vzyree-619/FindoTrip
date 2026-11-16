@@ -668,6 +668,9 @@ export default function Account() {
                   <Link className="underline" to="/admin/reports">
                     Reports
                   </Link>
+                  <Link className="underline" to="/admin/operations">
+                    Operations
+                  </Link>
                   <Link className="underline" to="/admin/settings">
                     Platform settings
                   </Link>

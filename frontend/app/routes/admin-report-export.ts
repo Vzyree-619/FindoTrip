@@ -1,0 +1,84 @@
+import type { LoaderFunctionArgs } from "react-router";
+import { readAdminReport } from "../lib/admin-report.server";
+
+function csvCell(value: string | number | null | undefined) {
+  const cell = String(value ?? "");
+  // Keep signed numeric totals numeric while treating formula-like text as text.
+  const safe =
+    /^[\s\uFEFF]*[=+@-]/.test(cell) && !/^-?\d+$/.test(cell)
+      ? "'" + cell
+      : cell;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { report, error, status, from, to } = await readAdminReport(request);
+  const headers = new Headers({ "Cache-Control": "no-store, private" });
+  if (!report) return new Response(error, { status, headers });
+
+  const rows = [
+    ["section", "metric", "method", "value", "unit"],
+    ["period", "from_inclusive", "", report.from, "timestamp"],
+    ["period", "to_exclusive", "", report.to, "timestamp"],
+    ["period", "as_of", "", report.as_of, "timestamp"],
+    [
+      "bookings",
+      "gross_at_first_confirmation",
+      "",
+      report.gross_confirmed_minor,
+      `${report.currency} minor units`,
+    ],
+    ...report.payments.flatMap((p) => [
+      [
+        "payments",
+        "collected",
+        p.method,
+        p.collected_minor,
+        `${report.currency} minor units`,
+      ],
+      [
+        "payments",
+        "refunded",
+        p.method,
+        p.refunded_minor,
+        `${report.currency} minor units`,
+      ],
+      [
+        "payments",
+        "net_collected",
+        p.method,
+        p.net_minor,
+        `${report.currency} minor units`,
+      ],
+      [
+        "payments",
+        "undated_refunds_all_history",
+        p.method,
+        p.undated_refunds,
+        "count",
+      ],
+    ]),
+    ["bookings", "holds_created", "", report.bookings.holds_created, "count"],
+    ["bookings", "submitted", "", report.bookings.submitted, "count"],
+    ["bookings", "ever_confirmed", "", report.bookings.confirmed, "count"],
+    ["bookings", "cancelled", "", report.bookings.cancelled, "count"],
+    ["support", "opened", "", report.support.opened, "count"],
+    ["support", "replied", "", report.support.replied, "count"],
+    [
+      "support",
+      "mean_first_reply",
+      "",
+      report.support.mean_first_reply_seconds,
+      "seconds",
+    ],
+  ];
+  headers.set("Content-Type", "text/csv; charset=utf-8");
+  headers.set(
+    "Content-Disposition",
+    `attachment; filename="findotrip-report-${from}-to-${to}.csv"`,
+  );
+  return new Response(
+    rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n",
+    { headers },
+  );
+}
