@@ -33,7 +33,7 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
 | 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
 | 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
-| 12 | Booking calendar export, About, Help, Accessibility, and public discovery endpoints and listing sitemaps implemented. Remaining content, utilities, and integration work is tracked in the plan. |
+| 12 | Booking calendar export, About, Help, Accessibility, and public discovery and careers publishing implemented. Remaining content, utilities, and integration work is tracked in the plan. |
 | 13–15 | Main phase gates pending. Feature-level acceptance is tracked with each handoff. |
 
 ## Verification and handoff
@@ -87,3 +87,5 @@ Phase 11 booked capacity backend commit `f6545620ffed8b570b9ad032d66aac0f498391a
 Phase 11 support reply target backend commit `15acba49b1ccbddb7c7c2d5f846acbb8ce8dc9c1`. All 67 local checks passed on schema 14.
 
 Phase 12 booking calendar export uses the existing Rust booking endpoint at schema 14. See [[27 - Phase 12 Content and Utilities Handoff]] for the feature, coverage, and remaining scope.
+
+Phase 12 careers backend commit `a0a4ad0`. The local schema reached 15 and all 67 checks passed. See [[27 - Phase 12 Content and Utilities Handoff]]. Persisted inquiries and staff triage remain open.

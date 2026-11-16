@@ -198,9 +198,14 @@ for (const mode of ["development", "production"]) {
         const locations = (await pages.text()).match(/<loc>[^<]+<\/loc>/g);
         assert.deepEqual(
           locations,
-          ["/", "/date-search", "/about", "/help", "/accessibility"].map(
-            (path) => "<loc>" + webOrigin + path + "</loc>",
-          ),
+          [
+            "/",
+            "/date-search",
+            "/about",
+            "/careers",
+            "/help",
+            "/accessibility",
+          ].map((path) => "<loc>" + webOrigin + path + "</loc>"),
         );
         const robots = await fetch(webOrigin + "/robots.txt");
         assert.equal(robots.status, 200);
@@ -377,6 +382,85 @@ for (const mode of ["development", "production"]) {
           .find((c) => c.startsWith("findotrip_csrf="))
           .split(";")[0]
           .split("=")[1];
+        const careers = "/careers";
+        const jobsAdmin = "/admin/careers";
+        assert.equal((await fetch(webOrigin + jobsAdmin)).status, 401);
+        assert.equal(
+          (await fetch(webOrigin + jobsAdmin, { headers: { Cookie: cookies } }))
+            .status,
+          403,
+        );
+        const jobId = randomUUID();
+        const jobFields = {
+          csrf: adminCsrf,
+          id: jobId,
+          title: "Acceptance Trip Coordinator",
+          location: "Hunza",
+          description:
+            "Coordinate trip listings and travelers.\nHelp providers prepare itineraries.",
+          application_url: "https://example.test/jobs/coordinator",
+          expires_on: new Date(Date.now() + 86400000 * 2)
+            .toISOString()
+            .slice(0, 10),
+        };
+        const saveJob = (revision, status, fields = {}) =>
+          form(
+            jobsAdmin,
+            { ...jobFields, revision: String(revision), status, ...fields },
+            adminCookies,
+          );
+        assert.equal(
+          (
+            await form(
+              jobsAdmin,
+              { ...jobFields, revision: "0", status: "draft" },
+              cookies,
+            )
+          ).status,
+          403,
+        );
+        assert.equal(
+          (
+            await saveJob(0, "published", {
+              application_url: "javascript:alert(1)",
+            })
+          ).status,
+          422,
+        );
+        assert.equal((await saveJob(0, "draft")).status, 303);
+        assert(
+          !(await (await fetch(webOrigin + careers)).text()).includes(
+            jobFields.title,
+          ),
+        );
+        assert.equal(
+          (await saveJob(1, "published", { expires_on: "2000-01-01" })).status,
+          422,
+        );
+        assert.equal((await saveJob(1, "published")).status, 303);
+        assert.equal((await saveJob(1, "draft")).status, 409);
+        const publishedJob = await (await fetch(webOrigin + careers)).text();
+        assert(publishedJob.includes(jobFields.title));
+        assert(publishedJob.includes(jobFields.application_url));
+        execFileSync(
+          psql,
+          [
+            "-X",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            `UPDATE career_jobs SET expires_on='2000-01-01' WHERE id='${jobId}'`,
+          ],
+          { env: { ...pgEnv, PGDATABASE: name } },
+        );
+        assert(
+          !(await (await fetch(webOrigin + careers)).text()).includes(
+            jobFields.title,
+          ),
+        );
+        assert.equal((await saveJob(2, "archived")).status, 303);
+        assert.equal((await saveJob(3, "published")).status, 409);
+
         r = await fetch(webOrigin + "/admin", {
           headers: { Cookie: adminCookies },
         });

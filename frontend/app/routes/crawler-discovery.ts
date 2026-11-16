@@ -3,7 +3,14 @@ import { createApiClient } from "../lib/api-client";
 import { readBackendOrigin } from "../../server/config.mjs";
 import { publicOrigin } from "../lib/identity.server";
 
-const publicPages = ["/", "/date-search", "/about", "/help", "/accessibility"];
+const publicPages = [
+  "/",
+  "/date-search",
+  "/about",
+  "/careers",
+  "/help",
+  "/accessibility",
+];
 const disallowedPaths = [
   "/account",
   "/admin",

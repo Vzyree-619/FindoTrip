@@ -62,7 +62,7 @@ Status describes the **old** code only. Feature replacement work remains **not s
 | F51 | Settings/flags/limits/maintenance/gateways | app/routes/admin.settings.platform.tsx; prisma/schema.prisma | Partial/declarative | 11 | Validated configuration actually controls behavior | Not started |
 | F52 | Finance/growth/platform/provider reports | app/routes/admin.reports.tsx; app/lib/utils/performance-scoring.server.ts | Mixed real/mock | 11 | Metrics reconcile to persisted facts | Not started |
 | F53 | System health/errors/database/backups/IP controls | app/routes/admin.system.health.tsx; app/lib/admin.server.ts | Partial/schema drift/mock | 11 | Honest telemetry and real operator workflows | Not started |
-| F54 | Jobs/careers | app/routes/admin.jobs.tsx; app/routes/careers.tsx | Implemented in source | 12 | Published jobs/expiry/contact workflow | Not started |
+| F54 | Jobs/careers | app/routes/admin.jobs.tsx; app/routes/careers.tsx | Implemented in source | 12 | Published jobs/expiry/contact workflow | Verified with external application links and terminal archival. |
 | F55 | Contact/partner/feedback/issues | app/routes/contact.tsx; app/routes/partners.tsx; app/routes/report.tsx | Mixed logging/partial | 12 | Stored inquiry with honest delivery | Not started |
 | F56 | Weather/geocoding/currency | app/routes/weather.tsx; app/routes/api.weather.suggestions.tsx; app/routes/api.currency.rates.tsx | HTTP adapters/fallbacks | 12 | Cached bounded fetch and freshness | Not started |
 | F57 | Calendar ICS and external sync | app/lib/utils/calendar.server.ts | ICS helper/external sync stub | 12 | Valid ICS; real sync or accepted deferral | Booking export implemented. External sync open. |

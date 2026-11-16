@@ -277,7 +277,7 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** finish the remaining feature reference coverage without misrepresenting marketing UI as backend functionality.
 
-- [ ] P12-01 Implement job posting CRUD/public careers publishing, expiry, application contact flow and honest application counting rules.
+- [x] P12-01 Job posting creation, editing, publication, expiry, archival and external application links verified. FindoTrip makes no application count claim.
 - [ ] P12-02 Implement contact/feedback/partnership/issue inquiries with stored submissions, abuse controls, admin triage and queued delivery. Report/emergency pages must distinguish submitted reports from emergency response services.
 - [ ] P12-03 Rebuild legal/help/about/team/press/investor/travel-tip/accessibility pages; choose static versioned content or admin-managed pages, and preserve relevant SEO/sitemap/robots behavior with new routes. About, Help, and Accessibility are available as versioned content with metadata. Public page and published listing sitemaps and robots rules implemented.
 - [ ] P12-04 Integrate weather and geocoding with cache, timeouts, bounds, rate limits and visible source/staleness. Integrate currency display with explicit approximate fallback and supported currency validation.

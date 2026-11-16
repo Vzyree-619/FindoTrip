@@ -20,13 +20,20 @@
 - `/robots.txt` advertises the sitemap and excludes account, booking, and operations paths from crawler access. Existing access checks continue to govern requests.
 - Listing sitemaps use the published public catalog with up to 50 entries per page. Each request reflects current publication state subject to the five-minute cache. Catalog errors return 503. Invalid or empty listing pages return 404. Protocol references are [Sitemaps](https://www.sitemaps.org/protocol.html) and [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309).
 
+## Careers
+
+- The public `/careers` page lists published postings through their closing date in Pakistan time. Careers is linked from the footer and the sitemap.
+- `/admin/careers` supports drafts, revisions, publication, and archival. Rust checks administrator access, validates application URLs, and audits changes. Independent edits use revision checks.
+- Applicants follow an external HTTPS link. FindoTrip records job postings and makes no claim about application totals.
+- Schema 15 adds the careers table. See `docs/careers-contract.md` in the Rust repository.
+
 ## Phase 13 coverage carried forward
 
 The existing development and production web acceptance journeys cover the new download, including anonymous access, an unconfirmed hold, exact service timestamps, and access after cancellation. Full cross-persona acceptance, accessibility, external sandbox paths, and performance remain Phase 13 gates. See [[11 - Validation and Acceptance]].
 
 ## Resume
 
-Phase 12 can continue with careers, content, or inquiries. Remaining Phase 11 work stays tracked in [[26 - Phase 11 Administration Handoff]]. Phase 7 real gateway acceptance and Phase 10 support automation and SLA policies stay open.
+Continue Phase 12 with P12-02 persisted inquiries and staff triage. The other content and integration tasks remain in the implementation plan. Remaining Phase 11 work stays tracked in [[26 - Phase 11 Administration Handoff]]. Phase 7 real gateway acceptance and Phase 10 support automation and SLA policies stay open.
 
 ## Verification
 
@@ -37,3 +44,5 @@ All 20 frontend checks passed for the public information pages. Both full-stack 
 The public discovery update passed all 20 frontend checks, with both web acceptance journeys rerun on the final build. The local sitemap parsed as XML and all five targets returned 200. Acceptance verified content types, the configured origin despite an untrusted forwarded host, and crawler rules for booking and admin paths.
 
 The listing sitemap update passed all 20 frontend checks. Both web acceptance journeys verified that the index gains a listing sitemap when a listing is published and that an unpublished listing disappears from the generated output. The local preview served the sitemap index. No Rust change or database migration was needed.
+
+The careers workflow passed all 67 local checks on schema 15. Both web journeys verified administrator access, URL validation, draft visibility, publishing, expiry, stale revisions, and terminal archival. The local preview returned 200 for public careers and 401 for signed-out management. Backend commit `a0a4ad0`.

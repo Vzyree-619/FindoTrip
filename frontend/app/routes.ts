@@ -10,6 +10,8 @@ export default [
     "sitemap-listings.xml",
     "robots.txt",
   ].map((path) => route(path, "routes/crawler-discovery.ts", { id: path })),
+  route("careers", "routes/careers.tsx", { id: "careers" }),
+  route("admin/careers", "routes/careers.tsx", { id: "admin-careers" }),
   route("status", "routes/_index.tsx"),
   ...[
     "bookings",
