@@ -500,6 +500,21 @@ function isAdminBookings(v: unknown): v is Schemas["AdminBookingsResponse"] {
     )
   );
 }
+function isAdminAudit(v: unknown): v is Schemas["AuditResponse"] {
+  return (
+    envelope(v) &&
+    (v.data.next_before == null || typeof v.data.next_before === "string") &&
+    Array.isArray(v.data.events) &&
+    v.data.events.every(
+      (event) =>
+        object(event) &&
+        ["id", "subject_id", "action", "category", "created_at"].every(
+          (key) => typeof event[key] === "string",
+        ) &&
+        (event.actor_id == null || typeof event.actor_id === "string"),
+    )
+  );
+}
 function isAdminOperations(v: unknown): v is Schemas["OperationsResponse"] {
   return (
     envelope(v) &&
@@ -949,6 +964,8 @@ export function createApiClient(options: {
         `/api/v1/admin/bookings${query ? `?${query}` : ""}`,
         isAdminBookings,
       ),
+    adminAudit: (query = "") =>
+      request(`/api/v1/admin/audit${query ? `?${query}` : ""}`, isAdminAudit),
     adminOperations: () =>
       request("/api/v1/admin/operations", isAdminOperations),
     adminReport: (from: string, to: string) =>

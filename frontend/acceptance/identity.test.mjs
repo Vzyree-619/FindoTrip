@@ -715,6 +715,31 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Acceptance maintenance complete/);
+        const auditRoute = "/admin/audit";
+        const auditQuery = "category=settings&subject=platform_settings";
+        assert.equal((await fetch(webOrigin + auditRoute)).status, 401);
+        await assert.rejects(
+          guest.adminAudit(auditQuery),
+          (e) => e.status === 403,
+        );
+        await assert.rejects(
+          admin.adminAudit("before=0"),
+          (e) => e.status === 422,
+        );
+        const audits = (await admin.adminAudit(auditQuery)).data;
+        assert.equal(audits.events.length, 4);
+        assert.equal(audits.events[0].action, "booking_holds_resumed");
+        assert.equal(audits.events[0].category, "settings");
+        assert.equal(audits.events[0].detail, undefined);
+        const earlier = (
+          await admin.adminAudit(auditQuery + "&before=" + audits.events[0].id)
+        ).data;
+        assert.deepEqual(earlier.events, audits.events.slice(1));
+        r = await fetch(webOrigin + auditRoute + "?" + auditQuery, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /booking holds resumed/);
         const providerBookings = await native.bookings("provider=true");
         assert.equal(providerBookings.data[0].id, bookingId);
         r = await form(

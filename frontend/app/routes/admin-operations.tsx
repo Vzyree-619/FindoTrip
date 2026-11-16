@@ -43,6 +43,9 @@ export default function AdminOperations() {
       <Link className="underline" to="/admin">
         Administration
       </Link>
+      <Link className="ml-4 underline" to="/admin/audit">
+        Audit history
+      </Link>
       <h1 className="text-3xl font-semibold">Operations</h1>
       {error && (
         <p className="notice" role="alert">

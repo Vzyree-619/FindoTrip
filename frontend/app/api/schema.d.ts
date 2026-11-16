@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["audit_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bookings": {
         parameters: {
             query?: never;
@@ -1459,6 +1475,23 @@ export interface components {
             revision?: number | null;
             status: string;
         };
+        AuditEvent: {
+            action: string;
+            actor_id?: string | null;
+            category: string;
+            /** Format: date-time */
+            created_at: string;
+            id: string;
+            subject_id: string;
+        };
+        AuditPage: {
+            events: components["schemas"]["AuditEvent"][];
+            next_before?: string | null;
+        };
+        AuditResponse: {
+            data: components["schemas"]["AuditPage"];
+            request_id: string;
+        };
         Availability: {
             /** Format: int32 */
             available_units: number;
@@ -2702,6 +2735,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminAccountResponse"];
+                };
+            };
+        };
+    };
+    audit_events: {
+        parameters: {
+            query?: {
+                category?: string;
+                subject?: string;
+                before?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
                 };
             };
         };

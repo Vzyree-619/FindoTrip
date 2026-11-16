@@ -114,4 +114,4 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 
 ## Phase 11 administration
 
-[[26 - Phase 11 Administration Handoff]] records verified account management, listing and room moderation, and the booking queue, calendar, booking pause, initial reporting, CSV export, and worker health, with the remaining administration tasks.
+[[26 - Phase 11 Administration Handoff]] records verified account management, listing and room moderation, and the booking queue, calendar, booking pause, initial reporting, CSV export, worker health, and audit history, with the remaining administration tasks.
