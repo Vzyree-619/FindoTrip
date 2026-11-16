@@ -33,7 +33,7 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
 | 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
 | 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
-| 12 | Booking calendar export, About, Help, and Accessibility implemented. Remaining content, utilities, and integration work is tracked in the plan. |
+| 12 | Booking calendar export, About, Help, Accessibility, and public discovery endpoints implemented. Remaining content, utilities, and integration work is tracked in the plan. |
 | 13–15 | Main phase gates pending. Feature-level acceptance is tracked with each handoff. |
 
 ## Verification and handoff

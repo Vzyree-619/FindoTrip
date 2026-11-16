@@ -12,7 +12,13 @@
 - `/about` explains the marketplace and links to date search and provider applications.
 - `/help` links to booking management, password reset, support tickets, and visitor support.
 - `/accessibility` explains the skip link and links to appearance preferences and barrier reporting.
-- The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages and sitemap work are tracked under P12-03.
+- The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages are tracked under P12-03.
+
+## Public discovery
+
+- `/sitemap.xml` lists the home, date search, About, Help, and Accessibility pages. Absolute URLs come from the configured `WEB_PUBLIC_ORIGIN`.
+- `/robots.txt` advertises the sitemap and excludes account, booking, and operations paths from crawler access. Existing access checks continue to govern requests.
+- The sitemap covers fixed public entry pages. Per-listing sitemap entries remain open. Protocol references are [Sitemaps](https://www.sitemaps.org/protocol.html) and [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309).
 
 ## Phase 13 coverage carried forward
 
@@ -27,3 +33,5 @@ Phase 12 can continue with careers, content, or inquiries. Remaining Phase 11 wo
 Twenty frontend checks passed, including development and production proxy checks and both full-stack acceptance journeys. The final acceptance rerun verified a multilingual title with escaped punctuation and calendar lines within the 75-octet limit. The local preview returned 401 for a signed-out download. The backend remains at the verified schema 14 revision `15acba4`.
 
 All 20 frontend checks passed for the public information pages. Both full-stack acceptance journeys verified that the three routes render for signed-out visitors, with a main landmark, descriptive metadata, valid workflow links, and footer navigation. The local preview returned 200 for each route. A keyboard and assistive technology review remains part of Phase 13.
+
+The public discovery update passed all 20 frontend checks, with both web acceptance journeys rerun on the final build. The local sitemap parsed as XML and all five targets returned 200. Acceptance verified content types, the configured origin despite an untrusted forwarded host, and crawler rules for booking and admin paths.

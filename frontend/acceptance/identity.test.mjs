@@ -178,6 +178,25 @@ for (const mode of ["development", "production"]) {
           assert(html.includes(`href="${action}"`));
           assert(html.includes('aria-label="Site information"'));
         }
+        const sitemap = await fetch(webOrigin + "/sitemap.xml", {
+          headers: { "X-Forwarded-Host": "untrusted.example" },
+        });
+        assert.equal(sitemap.status, 200);
+        assert.match(sitemap.headers.get("content-type"), /^application\/xml/);
+        const locations = (await sitemap.text()).match(/<loc>[^<]+<\/loc>/g);
+        assert.deepEqual(
+          locations,
+          ["/", "/date-search", "/about", "/help", "/accessibility"].map(
+            (path) => "<loc>" + webOrigin + path + "</loc>",
+          ),
+        );
+        const robots = await fetch(webOrigin + "/robots.txt");
+        assert.equal(robots.status, 200);
+        assert.match(robots.headers.get("content-type"), /^text\/plain/);
+        const rules = (await robots.text()).split("\n");
+        assert(rules.includes("Sitemap: " + webOrigin + "/sitemap.xml"));
+        assert(rules.includes("Disallow: /admin"));
+        assert(rules.includes("Disallow: /bookings"));
         const email = `${mode}@example.test`;
         const password = "acceptance password 123";
         let r = await form("/register", {
