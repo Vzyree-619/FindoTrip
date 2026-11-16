@@ -1012,6 +1012,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/support-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["templates"];
+        put?: never;
+        post: operations["save_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/tickets": {
         parameters: {
             query?: never;
@@ -1183,6 +1199,14 @@ export interface components {
         };
         /** @enum {string} */
         Appearance: "system" | "light" | "dark";
+        ApprovalContext: {
+            id: string;
+            kind: string;
+            label: string;
+            /** Format: int32 */
+            revision?: number | null;
+            status: string;
+        };
         Availability: {
             /** Format: int32 */
             available_units: number;
@@ -1391,6 +1415,13 @@ export interface components {
             provider_id: string;
             reason: string;
             resolution?: string | null;
+        };
+        DocumentRequest: {
+            file_id?: string | null;
+            id: string;
+            prompt: string;
+            review_reason?: string | null;
+            state: string;
         };
         EmailInput: {
             email: string;
@@ -1819,6 +1850,12 @@ export interface components {
             email: string;
             password: string;
         };
+        ReplyTemplate: {
+            active: boolean;
+            body: string;
+            id: string;
+            name: string;
+        };
         ResetInput: {
             password: string;
             token: string;
@@ -1991,6 +2028,16 @@ export interface components {
             data: components["schemas"]["Statement"];
             request_id: string;
         };
+        TemplateInput: {
+            active: boolean;
+            body: string;
+            id?: string | null;
+            name: string;
+        };
+        TemplatesResponse: {
+            data: components["schemas"]["ReplyTemplate"][];
+            request_id: string;
+        };
         TicketCommand: {
             /** @enum {string} */
             action: "reply";
@@ -2004,6 +2051,26 @@ export interface components {
             /** @enum {string} */
             action: "prioritize";
             priority: string;
+        } | {
+            /** @enum {string} */
+            action: "template_reply";
+            expected_body: string;
+            template_id: string;
+        } | {
+            /** @enum {string} */
+            action: "request_document";
+            prompt: string;
+        } | {
+            /** @enum {string} */
+            action: "submit_document";
+            media_id: string;
+            request_id: string;
+        } | {
+            accept: boolean;
+            /** @enum {string} */
+            action: "review_document";
+            reason: string;
+            request_id: string;
         } | {
             /** @enum {string} */
             action: "wait";
@@ -2021,6 +2088,8 @@ export interface components {
             score: number;
         };
         TicketDetail: {
+            approval?: null | components["schemas"]["ApprovalContext"];
+            documents: components["schemas"]["DocumentRequest"][];
             messages: components["schemas"]["TicketMessage"][];
             resolution?: string | null;
             ticket: components["schemas"]["TicketSummary"];
@@ -2036,6 +2105,8 @@ export interface components {
             body: string;
             booking_id?: string | null;
             category: string;
+            enrollment_id?: string | null;
+            listing_id?: string | null;
             subject: string;
         };
         TicketMessage: {
@@ -6634,6 +6705,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatesResponse"];
+                };
+            };
+        };
+    };
+    save_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatesResponse"];
                 };
             };
         };

@@ -50,6 +50,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     csrf: csrfCookie(request),
     state: q.get("state") ?? "",
     booking: q.get("booking") ?? "",
+    listing: q.get("listing") ?? "",
+    enrollment: q.get("enrollment") ?? "",
+    templates: [] as S["ReplyTemplate"][],
     detail: null as S["TicketDetail"] | null,
     privateTicket: null as S["StaffTicket"] | null,
     list: [] as S["TicketSummary"][],
@@ -72,6 +75,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         },
         { status: r.response.status },
       );
+    if (staff) {
+      const templates = await identityRequest(
+        request,
+        "/api/v1/staff/support-templates",
+      );
+      if (templates.response.ok)
+        base.templates = (templates.body as S["TemplatesResponse"]).data;
+    }
     if (!params.id)
       return data({ ...base, list: (r.body as S["TicketSummaries"]).data });
     if (!staff)
@@ -100,9 +111,19 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const attachment_id = f.get("attachment") || null;
     let path = "/api/v1" + webBase(staff);
     let input: unknown;
-    if (!params.id && !staff && intent === "create") {
+    if (staff && intent === "template_save") {
+      path = "/api/v1/staff/support-templates";
+      input = {
+        id: f.get("template") || null,
+        name: f.get("name"),
+        body: f.get("body"),
+        active: f.has("active"),
+      };
+    } else if (!params.id && !staff && intent === "create") {
       input = {
         booking_id: f.get("booking")?.trim() || null,
+        listing_id: f.get("listing")?.trim() || null,
+        enrollment_id: f.get("enrollment")?.trim() || null,
         category: f.get("category"),
         subject: f.get("subject"),
         body: f.get("body"),
@@ -115,19 +136,43 @@ export async function action({ request, params }: ActionFunctionArgs) {
         input = { body: f.get("body") };
       } else {
         input =
-          intent === "reply"
-            ? { action: intent, body: f.get("body"), attachment_id }
-            : intent === "resolve"
-              ? { action: intent, resolution: f.get("body") }
-              : intent === "assign"
-                ? { action: intent, assignee_id: f.get("assignee") || null }
-                : intent === "prioritize"
-                  ? { action: intent, priority: f.get("priority") }
-                  : intent === "rate"
-                    ? { action: intent, score: Number(f.get("score")) }
-                    : intent === "wait" || intent === "reopen"
-                      ? { action: intent }
-                      : null;
+          intent === "template_reply"
+            ? {
+                action: intent,
+                template_id: f.get("template"),
+                expected_body: f.get("template_body"),
+              }
+            : intent === "request_document"
+              ? { action: intent, prompt: f.get("body") }
+              : intent === "submit_document"
+                ? {
+                    action: intent,
+                    request_id: f.get("request"),
+                    media_id: f.get("file"),
+                  }
+                : intent === "review_document"
+                  ? {
+                      action: intent,
+                      request_id: f.get("request"),
+                      accept: f.get("decision") === "accept",
+                      reason: f.get("body"),
+                    }
+                  : intent === "reply"
+                    ? { action: intent, body: f.get("body"), attachment_id }
+                    : intent === "resolve"
+                      ? { action: intent, resolution: f.get("body") }
+                      : intent === "assign"
+                        ? {
+                            action: intent,
+                            assignee_id: f.get("assignee") || null,
+                          }
+                        : intent === "prioritize"
+                          ? { action: intent, priority: f.get("priority") }
+                          : intent === "rate"
+                            ? { action: intent, score: Number(f.get("score")) }
+                            : intent === "wait" || intent === "reopen"
+                              ? { action: intent }
+                              : null;
       }
     }
     if (!input) return data({ error: failure(422) }, { status: 422 });
@@ -144,6 +189,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
         { error: failure(r.response.status) },
         { status: r.response.status },
       );
+    if (intent === "template_save")
+      return redirect(new URL(request.url).pathname, 303);
     const id = params.id ?? (r.body as S["TicketResponse"]).data.ticket.id;
     return redirect(`${webBase(staff)}/${encodeURIComponent(id)}`, 303);
   } catch {
@@ -155,11 +202,15 @@ function TicketTextForm({
   intent,
   csrf,
   booking,
+  listing,
+  enrollment,
   children,
 }: {
   intent: "create" | "reply";
   csrf: string;
   booking?: string;
+  listing?: string;
+  enrollment?: string;
   children?: React.ReactNode;
 }) {
   const [photo, setPhoto] = useState("");
@@ -223,6 +274,17 @@ function TicketTextForm({
             Booking reference (optional)
             <input name="booking" defaultValue={booking ?? ""} />
           </label>
+          <details open={!!listing || !!enrollment}>
+            <summary>Link a listing or enrollment review</summary>
+            <label className="field">
+              Listing ID
+              <input name="listing" defaultValue={listing} />
+            </label>
+            <label className="field">
+              Enrollment ID
+              <input name="enrollment" defaultValue={enrollment} />
+            </label>
+          </details>
         </>
       )}
       <label className="field">
@@ -264,6 +326,117 @@ function TicketTextForm({
   );
 }
 
+function DocumentSubmission({
+  requestId,
+  csrf,
+}: {
+  requestId: string;
+  csrf: string;
+}) {
+  const [file, setFile] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  async function upload(pdf: File) {
+    setFile("");
+    setProblem("");
+    if (pdf.type !== "application/pdf" || pdf.size < 1 || pdf.size > 5242880) {
+      setProblem("Choose a PDF up to 5 MB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const api = createApiClient({
+        origin: window.location.origin,
+        csrfToken: () => csrf,
+      });
+      const created = await api.initiateUpload({
+        purpose: "ticket_document",
+        size: pdf.size,
+        content_type: "application/pdf",
+      });
+      await api.uploadBytes(
+        created.data.id,
+        new Uint8Array(await pdf.arrayBuffer()),
+      );
+      await api.completeUpload(created.data.id);
+      setFile(created.data.id);
+    } catch {
+      setProblem("The PDF could not upload. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Form method="post" className="account-form">
+      <input name="csrf" value={csrf} type="hidden" />
+      <input name="request" value={requestId} type="hidden" />
+      <input name="file" value={file} type="hidden" />
+      <label className="field">
+        Requested PDF
+        <input
+          type="file"
+          accept="application/pdf"
+          disabled={busy}
+          onChange={(e) => {
+            const selected = e.currentTarget.files?.[0];
+            if (selected) void upload(selected);
+          }}
+        />
+      </label>
+      {problem && <p role="alert">{problem}</p>}
+      {busy && <p role="status">Uploading PDF…</p>}
+      <button name="intent" value="submit_document" disabled={busy || !file}>
+        Submit uploaded PDF
+      </button>
+    </Form>
+  );
+}
+
+function TemplateEditor({
+  item,
+  csrf,
+}: {
+  item?: S["ReplyTemplate"];
+  csrf: string;
+}) {
+  return (
+    <Form method="post" className="account-form">
+      <input type="hidden" name="csrf" value={csrf} />
+      <input type="hidden" name="template" value={item?.id ?? ""} />
+      <label className="field">
+        Template name
+        <input
+          name="name"
+          minLength={3}
+          maxLength={100}
+          required
+          defaultValue={item?.name}
+        />
+      </label>
+      <label className="field">
+        Public reply text
+        <textarea
+          name="body"
+          maxLength={3000}
+          required
+          defaultValue={item?.body}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          name="active"
+          defaultChecked={item?.active ?? true}
+        />{" "}
+        Available to staff
+      </label>
+      <button name="intent" value="template_save">
+        {item ? "Save template" : "Create template"}
+      </button>
+    </Form>
+  );
+}
+
 export default function Tickets() {
   const {
     staff,
@@ -271,6 +444,9 @@ export default function Tickets() {
     list,
     state,
     booking,
+    listing,
+    enrollment,
+    templates,
     detail,
     privateTicket,
     actor,
@@ -314,7 +490,27 @@ export default function Tickets() {
                 intent="create"
                 csrf={csrf}
                 booking={booking}
+                listing={listing}
+                enrollment={enrollment}
               />
+            </section>
+          )}
+          {staff && (
+            <section className="account-card">
+              <h2>Reply templates</h2>
+              <details>
+                <summary>New template</summary>
+                <TemplateEditor csrf={csrf} />
+              </details>
+              {templates.map((t) => (
+                <details key={t.id}>
+                  <summary>
+                    {t.name}
+                    {!t.active ? " (archived)" : ""}
+                  </summary>
+                  <TemplateEditor item={t} csrf={csrf} />
+                </details>
+              ))}
             </section>
           )}
           <section className="account-card space-y-3">
@@ -372,6 +568,18 @@ export default function Tickets() {
               >
                 Linked booking
               </Link>
+            )}
+            {detail.approval && (
+              <p>
+                {detail.approval.kind === "listing"
+                  ? "Listing"
+                  : "Provider enrollment"}{" "}
+                · {detail.approval.label} ·{" "}
+                {detail.approval.status.replaceAll("_", " ")}
+                {detail.approval.revision != null
+                  ? ` · Revision ${detail.approval.revision}`
+                  : ""}
+              </p>
             )}
             <h2>Public conversation</h2>
             <ol className="space-y-3">
@@ -434,10 +642,103 @@ export default function Tickets() {
               <p>Satisfaction {detail.ticket.satisfaction}/5</p>
             )}
           </section>
+          {(detail.documents.length > 0 ||
+            (staff && detail.ticket.state !== "resolved")) && (
+            <section className="account-card space-y-3">
+              <h2>Requested documents</h2>
+              {staff && detail.ticket.state !== "resolved" && (
+                <Form method="post" className="account-form">
+                  {token}
+                  <label className="field">
+                    What PDF is needed?
+                    <textarea
+                      name="body"
+                      required
+                      minLength={3}
+                      maxLength={1000}
+                    />
+                  </label>
+                  <button name="intent" value="request_document">
+                    Request PDF
+                  </button>
+                </Form>
+              )}
+              {detail.documents.map((doc) => (
+                <article className="rounded border p-3" key={doc.id}>
+                  <p>
+                    {doc.prompt} · {doc.state}
+                  </p>
+                  {doc.file_id && (
+                    <a
+                      className="underline"
+                      href={`/api/v1/media/${doc.file_id}`}
+                    >
+                      Download PDF
+                    </a>
+                  )}
+                  {doc.review_reason && <p>{doc.review_reason}</p>}
+                  {!staff &&
+                    doc.state === "requested" &&
+                    detail.ticket.state !== "resolved" && (
+                      <DocumentSubmission requestId={doc.id} csrf={csrf} />
+                    )}
+                  {staff &&
+                    doc.state === "submitted" &&
+                    detail.ticket.state !== "resolved" && (
+                      <Form method="post" className="account-form">
+                        {token}
+                        <input type="hidden" name="request" value={doc.id} />
+                        <label className="field">
+                          Decision
+                          <select name="decision">
+                            <option value="accept">Accept</option>
+                            <option value="reject">Reject</option>
+                          </select>
+                        </label>
+                        <label className="field">
+                          Reason
+                          <textarea
+                            name="body"
+                            required
+                            minLength={3}
+                            maxLength={1000}
+                          />
+                        </label>
+                        <button name="intent" value="review_document">
+                          Save document review
+                        </button>
+                      </Form>
+                    )}
+                </article>
+              ))}
+            </section>
+          )}
           {privateTicket && (
             <>
               <section className="account-card space-y-3">
                 <h2>Staff actions</h2>
+                {detail.ticket.state !== "resolved" &&
+                  templates
+                    .filter((t) => t.active)
+                    .map((t) => (
+                      <details key={t.id}>
+                        <summary>Use {t.name}</summary>
+                        <p className="whitespace-pre-wrap">{t.body}</p>
+                        <Form method="post" className="account-form">
+                          {token}
+                          <input type="hidden" name="template" value={t.id} />
+                          <input
+                            type="hidden"
+                            name="template_body"
+                            value={t.body}
+                          />
+                          <button name="intent" value="template_reply">
+                            Send this public reply
+                          </button>
+                        </Form>
+                      </details>
+                    ))}
+
                 <p>Assigned to {privateTicket.assignee_id ?? "nobody"}</p>
                 {actor && (
                   <Form method="post" className="account-form">

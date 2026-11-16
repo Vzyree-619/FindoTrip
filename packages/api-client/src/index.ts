@@ -425,6 +425,18 @@ function isStaffTicket(v: unknown): v is Schemas["StaffTicketResponse"] {
     Array.isArray(v.data.events)
   );
 }
+function isTemplates(v: unknown): v is Schemas["TemplatesResponse"] {
+  return (
+    list(v) &&
+    v.data.every(
+      (t) =>
+        typeof t.id === "string" &&
+        typeof t.name === "string" &&
+        typeof t.body === "string" &&
+        typeof t.active === "boolean",
+    )
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -753,6 +765,10 @@ export function createApiClient(options: {
         "POST",
         { body },
       ),
+    supportTemplates: () =>
+      request("/api/v1/staff/support-templates", isTemplates),
+    saveSupportTemplate: (input: Schemas["TemplateInput"]) =>
+      request("/api/v1/staff/support-templates", isTemplates, "POST", input),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

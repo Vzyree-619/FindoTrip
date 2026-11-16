@@ -14,6 +14,18 @@ Started 16 November 2026 after Phase 9. The first verified slice adds durable, b
 
 The PostgreSQL tests cover staff-only notes, requester and foreign-account denial, photo ownership and read access, state changes, invalid transitions, ratings and reopen. Both frontend modes verify a requester opens a booking-linked ticket, staff records a private note, the requester cannot read that note, and the requester sees and rates the published resolution.
 
-Continue with P10-03 response templates and approval/document context. Then build scheduled broadcasts, targeting and delivery receipts, SLA and bounded automation, and the abuse and moderation workflows. P10-08 and P10-09 remain open for those capabilities. See `docs/ticket-contract.md` in the Rust repository for implemented API and access limits.
+After the ticket foundation, the implementation added the P10-03 follow-ups below. Scheduled broadcasts and delivery receipts, SLA and bounded automation, and abuse and moderation workflows remain open. P10-08 and P10-09 remain open for those capabilities. See `docs/ticket-contract.md` in the Rust repository for implemented API and access limits.
 
 Phase 7 real Stripe sandbox acceptance remains independently open.
+
+## Templates and follow-up documents
+
+P10-03 adds schema 10. Staff can create, edit and archive plain-text reply templates. Sending a template verifies the preview still matches and copies its text into the public conversation. Updating a template cannot change previously published replies.
+
+Staff can request a PDF, then review the submitted file once with a requester-visible reason. Only the requester can submit a finished, owned PDF. Staff can download it only after it has been linked. Files are private to the requester's ticket and active staff. The case history records requests, submissions and decisions.
+
+Providers can open a ticket from their own listing management or enrollment screen. The ticket carries the current approval status and listing revision without changing the underlying approval. A foreign listing or enrollment reference is rejected.
+
+Next work is P10-04, which covers scheduled broadcasts, recipient targeting, preferences and delivery/read tracking. P10-05 through P10-09 remain open for the rest of the operations phase.
+
+Follow-up verification passed all 65 local checks and journeys, including staff template publishing, archived template exclusion and stale preview checks, PDF submission/review and direct download isolation, and owner-scoped listing and enrollment links.

@@ -816,6 +816,86 @@ for (const mode of ["development", "production"]) {
           ticketId,
         );
 
+        const savedTemplates = await admin.saveSupportTemplate({
+          name: "Itinerary acknowledgment",
+          body: "Thanks for sending your itinerary question.",
+          active: true,
+        });
+        const template = savedTemplates.data[0];
+        r = await form(
+          staffRoute,
+          {
+            intent: "template_reply",
+            template: template.id,
+            template_body: template.body,
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await form(
+          staffRoute,
+          {
+            intent: "request_document",
+            body: "Please send the itinerary PDF.",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        const doc = (await guest.ticket(ticketId)).data.documents[0];
+        assert.equal(doc.state, "requested");
+        const pdf = Buffer.from("%PDF-1.7\nSynthetic itinerary\n%%EOF");
+        const file = await guest.initiateUpload({
+          purpose: "ticket_document",
+          content_type: "application/pdf",
+          size: pdf.length,
+        });
+        await guest.uploadBytes(file.data.id, pdf);
+        await guest.completeUpload(file.data.id);
+        r = await form(
+          ticketRoute,
+          {
+            intent: "submit_document",
+            request: doc.id,
+            file: file.data.id,
+            csrf: guestCsrf,
+          },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        r = await form(
+          staffRoute,
+          {
+            intent: "review_document",
+            request: doc.id,
+            decision: "accept",
+            body: "The itinerary was verified.",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal(
+          (await guest.ticket(ticketId)).data.documents[0].state,
+          "accepted",
+        );
+        const approval = await native.openTicket({
+          category: "listing",
+          subject: "Question about listing approval",
+          body: "Could you confirm the listing review status?",
+          listing_id: listingId,
+        });
+        assert.equal(approval.data.approval.status, "approved");
+        await assert.rejects(
+          guest.openTicket({
+            category: "listing",
+            subject: "Question about listing approval",
+            body: "Could you confirm the listing review status?",
+            listing_id: listingId,
+          }),
+          (e) => e.status === 404,
+        );
         r = await form(
           staffRoute,
           {

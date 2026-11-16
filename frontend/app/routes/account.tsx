@@ -575,6 +575,14 @@ export default function Account() {
                         {e?.status.replaceAll("_", " ") ??
                           "Start an application"}
                       </p>
+                      {e && (
+                        <Link
+                          className="underline"
+                          to={`/tickets?enrollment=${e.id}`}
+                        >
+                          Ask about this enrollment
+                        </Link>
+                      )}
                       {e?.history.map((h, i) => (
                         <p key={i} className="mt-2 text-sm">
                           {h.action.replaceAll("_", " ")}

@@ -1,0 +1,18 @@
+{
+  "phase": 10,
+  "completed_task": "P10-03",
+  "schema_version": 10,
+  "backend_commit": "566c3b6d70c38f139b84585106e5a22bf34131c4",
+  "backend_tests": 45,
+  "frontend_tests": 20,
+  "total_passed": 65,
+  "coverage": [
+    "Strict Rust Clippy and disposable PostgreSQL suite",
+    "Frontend generation, typecheck, lint, formatting, build, unit and proxy tests",
+    "Both real-server modes create and send templates, request and accept a PDF and verify approval scope",
+    "PDF attachments isolated from unrelated accounts and unavailable to staff before submission",
+    "Archived templates and stale preview blocked; old replies immutable",
+    "Listing and enrollment context follows owner-only lookup"
+  ],
+  "next": "P10-04 scheduled broadcasts"
+}

@@ -6297,6 +6297,70 @@
         ]
       }
     },
+    "/api/v1/staff/support-templates": {
+      "get": {
+        "tags": [
+          "crate::tickets"
+        ],
+        "operationId": "templates",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "crate::tickets"
+        ],
+        "operationId": "save_template",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/staff/tickets": {
       "get": {
         "tags": [
@@ -6873,6 +6937,36 @@
           "light",
           "dark"
         ]
+      },
+      "ApprovalContext": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "label",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
       },
       "Availability": {
         "type": "object",
@@ -7730,6 +7824,37 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "DocumentRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "state"
+        ],
+        "properties": {
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "review_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
           }
         }
       },
@@ -9474,6 +9599,29 @@
         },
         "additionalProperties": false
       },
+      "ReplyTemplate": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "body",
+          "active"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "ResetInput": {
         "type": "object",
         "required": [
@@ -10178,6 +10326,50 @@
           }
         }
       },
+      "TemplateInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "body",
+          "active"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemplatesResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplyTemplate"
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "TicketCommand": {
         "oneOf": [
           {
@@ -10238,6 +10430,94 @@
                 ]
               },
               "priority": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "template_id",
+              "expected_body",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "template_reply"
+                ]
+              },
+              "expected_body": {
+                "type": "string"
+              },
+              "template_id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "prompt",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "request_document"
+                ]
+              },
+              "prompt": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "request_id",
+              "media_id",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "submit_document"
+                ]
+              },
+              "media_id": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "request_id",
+              "accept",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "accept": {
+                "type": "boolean"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "review_document"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "request_id": {
                 "type": "string"
               }
             }
@@ -10313,9 +10593,26 @@
         "type": "object",
         "required": [
           "ticket",
-          "messages"
+          "messages",
+          "documents"
         ],
         "properties": {
+          "approval": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApprovalContext"
+              }
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentRequest"
+            }
+          },
           "messages": {
             "type": "array",
             "items": {
@@ -10383,6 +10680,18 @@
           },
           "category": {
             "type": "string"
+          },
+          "enrollment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "listing_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "subject": {
             "type": "string"

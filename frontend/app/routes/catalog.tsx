@@ -1093,9 +1093,17 @@ export default function Catalog() {
                         {l.kind} · {l.status} · Revision {l.revision}
                       </p>
                       {manage ? (
-                        <Link to={`/manage/${l.id}`} className="underline">
-                          Edit listing
-                        </Link>
+                        <div className="flex flex-wrap gap-4">
+                          <Link to={`/manage/${l.id}`} className="underline">
+                            Edit listing
+                          </Link>
+                          <Link
+                            to={`/tickets?listing=${l.id}`}
+                            className="underline"
+                          >
+                            Ask about listing review
+                          </Link>
+                        </div>
                       ) : (
                         <>
                           <Detail l={l} />
