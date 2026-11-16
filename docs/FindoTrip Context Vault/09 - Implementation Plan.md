@@ -281,7 +281,7 @@ The ordering is a default, not a requirement to block independent design. If the
 - [ ] P12-02 Implement contact/feedback/partnership/issue inquiries with stored submissions, abuse controls, admin triage and queued delivery. Report/emergency pages must distinguish submitted reports from emergency response services.
 - [ ] P12-03 Rebuild legal/help/about/team/press/investor/travel-tip/accessibility pages; choose static versioned content or admin-managed pages, and preserve relevant SEO/sitemap/robots behavior with new routes.
 - [ ] P12-04 Integrate weather and geocoding with cache, timeouts, bounds, rate limits and visible source/staleness. Integrate currency display with explicit approximate fallback and supported currency validation.
-- [ ] P12-05 Implement tested ICS export. If Google/Outlook calendar sync remains required, implement actual OAuth-scoped adapters and sync conflict policy; otherwise record it as deferred rather than claiming existing complete support.
+- [ ] P12-05 Booking ICS export implemented. If Google/Outlook calendar sync remains required, implement actual OAuth-scoped adapters and sync conflict policy; otherwise record it as deferred rather than claiming existing complete support.
 - [ ] P12-06 Implement Google/Facebook login and safe account linking with verified provider subject/state/callback handling. Test account creation/collision/no-email/unverified-email cases.
 - [ ] P12-07 Complete MFA enrollment/challenge/recovery and lockout controls if retained as product requirements. Schema flags from legacy source do not count as implementation.
 - [ ] P12-08 Complete coupons/promotions with eligibility/atomic redemption limits if retained; specify whether marketing subscriptions need opt-in/unsubscribe persistence.

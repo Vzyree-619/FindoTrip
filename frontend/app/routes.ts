@@ -8,6 +8,7 @@ export default [
     "bookings/:id/voucher",
     "checkout/:quoteId",
   ].map((path) => route(path, "routes/bookings.tsx", { id: path })),
+  route("bookings/:id/calendar.ics", "routes/booking-calendar-export.ts"),
   route("finance", "routes/finance.tsx", { id: "finance" }),
   route("bookings/:id/payment", "routes/finance.tsx", {
     id: "booking-payment",

@@ -1,0 +1,20 @@
+# Phase 12 Content and Utilities Handoff
+
+## Booking calendar export
+
+- Open an authorized confirmed or completed booking and select **Download calendar event**. The route is `/bookings/:id/calendar.ics`.
+- The web resource reads the real booking using the existing Rust authorization check. It returns an attachment with a stable event ID and the stored service start and end converted to UTC. Only the booking title and schedule are included.
+- The generated event uses iCalendar text escaping, CRLF line endings, and UTF-8 line folding. See [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+- Downloaded files are snapshots. A later cancellation blocks a fresh download. Calendar sync and cancellation updates inside imported calendars remain open.
+
+## Phase 13 coverage carried forward
+
+The existing development and production web acceptance journeys cover the new download, including anonymous access, an unconfirmed hold, exact service timestamps, and access after cancellation. Full cross-persona acceptance, accessibility, external sandbox paths, and performance remain Phase 13 gates. See [[11 - Validation and Acceptance]].
+
+## Resume
+
+Phase 12 can continue with careers, content, or inquiries. Remaining Phase 11 work stays tracked in [[26 - Phase 11 Administration Handoff]]. Phase 7 real gateway acceptance and Phase 10 support automation and SLA policies stay open.
+
+## Verification
+
+Twenty frontend checks passed, including development and production proxy checks and both full-stack acceptance journeys. The final acceptance rerun verified a multilingual title with escaped punctuation and calendar lines within the 75-octet limit. The local preview returned 401 for a signed-out download. The backend remains at the verified schema 14 revision `15acba4`.

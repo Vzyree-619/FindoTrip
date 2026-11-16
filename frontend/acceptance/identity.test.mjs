@@ -377,7 +377,8 @@ for (const mode of ["development", "production"]) {
           {
             intent: "save",
             csrf,
-            title: "Acceptance Valley Tour",
+            title:
+              "Acceptance Valley Tour, Hunza; وادی ہنزہ وادی ہنزہ وادی ہنزہ",
             description: "A genuine database-backed acceptance tour fixture.",
             city: "Hunza",
             country: "Pakistan",
@@ -673,6 +674,16 @@ for (const mode of ["development", "production"]) {
         r = await form(checkout, holdFields, guestCookies);
         assert.equal(r.status, 302);
         const bookingRoute = r.headers.get("location");
+        const calendarExport = bookingRoute + "/calendar.ics";
+        assert.equal((await fetch(webOrigin + calendarExport)).status, 401);
+        assert.equal(
+          (
+            await fetch(webOrigin + calendarExport, {
+              headers: { Cookie: guestCookies },
+            })
+          ).status,
+          409,
+        );
         assert.match(bookingRoute, /^\/bookings\//);
         const bookingId = bookingRoute.split("/").pop();
         assert.equal(
@@ -784,6 +795,33 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Confirmation reference/);
+        const ics = await fetch(webOrigin + calendarExport, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(ics.status, 200);
+        assert.match(ics.headers.get("content-type"), /^text\/calendar/);
+        assert.match(ics.headers.get("content-disposition"), /attachment/);
+        assert.match(ics.headers.get("cache-control"), /no-store/);
+        const calendar = await ics.text();
+        const utcCalendarTime = (instant) =>
+          new Date(instant).toISOString().replace(/[-:]|\.\d{3}/g, "");
+        assert.ok(
+          calendar.includes("DTSTART:" + utcCalendarTime(input.start) + "\r\n"),
+        );
+        assert.ok(
+          calendar.includes("DTEND:" + utcCalendarTime(input.end) + "\r\n"),
+        );
+        assert.ok(calendar.includes("UID:" + bookingId + "@findotrip\r\n"));
+        assert.ok(calendar.endsWith("END:VEVENT\r\nEND:VCALENDAR\r\n"));
+        assert(
+          calendar.split("\r\n").every((line) => Buffer.byteLength(line) <= 75),
+        );
+        assert(
+          calendar
+            .replaceAll("\r\n ", "")
+            .includes("SUMMARY:Acceptance Valley Tour\\, Hunza\\; وادی ہنزہ"),
+        );
+        assert(!calendar.includes("Booking Guest"));
         const serviceFrom = `${serviceDate}T00:00:00+05:00`;
         const serviceTo = new Date(
           Date.parse(serviceFrom) + 86400000,
@@ -1299,6 +1337,14 @@ for (const mode of ["development", "production"]) {
           reason: null,
         });
         assert.equal(cancelled.data.status, "cancelled");
+        assert.equal(
+          (
+            await fetch(webOrigin + calendarExport, {
+              headers: { Cookie: guestCookies },
+            })
+          ).status,
+          409,
+        );
         const afterCancellation = (
           await admin.adminReport(serviceFrom, serviceTo)
         ).data.utilization;

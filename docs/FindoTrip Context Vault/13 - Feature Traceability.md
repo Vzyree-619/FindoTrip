@@ -65,7 +65,7 @@ Status describes the **old** code only. Feature replacement work remains **not s
 | F54 | Jobs/careers | app/routes/admin.jobs.tsx; app/routes/careers.tsx | Implemented in source | 12 | Published jobs/expiry/contact workflow | Not started |
 | F55 | Contact/partner/feedback/issues | app/routes/contact.tsx; app/routes/partners.tsx; app/routes/report.tsx | Mixed logging/partial | 12 | Stored inquiry with honest delivery | Not started |
 | F56 | Weather/geocoding/currency | app/routes/weather.tsx; app/routes/api.weather.suggestions.tsx; app/routes/api.currency.rates.tsx | HTTP adapters/fallbacks | 12 | Cached bounded fetch and freshness | Not started |
-| F57 | Calendar ICS and external sync | app/lib/utils/calendar.server.ts | ICS helper/external sync stub | 12 | Valid ICS; real sync or accepted deferral | Not started |
+| F57 | Calendar ICS and external sync | app/lib/utils/calendar.server.ts | ICS helper/external sync stub | 12 | Valid ICS; real sync or accepted deferral | Booking export implemented. External sync open. |
 | F58 | Google/Facebook OAuth | app/lib/auth/auth-strategies.server.ts | Partial/unverified API compatibility | 12 | Verified provider flow and safe linking | Not started |
 | F59 | MFA/lockout/recovery | prisma/schema.prisma; app/routes/admin.settings.security.tsx | Declared/partial | 12 | Actual challenges/recovery/lockout if retained | Not started |
 | F60 | Coupons/promotions/subscriptions | prisma/schema.prisma; app/components/features/home/SubscriptionForm.jsx | Declared/partial | 12 | Real redemption/consent or agreed deferral | Not started |

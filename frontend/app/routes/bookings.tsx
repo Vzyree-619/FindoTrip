@@ -411,6 +411,13 @@ export default function Bookings() {
                 >
                   Booking voucher
                 </Link>
+                {" · "}
+                <a
+                  className="underline"
+                  href={"/bookings/" + booking.id + "/calendar.ics"}
+                >
+                  Download calendar event
+                </a>
               </p>
             )}
             <p>

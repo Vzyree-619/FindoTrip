@@ -108,3 +108,7 @@ Status: waiting for user instruction before next phase
 ```
 
 Do not mark a phase complete while required tasks are silently replaced by stubs. A bounded adapter-dependent task can remain blocked while unaffected tasks progress; phase status remains honest.
+
+## Booking calendar export regression
+
+The development and production web acceptance journeys verify anonymous and held-booking denial, an authorized download, UTC booking times, UTF-8 folding and text escaping, and denial after cancellation. The journeys use isolated PostgreSQL databases. See [[27 - Phase 12 Content and Utilities Handoff]].
