@@ -31,8 +31,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const query = new URL(request.url).searchParams;
   const status = query.get("status") ?? "new";
   const page = query.get("page") ?? "1";
+  const requestedCategory = query.get("category") ?? "";
+  const category = ["feedback", "partnership", "issue"].includes(
+    requestedCategory,
+  )
+    ? requestedCategory
+    : "contact";
   const base = {
     staff,
+    category,
     status,
     page: Number(page),
     id: randomUUID(),
@@ -129,7 +136,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function Inquiries() {
-  const { staff, status, page, id, csrf, records, error } =
+  const { staff, category, status, page, id, csrf, records, error } =
     useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state === "submitting";
@@ -234,7 +241,7 @@ export default function Inquiries() {
             <input type="hidden" name="id" value={id} />
             <label className="field">
               Category
-              <select name="category">
+              <select key={category} name="category" defaultValue={category}>
                 <option value="contact">General question</option>
                 <option value="feedback">Feedback</option>
                 <option value="partnership">Partnership</option>

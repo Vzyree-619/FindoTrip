@@ -31,6 +31,7 @@
 ## Inquiries
 
 - `/contact` accepts general questions, feedback, partnership requests, and site issues. A receipt means the inquiry was saved for staff review.
+- Legacy URLs `/partners`, `/feedback`, and `/report` redirect to the matching contact category. About links to partnership inquiries, and Help links to feedback and site reporting. Reports go to the inquiry queue for review.
 - `/admin/inquiries` lists new and closed inquiries. Administrators can close or reopen records. The backend records status changes and actors.
 - The backend uses per-address and global limits. Identical submissions with the same ID share a receipt. The public receipt excludes the email and message.
 - Schema 16 adds inquiries. The staff queue is the delivery destination for this slice. External email remains open.
@@ -58,3 +59,5 @@ The careers workflow passed all 67 local checks on schema 15. Both web journeys 
 The inquiry queue passed all 67 local checks on schema 16. Both web journeys verified anonymous submission, identical replay, changed-content conflict, denied queue access, and closing and reopening. The local preview returned 200 for contact and 401 for the signed-out queue. Backend commit `f9bf4c7`.
 
 Travel Tips passed the 20 frontend checks. Both web acceptance journeys verified the page, metadata, date-search link, and sitemap entry. The final copy was checked in the local preview and production build.
+
+The inquiry entry links passed all 20 frontend checks. Both web acceptance journeys verified the three redirects, category selection, and existing inquiry submission and triage. The local preview served all three redirects.

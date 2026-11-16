@@ -391,6 +391,25 @@ for (const mode of ["development", "production"]) {
           email: "partner@example.test",
           message: "Acceptance partner inquiry for the staff queue.",
         };
+        for (const [path, category] of [
+          ["/partners", "partnership"],
+          ["/feedback", "feedback"],
+          ["/report", "issue"],
+        ]) {
+          const response = await fetch(webOrigin + path + "?category=contact", {
+            redirect: "manual",
+          });
+          assert.equal(response.status, 301);
+          assert.equal(
+            response.headers.get("location"),
+            "/contact?category=" + category,
+          );
+          const page = await fetch(webOrigin + path);
+          assert.equal(page.status, 200);
+          assert(
+            (await page.text()).includes(`value="${category}" selected=""`),
+          );
+        }
         assert.equal((await fetch(webOrigin + "/contact")).status, 200);
         assert.equal((await fetch(webOrigin + "/admin/inquiries")).status, 401);
         assert.equal(

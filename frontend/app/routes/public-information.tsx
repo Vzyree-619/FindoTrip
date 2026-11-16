@@ -30,6 +30,12 @@ const pages = {
         href: "/providers",
         link: "Provider applications",
       },
+      {
+        title: "Work with FindoTrip",
+        text: "Send a partnership inquiry to tell us about your organization and proposed collaboration.",
+        href: "/partners",
+        link: "Send a partnership inquiry",
+      },
     ],
   },
   "/help": {
@@ -55,6 +61,13 @@ const pages = {
         href: "/tickets",
         link: "Open support tickets",
         extra: { href: "/support", link: "Visitor support" },
+      },
+      {
+        title: "Give feedback or report a problem",
+        text: "Use the contact form to share suggestions or report a site issue for staff review.",
+        href: "/feedback",
+        link: "Share feedback",
+        extra: { href: "/report", link: "Report a site issue" },
       },
     ],
   },
