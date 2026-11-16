@@ -12,11 +12,12 @@
 - `/about` explains the marketplace and links to date search and provider applications.
 - `/help` links to booking management, password reset, support tickets, and visitor support.
 - `/accessibility` explains the skip link and links to appearance preferences and barrier reporting.
+- `/tips` describes how to compare stays, rentals, and tours, check booking terms, and use vouchers, calendars, and support. It is linked from the footer and public sitemap.
 - The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages are tracked under P12-03.
 
 ## Public discovery
 
-- `/sitemap.xml` indexes `/sitemap-pages.xml` and pages of `/sitemap-listings.xml`. The fixed pages include home, date search, About, Help, and Accessibility. Absolute URLs come from `WEB_PUBLIC_ORIGIN`.
+- `/sitemap.xml` indexes `/sitemap-pages.xml` and pages of `/sitemap-listings.xml`. The fixed pages include home, date search, About, Help, Accessibility, and Travel Tips. Absolute URLs come from `WEB_PUBLIC_ORIGIN`.
 - `/robots.txt` advertises the sitemap and excludes account, booking, and operations paths from crawler access. Existing access checks continue to govern requests.
 - Listing sitemaps use the published public catalog with up to 50 entries per page. Each request reflects current publication state subject to the five-minute cache. Catalog errors return 503. Invalid or empty listing pages return 404. Protocol references are [Sitemaps](https://www.sitemaps.org/protocol.html) and [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309).
 
@@ -55,3 +56,5 @@ The listing sitemap update passed all 20 frontend checks. Both web acceptance jo
 The careers workflow passed all 67 local checks on schema 15. Both web journeys verified administrator access, URL validation, draft visibility, publishing, expiry, stale revisions, and terminal archival. The local preview returned 200 for public careers and 401 for signed-out management. Backend commit `a0a4ad0`.
 
 The inquiry queue passed all 67 local checks on schema 16. Both web journeys verified anonymous submission, identical replay, changed-content conflict, denied queue access, and closing and reopening. The local preview returned 200 for contact and 401 for the signed-out queue. Backend commit `f9bf4c7`.
+
+Travel Tips passed the 20 frontend checks. Both web acceptance journeys verified the page, metadata, date-search link, and sitemap entry. The final copy was checked in the local preview and production build.

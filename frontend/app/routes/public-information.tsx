@@ -58,6 +58,36 @@ const pages = {
       },
     ],
   },
+  "/tips": {
+    title: "Travel tips",
+    description: "Plan a stay, vehicle rental, or guided tour in Pakistan.",
+    sections: [
+      {
+        title: "Search with your actual dates",
+        text: "Enter your travel dates and the number of rooms, vehicles, or seats you need. Compare the total price for the same dates and quantity before choosing a listing.",
+        href: "/date-search",
+        link: "Search by date",
+      },
+      {
+        title: "Check the details before booking",
+        text: "For a stay, check check-in and check-out times. For a rental, confirm pickup, driver arrangements, and deposit terms. For a tour, check the meeting point, duration, and what the operator includes.",
+        href: "/catalog",
+        link: "Browse listings",
+      },
+      {
+        title: "Keep your booking details handy",
+        text: "Review the cancellation terms on your booking. Once it is confirmed, save the voucher and download the calendar event so you can refer to the schedule while traveling.",
+        href: "/bookings",
+        link: "View bookings",
+      },
+      {
+        title: "Ask about changes before you travel",
+        text: "If your plans change, check your booking before making new arrangements. Use the booking conversation for questions about the service, or open a support ticket if you need help with the reservation.",
+        href: "/tickets",
+        link: "Open support tickets",
+      },
+    ],
+  },
   "/accessibility": {
     title: "Accessibility",
     description: "Get help using FindoTrip and report accessibility barriers.",
@@ -80,14 +110,15 @@ const pages = {
 
 function informationPage(pathname: string): InformationPage {
   const path = pathname.toLowerCase().replace(/\/+$/, "");
-  if (path === "/about" || path === "/accessibility") return pages[path];
+  if (path === "/about" || path === "/accessibility" || path === "/tips")
+    return pages[path];
   return pages["/help"];
 }
 
 export const meta: MetaFunction = ({ location }) => {
   const { title, description } = informationPage(location.pathname);
   return [
-    { title: title === "Accessibility" ? title + " · FindoTrip" : title },
+    { title: title.includes("FindoTrip") ? title : title + " · FindoTrip" },
     { name: "description", content: description },
   ];
 };
