@@ -30,6 +30,12 @@ Account management, listing moderation, and the booking queue and calendar are v
 - On a property card, **Archive a room type** removes an eligible room from active inventory and returns the listing to review. An audit entry records the room ID and reason. The archive is blocked for the final active room or a room with allocations. Listings can still be archived as a whole.
 - Archived room rows and configured pricing rules are retained. Inventory editing returns active room resources only. The action bumps both revisions to reject stale listing forms, inventory edits, and quotes.
 
+## Platform settings
+
+- Open `/admin/settings` to pause or resume new booking holds. Every change checks the revision and records the administrator, reason, and timestamp.
+- The new-hold transaction reads the setting under a shared lock after checking idempotent replays. Paused requests return `BOOKING_HOLDS_PAUSED`. Existing holds, booking changes, payment processing, and background expiry keep their normal paths.
+- Schema 13 defaults to open. The setting and audit are available through the shared authenticated JSON API. Credentials remain in runtime configuration.
+
 ## Verification
 
 47 Rust checks and 20 frontend checks passed. The isolated PostgreSQL tests covered denied access, administrator role changes, suspension, and revoked sessions. The development and production web journeys both exercised account filters, manual verification, suspension, reinstatement, audit history, and the booking queue. The local API reported schema 11 ready. Signed-out requests to the API and both web routes returned 401. Generated contracts matched the Rust export.
@@ -40,6 +46,12 @@ The listing and calendar update passed 67 local checks, including fresh PostgreS
 
 The room administration update kept schema 12 and passed all 67 local checks. PostgreSQL tests covered denied access, allocation protection, the final active room guard, and inventory revision invalidation. Both web journeys verified that staff could archive an eligible room and see the recorded reason. Backend commit `cd53557f7b9eca60069ac2c46b7c18c69e1f6733`. See `Inventories/phase-11-room-checks.json`.
 
+The booking pause update passed all 67 local checks. Both web journeys verified staff authorization, stale-setting rejection, audit history, paused checkout, booking after resuming, exact hold replay, and submission of an existing hold during a pause. The local API is ready on schema 13. Backend commit `07644ee6a2e67fe75568a5bc13f4b954ad7ee07f`. See `Inventories/phase-11-settings-checks.json`.
+
 ## Resume
 
-P11-02 and P11-03 are complete locally. Start P11-04 with a typed, audited setting that pauses new booking holds. In `booking::hold`, check it after the idempotent replay branch and before the quote and capacity writes. Keep existing holds, cancellation, webhook processing, and the expiry worker available during the pause. Verify denied staff access, stale setting revisions, pause and resume, and successful replay of an already-created hold. Keep gateway credentials in runtime configuration. Then continue into reporting. P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].
+P11-02 and P11-03 are complete locally. P11-04 has a verified booking pause. Inventory which additional operational controls are backed by real configuration before extending the typed API. Keep gateway credentials in runtime configuration.
+
+Start P11-05 with event and period definitions. Use capture timestamps for collected amounts, and separate card captures from confirmed offline payments. The refund row currently stores its creation time. Verify the source of successful-refund timestamps before reporting refunded cash by period. Use the first qualifying booking event for funnel steps and define the cohort and as-of boundary before computing rates.
+
+P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].

@@ -1,0 +1,174 @@
+import {
+  Form,
+  Link,
+  data,
+  redirect,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+  type ActionFunctionArgs,
+  type LoaderFunctionArgs,
+} from "react-router";
+import type { components } from "../api/schema";
+import {
+  csrfCookie,
+  identityRequest,
+  publicOrigin,
+  readIdentityForm,
+} from "../lib/identity.server";
+
+const endpoint = "/api/v1/admin/settings";
+export const headers = () => ({ "Cache-Control": "no-store" });
+
+function message(status: number) {
+  switch (status) {
+    case 401:
+      return "Sign in to view platform settings.";
+    case 403:
+      return "Administrator access is required.";
+    case 409:
+      return "The setting has already changed. Review its current state and try again.";
+    case 400:
+    case 422:
+      return "Check the reason and try again.";
+    default:
+      return "Platform settings are temporarily unavailable.";
+  }
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const csrf = csrfCookie(request);
+  try {
+    const { response, body } = await identityRequest(request, endpoint);
+    if (response.ok) {
+      return data({
+        csrf,
+        settings: (body as components["schemas"]["PlatformSettingsResponse"])
+          .data,
+        error: null,
+      });
+    }
+    return data(
+      { csrf, settings: null, error: message(response.status) },
+      { status: response.status },
+    );
+  } catch {
+    return data({ csrf, settings: null, error: message(503) }, { status: 503 });
+  }
+}
+
+export async function action({ request }: ActionFunctionArgs) {
+  if (request.headers.get("Origin") !== publicOrigin())
+    return data({ error: "Security check failed." }, { status: 403 });
+  try {
+    const form = await readIdentityForm(request);
+    const next = form.get("paused");
+    if (next !== "true" && next !== "false")
+      return data({ error: message(422) }, { status: 422 });
+    const { response } = await identityRequest(
+      request,
+      endpoint,
+      "POST",
+      {
+        booking_holds_paused: next === "true",
+        expected_revision: Number(form.get("revision")),
+        reason: form.get("reason"),
+      },
+      false,
+      form.get("csrf") ?? "",
+    );
+    if (response.ok) return redirect("/admin/settings", 303);
+    return data(
+      { error: message(response.status) },
+      { status: response.status },
+    );
+  } catch {
+    return data({ error: message(503) }, { status: 503 });
+  }
+}
+
+export default function PlatformSettings() {
+  const { csrf, settings, error } = useLoaderData<typeof loader>();
+  const result = useActionData<typeof action>();
+  const busy = useNavigation().state !== "idle";
+  return (
+    <main id="main" className="mx-auto max-w-3xl space-y-5 px-6 py-8">
+      <Link className="underline" to="/admin">
+        Administration
+      </Link>
+      <h1 className="text-3xl font-semibold">Platform settings</h1>
+      {(error ?? result?.error) && (
+        <p className="notice" role="alert">
+          {error ?? result?.error}
+        </p>
+      )}
+      {settings && (
+        <>
+          <section className="account-card space-y-4">
+            <h2 className="text-xl font-semibold">New booking holds</h2>
+            <p>Status: {settings.booking_holds_paused ? "Paused" : "Open"}</p>
+            <p>
+              Existing bookings can still be managed while new holds are paused.
+            </p>
+            <Form
+              method="post"
+              className="account-form"
+              key={settings.revision}
+            >
+              <input type="hidden" name="csrf" value={csrf} />
+              <input type="hidden" name="revision" value={settings.revision} />
+              <input
+                type="hidden"
+                name="paused"
+                value={String(!settings.booking_holds_paused)}
+              />
+              <label className="field">
+                Reason for change
+                <textarea
+                  name="reason"
+                  required
+                  minLength={3}
+                  maxLength={800}
+                  rows={3}
+                />
+              </label>
+              <button disabled={busy}>
+                {settings.booking_holds_paused
+                  ? "Resume new holds"
+                  : "Pause new holds"}
+              </button>
+            </Form>
+          </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Recent changes</h2>
+            {settings.history.length === 0 && <p>No changes recorded.</p>}
+            <ol className="space-y-3">
+              {settings.history.map((event, i) => (
+                <li key={i}>
+                  <p>
+                    {event.action === "booking_holds_paused"
+                      ? "Paused"
+                      : "Resumed"}{" "}
+                    ·{" "}
+                    <time dateTime={event.created_at}>
+                      {event.created_at.slice(0, 10)}
+                    </time>
+                  </p>
+                  <p className="break-words">{event.reason}</p>
+                  {event.actor_id && (
+                    <Link
+                      className="underline"
+                      to={`/admin/accounts/${event.actor_id}`}
+                    >
+                      Administrator account
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
+    </main>
+  );
+}

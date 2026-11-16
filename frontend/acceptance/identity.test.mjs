@@ -619,21 +619,69 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Hold availability/);
-        r = await form(
-          checkout,
-          {
-            csrf: guestCsrf,
-            key: randomUUID(),
-            kind: "tour",
-            name: "Booking Guest",
-            count: "2",
-          },
-          guestCookies,
+        const holdFields = {
+          csrf: guestCsrf,
+          key: randomUUID(),
+          kind: "tour",
+          name: "Booking Guest",
+          count: "2",
+        };
+        const settingsRoute = "/admin/settings";
+        const setting = (paused, revision) =>
+          form(
+            settingsRoute,
+            {
+              csrf: adminCsrf,
+              paused: String(paused),
+              revision: String(revision),
+              reason: paused
+                ? "Acceptance maintenance pause"
+                : "Acceptance maintenance complete",
+            },
+            adminCookies,
+          );
+        assert.equal((await fetch(webOrigin + settingsRoute)).status, 401);
+        await assert.rejects(guest.platformSettings(), (e) => e.status === 403);
+        await assert.rejects(
+          guest.changePlatformSettings({
+            booking_holds_paused: true,
+            expected_revision: 1,
+            reason: "Unauthorized pause",
+          }),
+          (e) => e.status === 403,
         );
+        const initialSettings = (await admin.platformSettings()).data;
+        assert.equal(initialSettings.booking_holds_paused, false);
+        assert.equal(
+          (await setting(true, initialSettings.revision)).status,
+          303,
+        );
+        assert.equal(
+          (await setting(false, initialSettings.revision)).status,
+          409,
+        );
+        r = await form(checkout, holdFields, guestCookies);
+        assert.equal(r.status, 503);
+        assert.match(
+          await r.text(),
+          /New booking holds are temporarily paused/,
+        );
+        assert.equal(
+          (await setting(false, initialSettings.revision + 1)).status,
+          303,
+        );
+        r = await form(checkout, holdFields, guestCookies);
         assert.equal(r.status, 302);
         const bookingRoute = r.headers.get("location");
         assert.match(bookingRoute, /^\/bookings\//);
         const bookingId = bookingRoute.split("/").pop();
+        assert.equal(
+          (await setting(true, initialSettings.revision + 2)).status,
+          303,
+        );
+        r = await form(checkout, holdFields, guestCookies);
+        assert.equal(r.status, 302);
+        assert.equal(r.headers.get("location"), bookingRoute);
         r = await fetch(webOrigin + bookingRoute, {
           headers: { Cookie: guestCookies },
         });
@@ -645,6 +693,28 @@ for (const mode of ["development", "production"]) {
           guestCookies,
         );
         assert.equal(r.status, 302);
+        assert.equal((await guest.booking(bookingId)).data.status, "requested");
+        assert.equal(
+          (await setting(false, initialSettings.revision + 3)).status,
+          303,
+        );
+        const finalSettings = (await admin.platformSettings()).data;
+        assert.equal(finalSettings.booking_holds_paused, false);
+        assert.equal(finalSettings.revision, initialSettings.revision + 4);
+        assert.deepEqual(
+          finalSettings.history.map((event) => event.action),
+          [
+            "booking_holds_resumed",
+            "booking_holds_paused",
+            "booking_holds_resumed",
+            "booking_holds_paused",
+          ],
+        );
+        r = await fetch(webOrigin + settingsRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Acceptance maintenance complete/);
         const providerBookings = await native.bookings("provider=true");
         assert.equal(providerBookings.data[0].id, bookingId);
         r = await form(

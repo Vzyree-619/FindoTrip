@@ -23,6 +23,8 @@ export const headers = () => ({ "Cache-Control": "no-store" });
 export const meta = () => [{ title: "Bookings · FindoTrip" }];
 
 const errorMessages: Record<string, string> = {
+  BOOKING_HOLDS_PAUSED:
+    "New booking holds are temporarily paused. Please try again later.",
   QUOTE_CHANGED:
     "The quote has changed. Check availability and request a new quote.",
   QUOTE_EXPIRED: "This quote has expired. Request a new quote.",

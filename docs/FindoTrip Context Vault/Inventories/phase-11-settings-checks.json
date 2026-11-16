@@ -1,0 +1,16 @@
+{
+  "phase": 11,
+  "partial_task": "P11-04 booking hold pause",
+  "schema_version": 13,
+  "backend_commit": "07644ee6a2e67fe75568a5bc13f4b954ad7ee07f",
+  "backend_tests": 47,
+  "frontend_tests": 20,
+  "total_passed": 67,
+  "coverage": [
+    "Staff authorization, stale revisions and actor-stamped audit",
+    "Paused checkout and successful booking after resumption",
+    "Hold replay and existing booking progression during pause",
+    "Local migration and API readiness on schema 13"
+  ],
+  "next": "Remaining P11-04 settings and P11-05 reporting definitions"
+}

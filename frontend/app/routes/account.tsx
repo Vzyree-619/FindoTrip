@@ -665,6 +665,9 @@ export default function Account() {
                   <Link className="underline" to="/finance">
                     Finance
                   </Link>
+                  <Link className="underline" to="/admin/settings">
+                    Platform settings
+                  </Link>
                   <Link className="underline" to="/staff/tickets">
                     Support
                   </Link>

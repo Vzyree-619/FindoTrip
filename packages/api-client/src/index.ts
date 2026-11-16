@@ -500,6 +500,26 @@ function isAdminBookings(v: unknown): v is Schemas["AdminBookingsResponse"] {
     )
   );
 }
+function isPlatformSettings(
+  v: unknown,
+): v is Schemas["PlatformSettingsResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.booking_holds_paused === "boolean" &&
+    Number.isInteger(v.data.revision) &&
+    Array.isArray(v.data.history) &&
+    v.data.history.every(
+      (event) =>
+        object(event) &&
+        (event.actor_id === null ||
+          event.actor_id === undefined ||
+          typeof event.actor_id === "string") &&
+        typeof event.action === "string" &&
+        typeof event.reason === "string" &&
+        typeof event.created_at === "string",
+    )
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -878,6 +898,10 @@ export function createApiClient(options: {
         `/api/v1/admin/bookings${query ? `?${query}` : ""}`,
         isAdminBookings,
       ),
+    platformSettings: () =>
+      request("/api/v1/admin/settings", isPlatformSettings),
+    changePlatformSettings: (input: Schemas["PlatformSettingsInput"]) =>
+      request("/api/v1/admin/settings", isPlatformSettings, "POST", input),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>
