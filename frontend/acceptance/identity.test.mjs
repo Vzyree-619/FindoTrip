@@ -944,6 +944,84 @@ for (const mode of ["development", "production"]) {
           guestCookies,
         );
         assert.equal(r.status, 303);
+        const managedEmail = "managed-staff-fixture@example.test";
+        await publicApi.register({
+          email: managedEmail,
+          password,
+          display_name: "Managed Acceptance Account",
+        });
+        const managedToken = (
+          await publicApi.mobileLogin({ email: managedEmail, password })
+        ).data.access_token;
+        const managed = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => managedToken,
+        });
+        const managedId = (await managed.me()).data.id;
+        const accountRoute = "/admin/accounts/" + managedId;
+        const accountList = await admin.adminAccounts(
+          "q=managed-staff-fixture&verified=false",
+        );
+        assert.equal(accountList.data[0].id, managedId);
+        await assert.rejects(managed.adminAccounts(), (e) => e.status === 403);
+        r = await fetch(webOrigin + accountRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Managed Acceptance Account/);
+        r = await form(
+          accountRoute,
+          {
+            action: "verify",
+            reason: "Fixture ownership evidence checked",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal(
+          (await admin.adminAccount(managedId)).data.account.email_verified,
+          true,
+        );
+        r = await form(
+          accountRoute,
+          {
+            action: "suspend",
+            reason: "Test account suspension",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        await assert.rejects(managed.me(), (e) => e.status === 401);
+        r = await form(
+          accountRoute,
+          {
+            action: "reinstate",
+            reason: "Test account reinstatement",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        await assert.rejects(managed.me(), (e) => e.status === 401);
+        assert.equal(
+          (await admin.adminAccount(managedId)).data.audit[0].action,
+          "admin_reinstated",
+        );
+
+        r = await fetch(
+          webOrigin + "/admin/bookings?kind=tour&status=confirmed",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Administrator booking queue/);
+        assert(
+          (await admin.adminBookings("kind=tour&status=confirmed")).data.some(
+            (item) => item.id === bookingId,
+          ),
+        );
+        await assert.rejects(guest.adminBookings(), (e) => e.status === 403);
         const announcementPath = "/announcements";
         r = await form(
           announcementPath,

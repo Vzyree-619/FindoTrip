@@ -111,3 +111,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 10 support tickets
 
 [[25 - Phase 10 Support Handoff]] captures the verified ticket workflow and the next operations tasks.
+
+## Phase 11 administration
+
+[[26 - Phase 11 Administration Handoff]] records verified account management and the first booking queue, with the remaining administration tasks.

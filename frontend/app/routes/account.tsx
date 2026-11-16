@@ -649,6 +649,26 @@ export default function Account() {
             (user.is_admin ? (
               <>
                 {queue.length === 0 && <p>No provider applications yet.</p>}
+                <nav
+                  className="mb-5 flex flex-wrap gap-4"
+                  aria-label="Administration"
+                >
+                  <Link className="underline" to="/admin/accounts">
+                    Accounts
+                  </Link>
+                  <Link className="underline" to="/admin/bookings">
+                    Booking queue
+                  </Link>
+                  <Link className="underline" to="/listing-review">
+                    Listing review
+                  </Link>
+                  <Link className="underline" to="/finance">
+                    Finance
+                  </Link>
+                  <Link className="underline" to="/staff/tickets">
+                    Support
+                  </Link>
+                </nav>
                 {queue.map((e) => (
                   <section className="account-card" key={e.id}>
                     <h2>{e.business_name || "Draft application"}</h2>

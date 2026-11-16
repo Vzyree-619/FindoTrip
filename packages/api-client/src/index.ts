@@ -467,6 +467,38 @@ function isBroadcast(v: unknown): v is Schemas["BroadcastResponse"] {
 function isBroadcasts(v: unknown): v is Schemas["BroadcastsResponse"] {
   return list(v) && v.data.every(broadcastData);
 }
+function accountData(v: Record<string, unknown>) {
+  return (
+    ["id", "display_name", "email", "status", "created_at"].every(
+      (k) => typeof v[k] === "string",
+    ) &&
+    typeof v.is_admin === "boolean" &&
+    typeof v.email_verified === "boolean"
+  );
+}
+function isAdminAccounts(v: unknown): v is Schemas["AdminAccountsResponse"] {
+  return list(v) && v.data.every(accountData);
+}
+function isAdminAccount(v: unknown): v is Schemas["AdminAccountResponse"] {
+  return (
+    envelope(v) &&
+    object(v.data.account) &&
+    accountData(v.data.account) &&
+    typeof v.data.caller_id === "string" &&
+    Array.isArray(v.data.audit) &&
+    Array.isArray(v.data.enrollments)
+  );
+}
+function isAdminBookings(v: unknown): v is Schemas["AdminBookingsResponse"] {
+  return (
+    list(v) &&
+    v.data.every((b) =>
+      ["id", "title", "kind", "status", "service_start", "service_end"].every(
+        (k) => typeof b[k] === "string",
+      ),
+    )
+  );
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -822,6 +854,28 @@ export function createApiClient(options: {
         `/api/v1/staff/broadcasts/${encodeURIComponent(id)}/cancel`,
         isBroadcast,
         "POST",
+      ),
+    adminAccounts: (query = "") =>
+      request(
+        `/api/v1/admin/accounts${query ? `?${query}` : ""}`,
+        isAdminAccounts,
+      ),
+    adminAccount: (id: string) =>
+      request(
+        `/api/v1/admin/accounts/${encodeURIComponent(id)}`,
+        isAdminAccount,
+      ),
+    changeAdminAccount: (id: string, input: Schemas["AccountCommand"]) =>
+      request(
+        `/api/v1/admin/accounts/${encodeURIComponent(id)}`,
+        isAdminAccount,
+        "POST",
+        input,
+      ),
+    adminBookings: (query = "") =>
+      request(
+        `/api/v1/admin/bookings${query ? `?${query}` : ""}`,
+        isAdminBookings,
       ),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),

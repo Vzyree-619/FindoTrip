@@ -8,7 +8,7 @@ tags: [findotrip, planning, rewrite]
 
 ## Current state
 
-**Phase 9 is complete. Phase 10 ticket foundation is verified and the broader operations phase is in progress. Phase 7 finance is locally verified and still needs a real Stripe sandbox charge and refund.**
+**Phase 11 has verified account administration and a booking queue. Phase 10 operations gaps remain open. Phase 7 finance still needs a real Stripe sandbox charge and refund.**
 
 Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 Verification Report]] documents the inventory, pricing and quote foundation. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
 
@@ -32,7 +32,8 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
 | 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
-| 11–15 | Planned. See implementation plan. |
+| 11 | Account administration verified. Booking queue verified. Listing controls, booking calendar, settings and reporting remain. |
+| 12–15 | Planned. See implementation plan. |
 
 ## Verification and handoff
 
@@ -42,7 +43,7 @@ Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex
 
 ## Next phase instructions
 
-Continue with P10-05 versioned SLAs, business hours, bounded rules and dry runs. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
+Continue Phase 11 with P11-02 listing controls, then finish the booking calendar under P11-03. [[26 - Phase 11 Administration Handoff]] describes the current administration scope. P10-05 through P10-09 remain open. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
 
 Follow the sandbox checklist in [[22 - Phase 7 Finance Report]] and the Rust finance contract. Once test credentials are configured, prove a real PKR Checkout capture and refund, compare Stripe IDs and amounts to the app ledger, and update the evidence and task status. The provider balances and payouts remain sandbox records. JazzCash requires merchant documentation and credentials.
 
@@ -61,3 +62,5 @@ Phase 10 ticket backend commit `22701f4f65bb78852965a5025734e423f5e93a7d`. The c
 Phase 10 template/document backend commit `566c3b6d70c38f139b84585106e5a22bf34131c4`. Schema 10 and both web journeys passed.
 
 Phase 10 broadcast backend commit `dbcea32a6c338ec97b5c4e8a801149f49d0904fb`. Schema 11 and 66 local checks passed.
+
+Phase 11 account and booking queue backend commit `3666282fe0a5b290c23844e05f05af0619a20e13`. Schema 11 and 67 local checks passed.

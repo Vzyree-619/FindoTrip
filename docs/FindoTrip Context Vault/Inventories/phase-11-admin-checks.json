@@ -1,0 +1,18 @@
+{
+  "phase": 11,
+  "completed_task": "P11-01",
+  "partial_task": "P11-03 booking queue, detail and existing staff actions",
+  "schema_version": 11,
+  "backend_commit": "3666282fe0a5b290c23844e05f05af0619a20e13",
+  "backend_tests": 47,
+  "frontend_tests": 20,
+  "total_passed": 67,
+  "coverage": [
+    "Rust formatting and strict Clippy, default and isolated PostgreSQL suites",
+    "Frontend typecheck, lint, format, generated SDK contract, build and proxy checks",
+    "Administrator filtering, denied access, reasoned account changes and native token revocation",
+    "Development and production web journeys for account and booking administration",
+    "Local schema readiness and signed-out route protection"
+  ],
+  "next": "P11-02 listing administration"
+}

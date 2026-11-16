@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["account_detail"];
+        put?: never;
+        post: operations["change_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/enrollments": {
         parameters: {
             query?: never;
@@ -1272,10 +1320,79 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Account: {
+            created_at: string;
+            display_name: string;
+            email: string;
+            email_verified: boolean;
+            id: string;
+            is_admin: boolean;
+            status: string;
+        };
+        AccountAudit: {
+            action: string;
+            actor_id?: string | null;
+            created_at: string;
+            reason: string;
+        };
+        AccountCommand: {
+            /** @enum {string} */
+            action: "suspend";
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "reinstate";
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "verify";
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "grant_admin";
+            password: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "remove_admin";
+            password: string;
+            reason: string;
+        };
+        AccountEnrollment: {
+            capability: string;
+            id: string;
+            status: string;
+        };
+        AccountView: {
+            account: components["schemas"]["Account"];
+            audit: components["schemas"]["AccountAudit"][];
+            caller_id: string;
+            enrollments: components["schemas"]["AccountEnrollment"][];
+        };
         ActionInput: {
             action: components["schemas"]["BookingAction"];
             idempotency_key: string;
             reason?: string | null;
+        };
+        AdminAccountResponse: {
+            data: components["schemas"]["AccountView"];
+            request_id: string;
+        };
+        AdminAccountsResponse: {
+            data: components["schemas"]["Account"][];
+            request_id: string;
+        };
+        AdminBooking: {
+            id: string;
+            kind: string;
+            service_end: string;
+            service_start: string;
+            status: string;
+            title: string;
+        };
+        AdminBookingsResponse: {
+            data: components["schemas"]["AdminBooking"][];
+            request_id: string;
         };
         Announcement: {
             body: string;
@@ -2390,6 +2507,102 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    accounts: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                role?: string;
+                verified?: boolean;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountsResponse"];
+                };
+            };
+        };
+    };
+    account_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountResponse"];
+                };
+            };
+        };
+    };
+    change_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountResponse"];
+                };
+            };
+        };
+    };
+    bookings: {
+        parameters: {
+            query?: {
+                status?: string;
+                kind?: string;
+                from?: string;
+                to?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBookingsResponse"];
+                };
+            };
+        };
+    };
     admin_enrollments: {
         parameters: {
             query?: never;

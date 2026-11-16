@@ -21,6 +21,9 @@ export default [
   route("staff/support/:id", "routes/support.tsx", {
     id: "staff-support-thread",
   }),
+  ...["admin/accounts", "admin/accounts/:id", "admin/bookings"].map((path) =>
+    route(path, "routes/administration.tsx", { id: path }),
+  ),
   route("announcements", "routes/announcements.tsx", { id: "announcements" }),
   route("staff/broadcasts", "routes/announcements.tsx", {
     id: "staff-broadcasts",
