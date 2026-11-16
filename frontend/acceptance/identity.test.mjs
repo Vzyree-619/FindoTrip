@@ -944,6 +944,74 @@ for (const mode of ["development", "production"]) {
           guestCookies,
         );
         assert.equal(r.status, 303);
+        const announcementPath = "/announcements";
+        r = await form(
+          announcementPath,
+          { intent: "preference", opted_in: "on", csrf: guestCsrf },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal((await guest.announcements()).data.opted_in, true);
+        await native.announcementPreference(true);
+        const when = new Date(Date.now() + 5 * 60 * 60 * 1000 + 5 * 60 * 1000)
+          .toISOString()
+          .slice(0, 16);
+        r = await form(
+          "/staff/broadcasts",
+          {
+            intent: "schedule",
+            key: randomUUID(),
+            audience: "travelers",
+            subject: "Synthetic traveler announcement",
+            body: "This announcement exists only in the acceptance database.",
+            scheduled_at: when,
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        const broadcast = (await admin.staffBroadcasts()).data[0];
+        assert.equal(broadcast.status, "scheduled");
+        assert.match(broadcast.id, /^[a-f0-9-]{36}$/);
+        assert.equal((await guest.announcements()).data.unread, 0);
+        execFileSync(
+          psql,
+          [
+            "-X",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-Atc",
+            `UPDATE support_broadcasts SET scheduled_at=clock_timestamp()-interval '1 second' WHERE id='${broadcast.id}'`,
+          ],
+          { env: { ...pgEnv, PGDATABASE: name }, encoding: "utf8" },
+        );
+        const worker = start(path.join(bins, "worker"), [], {
+          cwd: backend,
+          env,
+        });
+        for (let i = 0; i < 60; i++) {
+          if (worker.exitCode !== null)
+            throw new Error("Announcement worker exited");
+          if ((await guest.announcements()).data.unread === 1) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        assert.equal((await guest.announcements()).data.unread, 1);
+        assert.equal((await native.announcements()).data.unread, 0);
+        r = await fetch(webOrigin + announcementPath, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Synthetic traveler announcement/);
+        r = await form(
+          announcementPath,
+          { intent: "read", id: broadcast.id, csrf: guestCsrf },
+          guestCookies,
+        );
+        assert.equal(r.status, 303);
+        assert.equal((await guest.announcements()).data.unread, 0);
+        const stats = (await admin.staffBroadcasts()).data[0];
+        assert.equal(stats.recipients, 1);
+        assert.equal(stats.reads, 1);
         const paymentPage = bookingRoute + "/payment";
         r = await fetch(webOrigin + paymentPage + "?status=paid", {
           headers: { Cookie: guestCookies },

@@ -21,6 +21,10 @@ export default [
   route("staff/support/:id", "routes/support.tsx", {
     id: "staff-support-thread",
   }),
+  route("announcements", "routes/announcements.tsx", { id: "announcements" }),
+  route("staff/broadcasts", "routes/announcements.tsx", {
+    id: "staff-broadcasts",
+  }),
   route("chat", "routes/chat.tsx", { id: "chat-inbox" }),
   route("chat/:id", "routes/chat.tsx", { id: "chat-conversation" }),
   route("workspace", "routes/workspace.tsx", { id: "workspace" }),

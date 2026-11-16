@@ -660,6 +660,54 @@ export interface paths {
         patch: operations["profile"];
         trace?: never;
     };
+    "/api/v1/me/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/announcements/preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/announcements/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mark_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/deactivate": {
         parameters: {
             query?: never;
@@ -1012,6 +1060,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/broadcasts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_list"];
+        put?: never;
+        post: operations["schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/broadcasts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/support-templates": {
         parameters: {
             query?: never;
@@ -1197,6 +1277,13 @@ export interface components {
             idempotency_key: string;
             reason?: string | null;
         };
+        Announcement: {
+            body: string;
+            delivered_at: string;
+            id: string;
+            read_at?: string | null;
+            subject: string;
+        };
         /** @enum {string} */
         Appearance: "system" | "light" | "dark";
         ApprovalContext: {
@@ -1269,6 +1356,38 @@ export interface components {
         };
         BookingsResponse: {
             data: components["schemas"]["BookingSummary"][];
+            request_id: string;
+        };
+        Broadcast: {
+            audience: string;
+            body: string;
+            cancellation_reason?: string | null;
+            delivered_at?: string | null;
+            id: string;
+            /** Format: int64 */
+            reads: number;
+            /** Format: int64 */
+            recipients: number;
+            scheduled_at: string;
+            status: string;
+            subject: string;
+        };
+        BroadcastInput: {
+            audience: string;
+            body: string;
+            request_key: string;
+            scheduled_at: string;
+            subject: string;
+        };
+        BroadcastPreference: {
+            opted_in: boolean;
+        };
+        BroadcastResponse: {
+            data: components["schemas"]["Broadcast"];
+            request_id: string;
+        };
+        BroadcastsResponse: {
+            data: components["schemas"]["Broadcast"][];
             request_id: string;
         };
         CalendarQuery: {
@@ -1557,6 +1676,16 @@ export interface components {
         };
         IdentityErrorResponse: {
             error: components["schemas"]["IdentityError"];
+        };
+        Inbox: {
+            items: components["schemas"]["Announcement"][];
+            opted_in: boolean;
+            /** Format: int64 */
+            unread: number;
+        };
+        InboxResponse: {
+            data: components["schemas"]["Inbox"];
+            request_id: string;
         };
         InternalNote: {
             author_id: string;
@@ -4899,6 +5028,71 @@ export interface operations {
             };
         };
     };
+    inbox: {
+        parameters: {
+            query?: {
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxResponse"];
+                };
+            };
+        };
+    };
+    preference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BroadcastPreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    mark_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
     deactivate: {
         parameters: {
             query?: never;
@@ -6705,6 +6899,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    staff_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BroadcastsResponse"];
+                };
+            };
+        };
+    };
+    schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BroadcastInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BroadcastResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BroadcastResponse"];
                 };
             };
         };

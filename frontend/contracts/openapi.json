@@ -3782,6 +3782,120 @@
         ]
       }
     },
+    "/api/v1/me/announcements": {
+      "get": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "inbox",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/announcements/preference": {
+      "post": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "preference",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastPreference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/announcements/{id}/read": {
+      "post": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "mark_read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/deactivate": {
       "post": {
         "tags": [
@@ -6297,6 +6411,108 @@
         ]
       }
     },
+    "/api/v1/staff/broadcasts": {
+      "get": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "staff_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "schedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/staff/broadcasts/{id}/cancel": {
+      "post": {
+        "tags": [
+          "crate::broadcasts"
+        ],
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/staff/support-templates": {
       "get": {
         "tags": [
@@ -6930,6 +7146,35 @@
         },
         "additionalProperties": false
       },
+      "Announcement": {
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "body",
+          "delivered_at"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "delivered_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "read_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          }
+        }
+      },
       "Appearance": {
         "type": "string",
         "enum": [
@@ -7224,6 +7469,132 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BookingSummary"
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Broadcast": {
+        "type": "object",
+        "required": [
+          "id",
+          "audience",
+          "subject",
+          "body",
+          "scheduled_at",
+          "status",
+          "recipients",
+          "reads"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "cancellation_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivered_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "reads": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recipients": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scheduled_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        }
+      },
+      "BroadcastInput": {
+        "type": "object",
+        "required": [
+          "request_key",
+          "audience",
+          "subject",
+          "body",
+          "scheduled_at"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "request_key": {
+            "type": "string"
+          },
+          "scheduled_at": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BroadcastPreference": {
+        "type": "object",
+        "required": [
+          "opted_in"
+        ],
+        "properties": {
+          "opted_in": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BroadcastResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Broadcast"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "BroadcastsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Broadcast"
             }
           },
           "request_id": {
@@ -8408,6 +8779,44 @@
         "properties": {
           "error": {
             "$ref": "#/components/schemas/IdentityError"
+          }
+        }
+      },
+      "Inbox": {
+        "type": "object",
+        "required": [
+          "opted_in",
+          "unread",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Announcement"
+            }
+          },
+          "opted_in": {
+            "type": "boolean"
+          },
+          "unread": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "InboxResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Inbox"
+          },
+          "request_id": {
+            "type": "string"
           }
         }
       },

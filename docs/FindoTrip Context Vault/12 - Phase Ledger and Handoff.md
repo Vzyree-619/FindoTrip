@@ -31,7 +31,7 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 7 | Implemented locally. Merchant rules and real Stripe test capture/refund are pending. |
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
-| 10 | Ticket foundation, templates, PDF follow-ups and approval context shipped. Broadcasts, automation and moderation remain. |
+| 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
 | 11–15 | Planned. See implementation plan. |
 
 ## Verification and handoff
@@ -42,7 +42,7 @@ Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex
 
 ## Next phase instructions
 
-Continue with P10-04 scheduled broadcasts, targeting, preferences, and delivery/read tracking. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
+Continue with P10-05 versioned SLAs, business hours, bounded rules and dry runs. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
 
 Follow the sandbox checklist in [[22 - Phase 7 Finance Report]] and the Rust finance contract. Once test credentials are configured, prove a real PKR Checkout capture and refund, compare Stripe IDs and amounts to the app ledger, and update the evidence and task status. The provider balances and payouts remain sandbox records. JazzCash requires merchant documentation and credentials.
 
@@ -59,3 +59,5 @@ Phase 9 backend commit `1c5592424a4ae5cd7d30d43bdaee0aa428d90e3d`. The frontend 
 Phase 10 ticket backend commit `22701f4f65bb78852965a5025734e423f5e93a7d`. The combined regression run passed 65 checks and journeys.
 
 Phase 10 template/document backend commit `566c3b6d70c38f139b84585106e5a22bf34131c4`. Schema 10 and both web journeys passed.
+
+Phase 10 broadcast backend commit `dbcea32a6c338ec97b5c4e8a801149f49d0904fb`. Schema 11 and 66 local checks passed.

@@ -437,6 +437,36 @@ function isTemplates(v: unknown): v is Schemas["TemplatesResponse"] {
     )
   );
 }
+function isAnnouncementInbox(v: unknown): v is Schemas["InboxResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.opted_in === "boolean" &&
+    typeof v.data.unread === "number" &&
+    Array.isArray(v.data.items) &&
+    v.data.items.every(
+      (row) =>
+        object(row) &&
+        ["id", "subject", "body", "delivered_at"].every(
+          (k) => typeof row[k] === "string",
+        ),
+    )
+  );
+}
+function broadcastData(v: Record<string, unknown>) {
+  return (
+    ["id", "subject", "body", "status", "audience", "scheduled_at"].every(
+      (k) => typeof v[k] === "string",
+    ) &&
+    typeof v.recipients === "number" &&
+    typeof v.reads === "number"
+  );
+}
+function isBroadcast(v: unknown): v is Schemas["BroadcastResponse"] {
+  return envelope(v) && broadcastData(v.data);
+}
+function isBroadcasts(v: unknown): v is Schemas["BroadcastsResponse"] {
+  return list(v) && v.data.every(broadcastData);
+}
 function isResources(v: unknown): v is Schemas["OptionsResponse"] {
   return (
     envelope(v) &&
@@ -769,6 +799,30 @@ export function createApiClient(options: {
       request("/api/v1/staff/support-templates", isTemplates),
     saveSupportTemplate: (input: Schemas["TemplateInput"]) =>
       request("/api/v1/staff/support-templates", isTemplates, "POST", input),
+    announcements: (before?: string) =>
+      request(
+        `/api/v1/me/announcements${before ? `?before=${encodeURIComponent(before)}` : ""}`,
+        isAnnouncementInbox,
+      ),
+    announcementPreference: (opted_in: boolean) =>
+      request("/api/v1/me/announcements/preference", isMessage, "POST", {
+        opted_in,
+      }),
+    readAnnouncement: (id: string) =>
+      request(
+        `/api/v1/me/announcements/${encodeURIComponent(id)}/read`,
+        isMessage,
+        "POST",
+      ),
+    staffBroadcasts: () => request("/api/v1/staff/broadcasts", isBroadcasts),
+    scheduleBroadcast: (input: Schemas["BroadcastInput"]) =>
+      request("/api/v1/staff/broadcasts", isBroadcast, "POST", input),
+    cancelBroadcast: (id: string) =>
+      request(
+        `/api/v1/staff/broadcasts/${encodeURIComponent(id)}/cancel`,
+        isBroadcast,
+        "POST",
+      ),
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>

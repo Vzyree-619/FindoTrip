@@ -473,6 +473,9 @@ export default function Account() {
                 <Link className="underline" to="/workspace">
                   Favorites, reviews, and privacy settings
                 </Link>
+                <Link className="underline" to="/announcements">
+                  Announcements and preferences
+                </Link>
                 <AuthForm intent="profile" csrf={csrf}>
                   <Field
                     name="display_name"

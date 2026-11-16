@@ -26,6 +26,16 @@ Staff can request a PDF, then review the submitted file once with a requester-vi
 
 Providers can open a ticket from their own listing management or enrollment screen. The ticket carries the current approval status and listing revision without changing the underlying approval. A foreign listing or enrollment reference is rejected.
 
-Next work is P10-04, which covers scheduled broadcasts, recipient targeting, preferences and delivery/read tracking. P10-05 through P10-09 remain open for the rest of the operations phase.
+The next section records P10-04. P10-05 through P10-09 remain open for the rest of the operations phase.
 
 Follow-up verification passed all 65 local checks and journeys, including staff template publishing, archived template exclusion and stale preview checks, PDF submission/review and direct download isolation, and owner-scoped listing and enrollment links.
+
+## Scheduled announcements
+
+P10-04 adds schema 11 and two screens. Staff schedules a plain-text campaign at `/staff/broadcasts` and tracks counts for delivered and read copies. Accounts opt in, read, and mark their own deliveries from `/announcements`. Audiences are all eligible accounts, approved providers, and travelers without an approved enrollment. Active status, verified email and opt-in are evaluated when the worker selects recipients. The worker claims one campaign at a time within a transaction, and uniqueness prevents duplicate receipts. Canceled and future campaigns are excluded.
+
+Broadcasts stay inside the app. The worker records inbox delivery separately from read status. Scheduling, database concurrency, cancel and mark-read are covered in isolated PostgreSQL. The frontend acceptance journeys exercise the actual worker, staff scheduler, separate provider and traveler accounts, and the recipient inbox. See the Rust `docs/broadcast-contract.md` for boundaries and endpoints.
+
+Continue with P10-05, versioned SLAs and bounded staff automation. Production audience-size load testing and the separate Stripe sandbox check remain open.
+
+Broadcast verification passed 66 local checks and journeys. No test campaign was created in the preview database.

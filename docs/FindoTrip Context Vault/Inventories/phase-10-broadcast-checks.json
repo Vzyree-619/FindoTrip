@@ -1,0 +1,21 @@
+{
+  "phase": 10,
+  "completed_task": "P10-04",
+  "schema_version": 11,
+  "backend_commit": "dbcea32a6c338ec97b5c4e8a801149f49d0904fb",
+  "backend_tests": 46,
+  "frontend_tests": 20,
+  "total_passed": 66,
+  "coverage": [
+    "Strict Rust Clippy, default and isolated PostgreSQL suites",
+    "Frontend contract generation, typecheck, lint, formatting, tests and production build",
+    "Both web journeys start a worker and verify scheduled traveler targeting, delivery and read counts",
+    "Concurrent workers, schedule retry and mismatch, cancellation, private read cursor",
+    "Local schema 11 readiness and matching OpenAPI"
+  ],
+  "limits": [
+    "In-app only",
+    "Production audience-size load testing remains open"
+  ],
+  "next": "P10-05 versioned SLAs and bounded automation"
+}

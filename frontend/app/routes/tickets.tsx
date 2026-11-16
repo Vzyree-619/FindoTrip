@@ -465,6 +465,11 @@ export default function Tickets() {
         <Link className="underline" to={staff ? "/staff/support" : "/support"}>
           {staff ? "Visitor inbox" : "Visitor support"}
         </Link>
+        {staff && (
+          <Link className="underline" to="/staff/broadcasts">
+            Broadcasts
+          </Link>
+        )}
       </nav>
       <h1 className="text-3xl font-semibold">
         {detail?.ticket.subject ??
