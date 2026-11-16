@@ -587,6 +587,10 @@ function isAdminReport(v: unknown): v is Schemas["ReportResponse"] {
     object(d.support) &&
     Number.isInteger(d.support.opened) &&
     Number.isInteger(d.support.replied) &&
+    Number.isInteger(d.support.reply_target_hours) &&
+    Number.isInteger(d.support.within_target) &&
+    Number.isInteger(d.support.missed_target) &&
+    Number.isInteger(d.support.awaiting_deadline) &&
     (d.support.mean_first_reply_seconds == null ||
       Number.isInteger(d.support.mean_first_reply_seconds))
   );
@@ -995,9 +999,9 @@ export function createApiClient(options: {
       request(`/api/v1/admin/requests/${encodeURIComponent(id)}`, isDiagnostic),
     adminOperations: () =>
       request("/api/v1/admin/operations", isAdminOperations),
-    adminReport: (from: string, to: string) =>
+    adminReport: (from: string, to: string, replyTargetHours = 24) =>
       request(
-        `/api/v1/admin/reports?${new URLSearchParams({ from, to })}`,
+        `/api/v1/admin/reports?${new URLSearchParams({ from, to, reply_target_hours: String(replyTargetHours) })}`,
         isAdminReport,
       ),
     platformSettings: () =>

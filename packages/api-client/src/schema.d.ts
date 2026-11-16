@@ -2288,11 +2288,19 @@ export interface components {
         };
         ReportSupport: {
             /** Format: int64 */
+            awaiting_deadline: number;
+            /** Format: int64 */
             mean_first_reply_seconds?: number | null;
+            /** Format: int64 */
+            missed_target: number;
             /** Format: int64 */
             opened: number;
             /** Format: int64 */
             replied: number;
+            /** Format: int32 */
+            reply_target_hours: number;
+            /** Format: int64 */
+            within_target: number;
         };
         ReportUtilization: {
             /** Format: int64 */
@@ -3252,6 +3260,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                reply_target_hours?: number;
             };
             header?: never;
             path?: never;

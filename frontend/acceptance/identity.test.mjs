@@ -1370,6 +1370,37 @@ for (const mode of ["development", "production"]) {
         assert(report.provider_response.mean_response_seconds >= 0);
         assert(report.support.opened >= 1 && report.support.replied >= 1);
         assert(report.support.mean_first_reply_seconds >= 0);
+        execFileSync(
+          psql,
+          [
+            "-X",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            `INSERT INTO support_tickets(id,requester_id,category,subject,created_at)
+           SELECT fixture.id,u.id,'booking','Response target fixture',clock_timestamp()-fixture.age
+           FROM users u CROSS JOIN (VALUES ('report-overdue',interval '2 hours'),('report-pending',interval '0 seconds')) fixture(id,age)
+           WHERE u.email='booking-guest@example.test'`,
+          ],
+          { env: { ...pgEnv, PGDATABASE: name } },
+        );
+        await assert.rejects(
+          admin.adminReport(reportStart, reportEnd, 0),
+          (e) => e.status === 422,
+        );
+        const targetReport = (
+          await admin.adminReport(reportStart, reportEnd, 1)
+        ).data.support;
+        assert.equal(targetReport.reply_target_hours, 1);
+        assert(targetReport.within_target >= 1);
+        assert(targetReport.missed_target >= 1);
+        assert(targetReport.awaiting_deadline >= 1);
+        assert.equal(
+          targetReport.within_target +
+            targetReport.missed_target +
+            targetReport.awaiting_deadline,
+          targetReport.opened,
+        );
         const emptyPeriod = (
           await admin.adminReport(
             "2000-01-01T00:00:00Z",
@@ -1396,9 +1427,12 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(deniedExport.status, 403);
         assert.equal(deniedExport.headers.get("Content-Disposition"), null);
-        const exported = await fetch(webOrigin + exportPath, {
-          headers: { Cookie: adminCookies },
-        });
+        const exported = await fetch(
+          webOrigin + exportPath + "?reply_target_hours=1",
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
         assert.equal(exported.status, 200);
         assert.match(exported.headers.get("Content-Type"), /^text\/csv/);
         assert.match(
@@ -1407,6 +1441,7 @@ for (const mode of ["development", "production"]) {
         );
         assert.match(exported.headers.get("Cache-Control"), /no-store/);
         const csv = await exported.text();
+        assert.ok(csv.includes('"support","reply_target","","1","hours"'));
         assert.ok(
           csv.includes(
             '"payments","net_collected","offline","306050","PKR minor units"',

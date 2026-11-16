@@ -30,7 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function AdminReports() {
-  const { from, to, report, error } = useLoaderData<typeof loader>();
+  const { from, to, target, report, error } = useLoaderData<typeof loader>();
   return (
     <main id="main" className="mx-auto max-w-5xl space-y-5 px-6 py-8">
       <Link className="underline" to="/admin">
@@ -42,23 +42,36 @@ export default function AdminReports() {
           {error}
         </p>
       ) : null}
+      {(report || error?.startsWith("Choose")) && (
+        <Form method="get" className="account-card account-form">
+          <label className="field">
+            Start date
+            <input type="date" name="from" defaultValue={from} required />
+          </label>
+          <label className="field">
+            End date (exclusive)
+            <input type="date" name="to" defaultValue={to} required />
+          </label>
+          <label className="field">
+            Support reply target (elapsed hours)
+            <input
+              type="number"
+              name="reply_target_hours"
+              min={1}
+              max={168}
+              defaultValue={target}
+              required
+            />
+          </label>
+          <p>Dates use Pakistan time.</p>
+          <button>Run report</button>
+        </Form>
+      )}
       {report && (
         <>
-          <Form method="get" className="account-card account-form">
-            <label className="field">
-              Start date
-              <input type="date" name="from" defaultValue={from} required />
-            </label>
-            <label className="field">
-              End date (exclusive)
-              <input type="date" name="to" defaultValue={to} required />
-            </label>
-            <p>Dates use Pakistan time.</p>
-            <button>Run report</button>
-          </Form>
           <a
             className="underline"
-            href={`/admin/reports/export?${new URLSearchParams({ from, to })}`}
+            href={`/admin/reports/export?${new URLSearchParams({ from, to, reply_target_hours: target })}`}
           >
             Download CSV
           </a>
@@ -172,6 +185,12 @@ export default function AdminReports() {
             <p>
               {report.support.opened} opened · {report.support.replied} received
               a staff reply by period end
+            </p>
+            <p>
+              Within the {report.support.reply_target_hours}-hour target:{" "}
+              {report.support.within_target}
+              {" · "}Missed: {report.support.missed_target}
+              {" · "}Awaiting deadline: {report.support.awaiting_deadline}
             </p>
             <p>
               Mean time to first staff reply:{" "}

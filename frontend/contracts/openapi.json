@@ -914,6 +914,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "reply_target_hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
           }
         ],
         "responses": {
@@ -11419,9 +11428,17 @@
         "type": "object",
         "required": [
           "opened",
-          "replied"
+          "replied",
+          "reply_target_hours",
+          "within_target",
+          "missed_target",
+          "awaiting_deadline"
         ],
         "properties": {
+          "awaiting_deadline": {
+            "type": "integer",
+            "format": "int64"
+          },
           "mean_first_reply_seconds": {
             "type": [
               "integer",
@@ -11429,11 +11446,23 @@
             ],
             "format": "int64"
           },
+          "missed_target": {
+            "type": "integer",
+            "format": "int64"
+          },
           "opened": {
             "type": "integer",
             "format": "int64"
           },
           "replied": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reply_target_hours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "within_target": {
             "type": "integer",
             "format": "int64"
           }

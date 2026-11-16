@@ -111,6 +111,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
       report.utilization.shared_seats_booked,
       "seats",
     ],
+    ["support", "reply_target", "", report.support.reply_target_hours, "hours"],
+    ["support", "within_target", "", report.support.within_target, "count"],
+    ["support", "missed_target", "", report.support.missed_target, "count"],
+    [
+      "support",
+      "awaiting_deadline",
+      "",
+      report.support.awaiting_deadline,
+      "count",
+    ],
     ["support", "opened", "", report.support.opened, "count"],
     ["support", "replied", "", report.support.replied, "count"],
     [
