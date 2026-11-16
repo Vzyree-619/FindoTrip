@@ -1235,6 +1235,59 @@ for (const mode of ["development", "production"]) {
           "succeeded",
         );
         assert.equal((await native.finance()).data.available_minor, "0");
+        const reportStart = new Date(Date.now() - 86400000).toISOString();
+        const reportEnd = new Date(Date.now() + 86400000).toISOString();
+        assert.equal((await fetch(webOrigin + "/admin/reports")).status, 401);
+        await assert.rejects(
+          guest.adminReport(reportStart, reportEnd),
+          (e) => e.status === 403,
+        );
+        await assert.rejects(
+          admin.adminReport(reportEnd, reportStart),
+          (e) => e.status === 422,
+        );
+        const report = (await admin.adminReport(reportStart, reportEnd)).data;
+        assert.equal(report.gross_confirmed_minor, "316050");
+        assert.deepEqual(
+          report.payments.find((row) => row.method === "offline"),
+          {
+            method: "offline",
+            collected_minor: "316050",
+            refunded_minor: "10000",
+            net_minor: "306050",
+            undated_refunds: 0,
+          },
+        );
+        assert.equal(
+          report.payments.find((row) => row.method === "stripe")
+            .collected_minor,
+          "0",
+        );
+        assert.deepEqual(report.bookings, {
+          holds_created: 1,
+          submitted: 1,
+          confirmed: 1,
+          cancelled: 1,
+        });
+        assert(report.support.opened >= 1 && report.support.replied >= 1);
+        assert(report.support.mean_first_reply_seconds >= 0);
+        const emptyPeriod = (
+          await admin.adminReport(
+            "2000-01-01T00:00:00Z",
+            "2000-01-02T00:00:00Z",
+          )
+        ).data;
+        assert.equal(emptyPeriod.gross_confirmed_minor, "0");
+        assert.equal(emptyPeriod.payments[0].net_minor, "0");
+        assert.equal(
+          emptyPeriod.support.mean_first_reply_seconds ?? null,
+          null,
+        );
+        r = await fetch(webOrigin + "/admin/reports", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /3,060\.50/);
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

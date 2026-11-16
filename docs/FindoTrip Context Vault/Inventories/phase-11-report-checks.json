@@ -1,0 +1,18 @@
+{
+  "phase": 11,
+  "partial_tasks": [
+    "P11-05 definitions",
+    "P11-06 initial report"
+  ],
+  "schema_version": 13,
+  "backend_commit": "903e74b476d11a9a5a1a334bfc06595f773adf5f",
+  "backend_tests": 47,
+  "frontend_tests": 20,
+  "total_passed": 67,
+  "coverage": [
+    "Offline collections, refund and net reconciliation in both web journeys",
+    "Synthetic Stripe ledger completion and cash totals",
+    "Access checks, empty and reversed ranges, bookings and support cohorts"
+  ],
+  "next": "Remaining typed settings, metrics, and operations diagnostics"
+}

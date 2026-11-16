@@ -759,6 +759,82 @@
         ]
       }
     },
+    "/api/v1/admin/reports": {
+      "get": {
+        "tags": [
+          "crate::administration"
+        ],
+        "operationId": "reports",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "tags": [
@@ -10821,6 +10897,142 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "as_of",
+          "currency",
+          "gross_confirmed_minor",
+          "payments",
+          "bookings",
+          "support"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "bookings": {
+            "$ref": "#/components/schemas/ReportBookings"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "gross_confirmed_minor": {
+            "type": "string"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportMoney"
+            }
+          },
+          "support": {
+            "$ref": "#/components/schemas/ReportSupport"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportBookings": {
+        "type": "object",
+        "required": [
+          "holds_created",
+          "submitted",
+          "confirmed",
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "holds_created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submitted": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportMoney": {
+        "type": "object",
+        "required": [
+          "method",
+          "collected_minor",
+          "refunded_minor",
+          "net_minor",
+          "undated_refunds"
+        ],
+        "properties": {
+          "collected_minor": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "net_minor": {
+            "type": "string"
+          },
+          "refunded_minor": {
+            "type": "string"
+          },
+          "undated_refunds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Report"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportSupport": {
+        "type": "object",
+        "required": [
+          "opened",
+          "replied"
+        ],
+        "properties": {
+          "mean_first_reply_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "opened": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "replied": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

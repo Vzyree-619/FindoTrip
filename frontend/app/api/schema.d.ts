@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/settings": {
         parameters: {
             query?: never;
@@ -2138,6 +2154,46 @@ export interface components {
             id: string;
             name: string;
         };
+        Report: {
+            as_of: string;
+            bookings: components["schemas"]["ReportBookings"];
+            currency: string;
+            from: string;
+            gross_confirmed_minor: string;
+            payments: components["schemas"]["ReportMoney"][];
+            support: components["schemas"]["ReportSupport"];
+            to: string;
+        };
+        ReportBookings: {
+            /** Format: int64 */
+            cancelled: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            holds_created: number;
+            /** Format: int64 */
+            submitted: number;
+        };
+        ReportMoney: {
+            collected_minor: string;
+            method: string;
+            net_minor: string;
+            refunded_minor: string;
+            /** Format: int64 */
+            undated_refunds: number;
+        };
+        ReportResponse: {
+            data: components["schemas"]["Report"];
+            request_id: string;
+        };
+        ReportSupport: {
+            /** Format: int64 */
+            mean_first_reply_seconds?: number | null;
+            /** Format: int64 */
+            opened: number;
+            /** Format: int64 */
+            replied: number;
+        };
         ResetInput: {
             password: string;
             token: string;
@@ -2981,6 +3037,52 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    reports: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

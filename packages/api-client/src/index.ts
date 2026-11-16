@@ -500,6 +500,37 @@ function isAdminBookings(v: unknown): v is Schemas["AdminBookingsResponse"] {
     )
   );
 }
+function isAdminReport(v: unknown): v is Schemas["ReportResponse"] {
+  if (!envelope(v)) return false;
+  const d = v.data;
+  const minor = (value: unknown) =>
+    typeof value === "string" && /^-?\d+$/.test(value);
+  return (
+    ["from", "to", "as_of", "currency"].every(
+      (key) => typeof d[key] === "string",
+    ) &&
+    minor(d.gross_confirmed_minor) &&
+    Array.isArray(d.payments) &&
+    d.payments.every(
+      (row) =>
+        object(row) &&
+        typeof row.method === "string" &&
+        minor(row.collected_minor) &&
+        minor(row.refunded_minor) &&
+        minor(row.net_minor) &&
+        Number.isInteger(row.undated_refunds),
+    ) &&
+    object(d.bookings) &&
+    ["holds_created", "submitted", "confirmed", "cancelled"].every((key) =>
+      Number.isInteger((d.bookings as Record<string, unknown>)[key]),
+    ) &&
+    object(d.support) &&
+    Number.isInteger(d.support.opened) &&
+    Number.isInteger(d.support.replied) &&
+    (d.support.mean_first_reply_seconds == null ||
+      Number.isInteger(d.support.mean_first_reply_seconds))
+  );
+}
 function isPlatformSettings(
   v: unknown,
 ): v is Schemas["PlatformSettingsResponse"] {
@@ -897,6 +928,11 @@ export function createApiClient(options: {
       request(
         `/api/v1/admin/bookings${query ? `?${query}` : ""}`,
         isAdminBookings,
+      ),
+    adminReport: (from: string, to: string) =>
+      request(
+        `/api/v1/admin/reports?${new URLSearchParams({ from, to })}`,
+        isAdminReport,
       ),
     platformSettings: () =>
       request("/api/v1/admin/settings", isPlatformSettings),

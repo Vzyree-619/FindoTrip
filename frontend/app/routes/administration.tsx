@@ -362,6 +362,9 @@ export default function Administration() {
         <Link className="underline" to="/finance">
           Finance
         </Link>
+        <Link className="underline" to="/admin/reports">
+          Reports
+        </Link>
         <Link className="underline" to="/admin/settings">
           Platform settings
         </Link>

@@ -36,6 +36,13 @@ Account management, listing moderation, and the booking queue and calendar are v
 - The new-hold transaction reads the setting under a shared lock after checking idempotent replays. Paused requests return `BOOKING_HOLDS_PAUSED`. Existing holds, booking changes, payment processing, and background expiry keep their normal paths.
 - Schema 13 defaults to open. The setting and audit are available through the shared authenticated JSON API. Credentials remain in runtime configuration.
 
+## Platform reports
+
+- Open `/admin/reports` and choose a Pakistan date range with an exclusive end date. Each report uses one database snapshot, includes its timestamp, and accepts up to 93 days.
+- Gross is the quoted value at first confirmation. Collections are grouped by recorded capture time. Confirmed offline payments remain distinct from Stripe. Completed refunds use the Stripe refund transfer or the audited offline confirmation time. Undated refunds are flagged separately and excluded from dated totals. Exact minor units travel through the shared API as strings.
+- Booking counts use a hold-creation cohort. Submitted, ever-confirmed and cancelled outcomes are observed through the cutoff and can overlap. Support counts use a ticket-creation cohort and first public staff replies. The mean covers answered tickets only. Zero observations yield an unavailable mean.
+- Occupancy, provider response, service-level targets, operational diagnostics, export, and production volume checks remain open.
+
 ## Verification
 
 47 Rust checks and 20 frontend checks passed. The isolated PostgreSQL tests covered denied access, administrator role changes, suspension, and revoked sessions. The development and production web journeys both exercised account filters, manual verification, suspension, reinstatement, audit history, and the booking queue. The local API reported schema 11 ready. Signed-out requests to the API and both web routes returned 401. Generated contracts matched the Rust export.
@@ -48,10 +55,12 @@ The room administration update kept schema 12 and passed all 67 local checks. Po
 
 The booking pause update passed all 67 local checks. Both web journeys verified staff authorization, stale-setting rejection, audit history, paused checkout, booking after resuming, exact hold replay, and submission of an existing hold during a pause. The local API is ready on schema 13. Backend commit `07644ee6a2e67fe75568a5bc13f4b954ad7ee07f`. See `Inventories/phase-11-settings-checks.json`.
 
+The reports passed both development and production web acceptance with known offline totals and authorization checks. The synthetic Stripe ledger regression reconciled 30,000 minor units collected, 2,500 refunded and 27,500 net. The 67-check local suite passed, and the preview remained on schema 13. Backend commit `903e74b476d11a9a5a1a334bfc06595f773adf5f`. See `Inventories/phase-11-report-checks.json`.
+
 ## Resume
 
 P11-02 and P11-03 are complete locally. P11-04 has a verified booking pause. Inventory which additional operational controls are backed by real configuration before extending the typed API. Keep gateway credentials in runtime configuration.
 
-Start P11-05 with event and period definitions. Use capture timestamps for collected amounts, and separate card captures from confirmed offline payments. The refund row currently stores its creation time. Verify the source of successful-refund timestamps before reporting refunded cash by period. Use the first qualifying booking event for funnel steps and define the cohort and as-of boundary before computing rates.
+P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define provider response and support SLA measures against persisted action times and versioned targets. P11-07 can proceed independently with real job health and bounded audit views. Exports, production query plans and broader metrics acceptance remain open.
 
 P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].
