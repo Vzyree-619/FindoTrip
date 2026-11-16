@@ -30,6 +30,7 @@ export default [
   route("admin/reports", "routes/admin-reports.tsx"),
   route("admin/reports/export", "routes/admin-report-export.ts"),
   route("admin/audit", "routes/admin-audit.tsx"),
+  route("admin/requests", "routes/admin-request-diagnostics.tsx"),
   route("admin/operations", "routes/admin-operations.tsx"),
   route("admin/settings", "routes/platform-settings.tsx"),
   route("announcements", "routes/announcements.tsx", { id: "announcements" }),

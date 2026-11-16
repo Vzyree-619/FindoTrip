@@ -740,6 +740,36 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /booking holds resumed/);
+        const diagnosticPath = "/admin/requests";
+        assert.equal((await fetch(webOrigin + diagnosticPath)).status, 401);
+        const invalidRequest = await fetch(
+          apiOrigin +
+            "/api/v1/admin/requests/private-invalid-id?value=private-test-query",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(invalidRequest.status, 422);
+        const failedRequestId = invalidRequest.headers.get("x-request-id");
+        assert.ok(failedRequestId);
+        await assert.rejects(
+          guest.adminRequestDiagnostic(failedRequestId),
+          (e) => e.status === 403,
+        );
+        await assert.rejects(
+          admin.adminRequestDiagnostic(randomUUID()),
+          (e) => e.status === 404,
+        );
+        const diagnostic = (await admin.adminRequestDiagnostic(failedRequestId))
+          .data;
+        assert.equal(diagnostic.request_id, failedRequestId);
+        assert.equal(diagnostic.route, "/api/v1/admin/requests/{id}");
+        assert.equal(diagnostic.status, 422);
+        assert.equal(diagnostic.method, "GET");
+        assert(!JSON.stringify(diagnostic).includes("private-"));
+        r = await fetch(webOrigin + diagnosticPath + "?id=" + failedRequestId, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /HTTP status/);
         const providerBookings = await native.bookings("provider=true");
         assert.equal(providerBookings.data[0].id, bookingId);
         r = await form(

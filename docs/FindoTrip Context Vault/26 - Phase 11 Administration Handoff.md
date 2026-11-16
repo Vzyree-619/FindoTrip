@@ -47,9 +47,11 @@ Account management, listing moderation, and the booking queue and calendar are v
 ## Operations
 
 - Open `/admin/operations` to see recorded worker outcomes and the count of booking notifications due for delivery. The worker writes observation timestamps after each tick. An observation older than 45 seconds is marked stale.
-- The job table describes background work across worker instances. A successful tick may have an empty queue or a disabled integration. Request diagnostics and external infrastructure monitoring remain open.
+- The job table describes background work across worker instances. A successful tick may have an empty queue or a disabled integration. External infrastructure monitoring remains open.
 
 - Open `/admin/audit` to filter selected account, listing, and setting changes by category and exact subject ID. Results show actor, subject, action, and time, with up to 50 records per page. The aggregate view omits free-form audit details.
+
+- Open `/admin/requests` to look up a server-generated request ID. The API process keeps its latest 256 validation and server errors in memory. The view shows the matched route template, method, status, elapsed time, and observation time. Restarting the API clears its history.
 
 ## Verification
 
@@ -69,10 +71,12 @@ CSV export and worker health passed all 67 local checks. Both web journeys verif
 
 The audit history update passed all 67 local checks on schema 14. Both web journeys verified administrator access, subject and category filters, cursor ordering, and exclusion of free-form details. Backend commit `9902bdab2df17980a6fcece2d5a2ce6fb0effba9`.
 
+Request diagnostics passed all 67 local checks on schema 14. Both web journeys verified staff-only lookup by request ID, a missing ID, and removal of submitted path and query values. Backend commit `e85334a4cf6e6595c4b4e07a6e80ee6468d9295e`.
+
 ## Resume
 
 P11-02 and P11-03 are complete locally. P11-04 has a verified booking pause. Inventory which additional operational controls are backed by real configuration before extending the typed API. Keep gateway credentials in runtime configuration.
 
-P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define provider response and support SLA measures against persisted action times and versioned targets. P11-07 has worker health and bounded audit history. Request diagnostics can build on the existing request IDs and structured HTTP logs. Production query plans and broader metrics acceptance remain open.
+P11-05 and P11-06 have a verified first report. Next define occupancy and seat utilization against service-date capacity and establish what history can be reconstructed before reporting it. Define provider response and support SLA measures against persisted action times and versioned targets. P11-07 has worker health and bounded audit history. Request diagnostics cover recent failures in the current API process. Shared lookup across replicas would need a common observability store. Production query plans and broader metrics acceptance remain open.
 
 P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].

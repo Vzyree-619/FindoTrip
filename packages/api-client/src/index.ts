@@ -515,6 +515,17 @@ function isAdminAudit(v: unknown): v is Schemas["AuditResponse"] {
     )
   );
 }
+function isDiagnostic(v: unknown): v is Schemas["DiagnosticResponse"] {
+  return (
+    envelope(v) &&
+    typeof v.data.request_id === "string" &&
+    typeof v.data.method === "string" &&
+    (v.data.route == null || typeof v.data.route === "string") &&
+    Number.isInteger(v.data.status) &&
+    Number.isInteger(v.data.elapsed_ms) &&
+    typeof v.data.observed_at === "string"
+  );
+}
 function isAdminOperations(v: unknown): v is Schemas["OperationsResponse"] {
   return (
     envelope(v) &&
@@ -966,6 +977,8 @@ export function createApiClient(options: {
       ),
     adminAudit: (query = "") =>
       request(`/api/v1/admin/audit${query ? `?${query}` : ""}`, isAdminAudit),
+    adminRequestDiagnostic: (id: string) =>
+      request(`/api/v1/admin/requests/${encodeURIComponent(id)}`, isDiagnostic),
     adminOperations: () =>
       request("/api/v1/admin/operations", isAdminOperations),
     adminReport: (from: string, to: string) =>
