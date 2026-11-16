@@ -53,7 +53,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     if (mode.startsWith("/manage") || mode === "/listing-review") {
       user = (await client.me()).data;
       if (mode === "/listing-review") {
-        page = (await client.adminListings(url.searchParams.toString())).data;
+        const filters = new URLSearchParams(url.searchParams);
+        if (!filters.get("featured")) filters.delete("featured");
+        page = (await client.adminListings(filters.toString())).data;
       } else {
         media = (await client.media()).data;
         if (params.id) listing = (await client.ownedListing(params.id)).data;
@@ -110,6 +112,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 class InvalidPrice extends Error {}
 function publicFilters(params: URLSearchParams) {
   const filters = new URLSearchParams(params);
+  if (!filters.get("featured")) filters.delete("featured");
   for (const k of ["min_price", "max_price"]) {
     const value = filters.get(k);
     if (value) filters.set(k, cents(value));
@@ -224,7 +227,16 @@ export async function action({ request, params }: ActionFunctionArgs) {
       if (
         !(
           review
-            ? ["approved", "changes_requested", "rejected"]
+            ? [
+                "approved",
+                "changes_requested",
+                "rejected",
+                "publish",
+                "unpublish",
+                "feature",
+                "unfeature",
+                "archive",
+              ]
             : ["submit", "publish", "unpublish", "archive"]
         ).includes(action)
       )
@@ -275,7 +287,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return redirect(
       intent === "save"
         ? `/manage/${result.data!.id}`
-        : new URL(request.url).pathname,
+        : new URL(request.url).pathname + new URL(request.url).search,
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
@@ -327,6 +339,7 @@ function Cards({ items }: { items: Listing[] }) {
           <div className="p-5">
             <p className="eyebrow">
               {l.kind} · {l.city}
+              {l.featured && " · Featured"}
             </p>
             <h2 className="my-3 text-xl font-semibold">
               <Link to={`/listings/${l.id}`}>{l.title}</Link>
@@ -411,7 +424,7 @@ function Select({
       <select name={name} defaultValue={value ?? options[0]}>
         {options.map((o) => (
           <option key={o} value={o}>
-            {o.replaceAll("_", " ")}
+            {o ? o.replaceAll("_", " ") : "Any"}
           </option>
         ))}
       </select>
@@ -428,9 +441,17 @@ function Transition({
   review?: boolean;
 }) {
   const actions = review
-    ? l.status === "submitted"
-      ? ["approved", "changes_requested", "rejected"]
-      : []
+    ? [
+        ...(l.status === "submitted"
+          ? ["approved", "changes_requested", "rejected"]
+          : []),
+        ...(l.published
+          ? ["unpublish", l.featured ? "unfeature" : "feature"]
+          : l.status === "approved"
+            ? ["publish"]
+            : []),
+        ...(l.status !== "archived" ? ["archive"] : []),
+      ]
     : l.status === "archived"
       ? []
       : l.status === "approved"
@@ -438,21 +459,50 @@ function Transition({
         : l.status === "submitted"
           ? ["archive"]
           : ["submit", "archive"];
+  if (actions.length === 0) return null;
   return (
     <Form method="post" className="account-form">
       <input type="hidden" name="intent" value="transition" />
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="id" value={l.id} />
       <input type="hidden" name="revision" value={l.revision} />
-      {review && actions.length > 0 && (
-        <Field name="reason" label="Review reason" />
-      )}
+      {review && <Field name="reason" label="Reason for change" />}
       {actions.map((a) => (
         <button key={a} name="action" value={a}>
-          {a.replaceAll("_", " ")}
+          {review && a === "unpublish"
+            ? "Unpublish and request changes"
+            : a.replaceAll("_", " ")}
         </button>
       ))}
     </Form>
+  );
+}
+function ListingHistory({ l }: { l: Listing }) {
+  return (
+    <details>
+      <summary>Decision history</summary>
+      {l.history.length === 0 && <p>No recorded actions.</p>}
+      <ol className="space-y-2">
+        {l.history.map((event, i) => {
+          if (!event || typeof event !== "object" || !("action" in event))
+            return null;
+          return (
+            <li key={i}>
+              {String(event.action).replaceAll("_", " ")}
+              {"reason" in event && event.reason
+                ? `: ${String(event.reason)}`
+                : ""}
+              {"at" in event && typeof event.at === "string" && (
+                <>
+                  {" "}
+                  · <time dateTime={event.at}>{event.at.slice(0, 10)}</time>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </details>
   );
 }
 function Upload({ csrf }: { csrf: string }) {
@@ -854,13 +904,13 @@ function Editor({
     </>
   );
 }
-function Detail({ l }: { l: Listing }) {
+function Detail({ l, embedded = false }: { l: Listing; embedded?: boolean }) {
   return (
     <>
       <p className="eyebrow">
         {l.kind} · {l.city}, {l.country}
       </p>
-      <h1 className="my-5 text-4xl font-semibold">{l.title}</h1>
+      {!embedded && <h1 className="my-5 text-4xl font-semibold">{l.title}</h1>}
       <div className="mb-8 grid gap-3 md:grid-cols-3">
         {l.media_ids.map((id) => (
           <a href={`/api/v1/media/${id}`} key={id}>
@@ -1033,22 +1083,7 @@ export default function Catalog() {
                       {listing.published ? "Published" : "Not public"}
                     </p>
                     <Transition l={listing} csrf={csrf} />
-                    <details>
-                      <summary>Decision history</summary>
-                      {listing.history.map((h, i) => (
-                        <p key={i}>
-                          {typeof h === "object" && h !== null && "action" in h
-                            ? String(h.action).replaceAll("_", " ")
-                            : "Change recorded"}
-                          {typeof h === "object" &&
-                          h !== null &&
-                          "reason" in h &&
-                          h.reason
-                            ? `: ${String(h.reason)}`
-                            : ""}
-                        </p>
-                      ))}
-                    </details>
+                    <ListingHistory l={listing} />
                   </section>
                 )}
                 {(!listing ||
@@ -1078,7 +1113,52 @@ export default function Catalog() {
                       </Link>
                     ))}
                 </div>
-                {page.items.length === 0 && <p>No listings yet.</p>}
+                {review && (
+                  <Form
+                    method="get"
+                    className="account-card mb-6 grid gap-4 md:grid-cols-4"
+                  >
+                    <Field
+                      name="q"
+                      label="Search listings"
+                      value={query.q}
+                      required={false}
+                    />
+                    <Select
+                      name="kind"
+                      label="Service"
+                      value={query.kind}
+                      options={["", "property", "vehicle", "tour"]}
+                    />
+                    <Select
+                      name="status"
+                      label="Review status"
+                      value={query.status}
+                      options={[
+                        "",
+                        "draft",
+                        "submitted",
+                        "changes_requested",
+                        "rejected",
+                        "approved",
+                        "archived",
+                      ]}
+                    />
+                    <label className="field">
+                      Featured status
+                      <select
+                        name="featured"
+                        defaultValue={query.featured ?? ""}
+                      >
+                        <option value="">Any</option>
+                        <option value="true">Featured</option>
+                        <option value="false">Unfeatured</option>
+                      </select>
+                    </label>
+                    <button>Apply filters</button>
+                  </Form>
+                )}
+                {page.items.length === 0 && <p>No matching listings.</p>}
                 <div className="grid gap-5 md:grid-cols-2">
                   {page.items.map((l) => (
                     <section key={l.id} className="account-card">
@@ -1091,6 +1171,9 @@ export default function Catalog() {
                       </Link>
                       <p>
                         {l.kind} · {l.status} · Revision {l.revision}
+                        {review &&
+                          (l.published ? " · Published" : " · Not public")}
+                        {review && l.featured && " · Featured"}
                       </p>
                       {manage ? (
                         <div className="flex flex-wrap gap-4">
@@ -1106,7 +1189,7 @@ export default function Catalog() {
                         </div>
                       ) : (
                         <>
-                          <Detail l={l} />
+                          <Detail l={l} embedded />
                           {l.vehicle?.credential_media_id && (
                             <a
                               className="underline"
@@ -1115,6 +1198,7 @@ export default function Catalog() {
                               Review private credential document
                             </a>
                           )}
+                          <ListingHistory l={l} />
                           <Transition l={l} csrf={csrf} review />
                         </>
                       )}
@@ -1128,6 +1212,9 @@ export default function Catalog() {
                   method="get"
                   className="account-card mb-8 grid gap-4 md:grid-cols-4"
                 >
+                  {query.featured === "true" && (
+                    <input type="hidden" name="featured" value="true" />
+                  )}
                   <Field
                     name="q"
                     label="Search"
@@ -1189,6 +1276,16 @@ export default function Catalog() {
                     Search
                   </button>
                 </Form>
+                <p className="mb-5">
+                  <Link
+                    className="underline"
+                    to={query.featured ? "/catalog" : "/catalog?featured=true"}
+                  >
+                    {query.featured
+                      ? "Browse all listings"
+                      : "Browse featured listings"}
+                  </Link>
+                </p>
                 <p className="mb-5">
                   {page.total} published listings · Base rates shown. Check
                   dates for current availability and a complete quote.

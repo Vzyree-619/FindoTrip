@@ -1,0 +1,17 @@
+{
+  "phase": 11,
+  "completed_task": "P11-03",
+  "partial_task": "P11-02 listing moderation, independent room controls open",
+  "schema_version": 12,
+  "backend_commit": "0ad718464715b15d4ca416854fdcedd9ce4ac6d5",
+  "backend_tests": 47,
+  "frontend_tests": 20,
+  "total_passed": 67,
+  "coverage": [
+    "Default and isolated PostgreSQL Rust suites and strict Clippy",
+    "Frontend unit, proxy and development and production full-stack acceptance",
+    "Listing featuring, moderation, preserved booking references and protected calendar",
+    "Existing local schema upgraded to 12"
+  ],
+  "next": "Finish P11-02 independent room administration and continue with P11-04 typed settings"
+}

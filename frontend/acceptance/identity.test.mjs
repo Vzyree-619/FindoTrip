@@ -1022,6 +1022,20 @@ for (const mode of ["development", "production"]) {
           ),
         );
         await assert.rejects(guest.adminBookings(), (e) => e.status === 403);
+        const calendarRoute =
+          "/admin/bookings/calendar?kind=tour&status=confirmed&week=" +
+          new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Karachi" }).format(
+            new Date(input.start),
+          );
+        r = await fetch(webOrigin + calendarRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        const calendarBody = await r.text();
+        assert.match(calendarBody, /Administrator booking calendar/);
+        assert.match(calendarBody, /Next week/);
+        assert(calendarBody.includes(`/bookings/${bookingId}`));
+        assert.equal((await fetch(webOrigin + calendarRoute)).status, 401);
         const announcementPath = "/announcements";
         r = await form(
           announcementPath,
@@ -1182,6 +1196,66 @@ for (const mode of ["development", "production"]) {
           publicApi.listing(listingId),
           (e) => e.status === 404,
         );
+        const adminListingRoute = "/listing-review?kind=tour&status=approved";
+        const moderate = (action) =>
+          form(
+            adminListingRoute,
+            {
+              intent: "transition",
+              csrf: adminCsrf,
+              id: listingId,
+              revision: "1",
+              action,
+              reason: "Acceptance moderation fixture",
+            },
+            adminCookies,
+          );
+        await assert.rejects(
+          native.reviewListing(listingId, {
+            expected_revision: 1,
+            action: "publish",
+            reason: "Unauthorized test",
+          }),
+          (e) => e.status === 403,
+        );
+        r = await moderate("publish");
+        assert.equal(r.status, 302);
+        assert.equal(r.headers.get("location"), adminListingRoute);
+        assert.equal((await moderate("feature")).status, 302);
+        assert.equal((await publicApi.listing(listingId)).data.featured, true);
+        assert.equal(
+          (await publicApi.catalog("featured=true")).data.items[0].id,
+          listingId,
+        );
+        r = await fetch(webOrigin + "/listing-review?featured=true", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Acceptance moderation fixture/);
+        assert.equal((await moderate("unfeature")).status, 302);
+        assert.equal((await publicApi.catalog("featured=true")).data.total, 0);
+        assert.equal((await moderate("feature")).status, 302);
+        assert.equal((await moderate("unpublish")).status, 302);
+        await assert.rejects(
+          publicApi.listing(listingId),
+          (e) => e.status === 404,
+        );
+        const moderated = (await native.ownedListing(listingId)).data;
+        assert.equal(moderated.featured, false);
+        assert.equal(moderated.status, "changes_requested");
+        await assert.rejects(
+          native.listingAction(listingId, {
+            expected_revision: 1,
+            action: "publish",
+          }),
+          (e) => e.status === 409,
+        );
+        assert.equal((await moderate("archive")).status, 302);
+        assert.equal(
+          (await native.ownedListing(listingId)).data.status,
+          "archived",
+        );
+        assert.equal((await guest.booking(bookingId)).data.id, bookingId);
         // An installed native client can rotate without any browser Origin/cookie state.
         tokens = (await publicApi.mobileRefresh(tokens.refresh_token)).data;
         assert.equal((await native.me()).data.email, email);

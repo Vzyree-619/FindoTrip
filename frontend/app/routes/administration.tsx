@@ -60,11 +60,41 @@ const date = new Intl.DateTimeFormat("en-PK", {
   timeStyle: "short",
 });
 
+const pakistanDay = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Karachi",
+});
+const calendarLabel = new Intl.DateTimeFormat("en-PK", {
+  timeZone: "UTC",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+const atMidnight = (day: string) => `${day}T00:00:00+05:00`;
+function shiftDay(day: string, amount: number) {
+  const utc = new Date(`${day}T00:00:00Z`);
+  utc.setUTCDate(utc.getUTCDate() + amount);
+  return utc.toISOString().slice(0, 10);
+}
+function validDay(day: string) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day) || day >= "9999-01-01")
+    return false;
+  const value = new Date(`${day}T00:00:00Z`);
+  return (
+    Number.isFinite(value.valueOf()) && value.toISOString().slice(0, 10) === day
+  );
+}
+
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const booking = isBooking(request),
-    q = new URL(request.url).searchParams;
+    url = new URL(request.url),
+    q = url.searchParams;
+  const calendar = url.pathname === "/admin/bookings/calendar";
+  const week = calendar
+    ? q.get("week") || pakistanDay.format(new Date())
+    : null;
   const base = {
     booking,
+    week,
     csrf: csrfCookie(request),
     filters: Object.fromEntries(q),
     accounts: [] as S["Account"][],
@@ -77,11 +107,21 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     const forwarded = new URLSearchParams(q);
     for (const key of [...forwarded.keys()])
       if (!forwarded.get(key)) forwarded.delete(key);
+    if (week) {
+      if (!validDay(week))
+        return data(
+          { ...base, error: "Choose a valid calendar date." },
+          { status: 422 },
+        );
+      forwarded.delete("week");
+      forwarded.set("from", week);
+      forwarded.set("to", shiftDay(week, 7));
+    }
     if (booking) {
       for (const k of ["from", "to"]) {
         const value = forwarded.get(k);
         if (value && /^\d{4}-\d{2}-\d{2}$/.test(value))
-          forwarded.set(k, `${value}T00:00:00+05:00`);
+          forwarded.set(k, atMidnight(value));
       }
     }
     const r = await identityRequest(
@@ -183,9 +223,102 @@ function Filter({
 const options = (values: string[]) =>
   Object.fromEntries(values.map((s) => [s, s.replaceAll("_", " ")]));
 
+function BookingList({ bookings }: { bookings: S["AdminBooking"][] }) {
+  return (
+    <ul className="space-y-4">
+      {bookings.map((b) => (
+        <li key={b.id}>
+          <Link className="underline font-semibold" to={`/bookings/${b.id}`}>
+            {b.title}
+          </Link>
+          <p>
+            {b.kind} · {b.status.replaceAll("_", " ")}
+          </p>
+          <p>
+            {date.format(new Date(b.service_start))} to{" "}
+            {date.format(new Date(b.service_end))} PKT
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function BookingCalendar({
+  bookings,
+  week,
+  filters,
+}: {
+  bookings: S["AdminBooking"][];
+  week: string;
+  filters: Record<string, string>;
+}) {
+  const weekLink = (day: string) => {
+    const q = new URLSearchParams(filters);
+    q.delete("before");
+    q.set("week", day);
+    return `?${q}`;
+  };
+  return (
+    <>
+      <nav className="flex justify-between gap-4" aria-label="Calendar weeks">
+        {validDay(shiftDay(week, -7)) && (
+          <Link className="underline" to={weekLink(shiftDay(week, -7))}>
+            Previous week
+          </Link>
+        )}
+        {validDay(shiftDay(week, 7)) && (
+          <Link className="underline" to={weekLink(shiftDay(week, 7))}>
+            Next week
+          </Link>
+        )}
+      </nav>
+      <div className="grid gap-3 md:grid-cols-2">
+        {Array.from({ length: 7 }, (_, i) => {
+          const day = shiftDay(week, i);
+          const from = Date.parse(atMidnight(day));
+          const to = Date.parse(atMidnight(shiftDay(day, 1)));
+          const entries = bookings.filter(
+            (b) =>
+              Date.parse(b.service_start) < to &&
+              Date.parse(b.service_end) > from,
+          );
+          return (
+            <section
+              key={day}
+              className="rounded-md border p-3"
+              aria-labelledby={`calendar-${day}`}
+            >
+              <h2 id={`calendar-${day}`} className="mb-2 font-semibold">
+                <time dateTime={day}>
+                  {calendarLabel.format(new Date(`${day}T00:00:00Z`))}
+                </time>
+              </h2>
+              {entries.length ? (
+                <BookingList bookings={entries} />
+              ) : (
+                <p>No bookings on this page.</p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export default function Administration() {
-  const { booking, csrf, filters, accounts, bookings, detail, error, signIn } =
-    useLoaderData<typeof loader>();
+  const {
+    booking,
+    week,
+    csrf,
+    filters,
+    accounts,
+    bookings,
+    detail,
+    error,
+    signIn,
+  } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const record = detail?.account;
@@ -202,7 +335,11 @@ export default function Administration() {
   const items = booking ? bookings : accounts;
   const older =
     items.length === 50
-      ? new URLSearchParams({ ...filters, before: items.at(-1)!.id }).toString()
+      ? new URLSearchParams({
+          ...filters,
+          ...(week ? { week } : {}),
+          before: items.at(-1)!.id,
+        }).toString()
       : null;
   return (
     <main id="main" className="mx-auto max-w-5xl space-y-5 px-6 py-8">
@@ -212,6 +349,9 @@ export default function Administration() {
         </Link>
         <Link className="underline" to="/admin/bookings">
           Booking queue
+        </Link>
+        <Link className="underline" to="/admin/bookings/calendar">
+          Booking calendar
         </Link>
         <Link className="underline" to="/admin">
           Provider approvals
@@ -228,7 +368,11 @@ export default function Administration() {
       </nav>
       <h1 className="text-3xl font-semibold">
         {record?.display_name ??
-          (booking ? "Administrator booking queue" : "Administrator accounts")}
+          (week
+            ? "Administrator booking calendar"
+            : booking
+              ? "Administrator booking queue"
+              : "Administrator accounts")}
       </h1>
       {(error ?? result?.error) && (
         <p className="notice" role="alert">
@@ -257,14 +401,32 @@ export default function Administration() {
                   values={options(["property", "vehicle", "tour"])}
                   value={filters.kind}
                 />
-                <label className="field">
-                  Service window starts (Pakistan date)
-                  <input type="date" name="from" defaultValue={filters.from} />
-                </label>
-                <label className="field">
-                  Service window ends before (Pakistan date)
-                  <input type="date" name="to" defaultValue={filters.to} />
-                </label>
+                {week ? (
+                  <label className="field">
+                    First day of week (Pakistan date)
+                    <input
+                      type="date"
+                      name="week"
+                      defaultValue={week}
+                      required
+                    />
+                  </label>
+                ) : (
+                  <>
+                    <label className="field">
+                      Service window starts (Pakistan date)
+                      <input
+                        type="date"
+                        name="from"
+                        defaultValue={filters.from}
+                      />
+                    </label>
+                    <label className="field">
+                      Service window ends before (Pakistan date)
+                      <input type="date" name="to" defaultValue={filters.to} />
+                    </label>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -293,25 +455,15 @@ export default function Administration() {
               <p>No matching {booking ? "bookings" : "accounts"}.</p>
             )}
             {booking ? (
-              <ul className="space-y-4">
-                {bookings.map((b) => (
-                  <li key={b.id}>
-                    <Link
-                      className="underline font-semibold"
-                      to={`/bookings/${b.id}`}
-                    >
-                      {b.title}
-                    </Link>
-                    <p>
-                      {b.kind} · {b.status.replaceAll("_", " ")}
-                    </p>
-                    <p>
-                      {date.format(new Date(b.service_start))} to{" "}
-                      {date.format(new Date(b.service_end))} PKT
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              week ? (
+                <BookingCalendar
+                  week={week}
+                  bookings={bookings}
+                  filters={filters}
+                />
+              ) : (
+                <BookingList bookings={bookings} />
+              )
             ) : (
               <ul className="space-y-4">
                 {accounts.map((a) => (

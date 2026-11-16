@@ -157,6 +157,7 @@ function listingData(v: Record<string, unknown>) {
     ].every((k) => typeof v[k] === "string") &&
     typeof v.revision === "number" &&
     typeof v.published === "boolean" &&
+    typeof v.featured === "boolean" &&
     Array.isArray(v.amenities) &&
     Array.isArray(v.media_ids) &&
     Array.isArray(v.history) &&

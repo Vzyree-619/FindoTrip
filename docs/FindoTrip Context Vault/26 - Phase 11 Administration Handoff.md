@@ -7,7 +7,7 @@ tags: [findotrip, administration, rewrite]
 
 # Phase 11 Administration Handoff
 
-Account management is verified locally. The initial booking queue is live in the local preview. The Rust administration contract is available in the backend repository at `docs/administration-contract.md`.
+Account management, listing moderation, and the booking queue and calendar are verified locally. The Rust administration contract is available in the backend repository at `docs/administration-contract.md`.
 
 ## Accounts and provider approvals
 
@@ -19,8 +19,15 @@ Account management is verified locally. The initial booking queue is live in the
 ## Booking queue
 
 - Open `/admin/bookings` to filter stays, vehicles, and tours by effective status and overlapping service dates. Dates on the web use Pakistan time. The API accepts explicit RFC 3339 instants. The end date is exclusive.
-- Booking links reuse the existing booking detail and staff actions. The calendar grid remains open under P11-03.
-- Both screens use the shared versioned API and generated types. Native clients can use the same routes with an access token. No database migration was necessary.
+- Booking links reuse the existing booking detail and staff actions. Open `/admin/bookings/calendar` for seven consecutive days starting at a chosen Pakistan date. A booking appears on every day it overlaps. The view uses the queue's 50-result pages.
+- Both screens use the shared versioned API and generated types. Native clients can use the same routes with an access token.
+
+## Listing administration
+
+- Open `/listing-review` and filter by search text, service type, status, or featured state. The cards display existing property, room, vehicle and tour details and decision history.
+- Staff can publish an approved revision, feature or unfeature a published listing, send a listing back for changes, or archive it. Staff actions require a reason and enforce the listing revision. Unpublication clears featuring and requires review before republication. Archived listings retain historical room and booking references.
+- Open `/catalog?featured=true` to see featured listings that satisfy the normal publication rules. Existing records default to unfeatured under schema 12.
+- Independent room administration remains open under P11-02. Provider room editing continues to use the allocation guards.
 
 ## Verification
 
@@ -28,6 +35,8 @@ Account management is verified locally. The initial booking queue is live in the
 
 Backend commit `3666282fe0a5b290c23844e05f05af0619a20e13`. Frontend changes and this handoff are committed together. See `Inventories/phase-11-admin-checks.json` for the verification record.
 
+The listing and calendar update passed 67 local checks, including fresh PostgreSQL schemas and both web journeys. The local upgrade reached schema 12. Acceptance exercised denied listing mutations, moderation and public featuring, preservation of existing bookings after archival, and a filtered calendar visible only to staff. Backend commit `0ad718464715b15d4ca416854fdcedd9ce4ac6d5`. See `Inventories/phase-11-listing-calendar-checks.json`.
+
 ## Resume
 
-Start P11-02 by mapping what the existing listing review and publication workflows already cover before adding administrator controls. Finish the booking calendar under P11-03 and continue through typed settings and reporting. P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].
+Finish independent room administration under P11-02. P11-04 should start from settings that drive existing backend behavior and keep credentials in runtime configuration. Then continue into reporting. P10-05 through P10-09 remain open in [[25 - Phase 10 Support Handoff]]. A real Stripe sandbox capture and refund remain open in [[22 - Phase 7 Finance Report]].

@@ -1521,6 +1521,7 @@ export interface components {
             amenity?: string | null;
             city?: string | null;
             currency?: string | null;
+            featured?: boolean | null;
             kind?: string | null;
             max_price?: string | null;
             min_price?: string | null;
@@ -1533,6 +1534,7 @@ export interface components {
             provider_id?: string | null;
             q?: string | null;
             sort?: string | null;
+            status?: string | null;
         };
         Command: {
             /** @enum {string} */
@@ -1832,6 +1834,7 @@ export interface components {
             country: string;
             currency: string;
             description: string;
+            featured: boolean;
             history: unknown[];
             id: string;
             kind: string;
@@ -2777,7 +2780,14 @@ export interface operations {
     };
     review_queue: {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string;
+                status?: string;
+                featured?: boolean;
+                kind?: string;
+                page?: number;
+                per_page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4115,6 +4125,7 @@ export interface operations {
     catalog: {
         parameters: {
             query?: {
+                featured?: boolean;
                 provider_id?: string;
                 q?: string;
                 city?: string;
