@@ -16,9 +16,9 @@
 
 ## Public discovery
 
-- `/sitemap.xml` lists the home, date search, About, Help, and Accessibility pages. Absolute URLs come from the configured `WEB_PUBLIC_ORIGIN`.
+- `/sitemap.xml` indexes `/sitemap-pages.xml` and pages of `/sitemap-listings.xml`. The fixed pages include home, date search, About, Help, and Accessibility. Absolute URLs come from `WEB_PUBLIC_ORIGIN`.
 - `/robots.txt` advertises the sitemap and excludes account, booking, and operations paths from crawler access. Existing access checks continue to govern requests.
-- The sitemap covers fixed public entry pages. Per-listing sitemap entries remain open. Protocol references are [Sitemaps](https://www.sitemaps.org/protocol.html) and [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309).
+- Listing sitemaps use the published public catalog with up to 50 entries per page. Each request reflects current publication state subject to the five-minute cache. Catalog errors return 503. Invalid or empty listing pages return 404. Protocol references are [Sitemaps](https://www.sitemaps.org/protocol.html) and [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309).
 
 ## Phase 13 coverage carried forward
 
@@ -35,3 +35,5 @@ Twenty frontend checks passed, including development and production proxy checks
 All 20 frontend checks passed for the public information pages. Both full-stack acceptance journeys verified that the three routes render for signed-out visitors, with a main landmark, descriptive metadata, valid workflow links, and footer navigation. The local preview returned 200 for each route. A keyboard and assistive technology review remains part of Phase 13.
 
 The public discovery update passed all 20 frontend checks, with both web acceptance journeys rerun on the final build. The local sitemap parsed as XML and all five targets returned 200. Acceptance verified content types, the configured origin despite an untrusted forwarded host, and crawler rules for booking and admin paths.
+
+The listing sitemap update passed all 20 frontend checks. Both web acceptance journeys verified that the index gains a listing sitemap when a listing is published and that an unpublished listing disappears from the generated output. The local preview served the sitemap index. No Rust change or database migration was needed.

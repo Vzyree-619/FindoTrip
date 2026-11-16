@@ -4,9 +4,12 @@ export default [
   ...["about", "help", "accessibility"].map((path) =>
     route(path, "routes/public-information.tsx", { id: path }),
   ),
-  ...["sitemap.xml", "robots.txt"].map((path) =>
-    route(path, "routes/crawler-discovery.ts", { id: path }),
-  ),
+  ...[
+    "sitemap.xml",
+    "sitemap-pages.xml",
+    "sitemap-listings.xml",
+    "robots.txt",
+  ].map((path) => route(path, "routes/crawler-discovery.ts", { id: path })),
   route("status", "routes/_index.tsx"),
   ...[
     "bookings",

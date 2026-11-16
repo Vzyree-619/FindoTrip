@@ -183,7 +183,19 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(sitemap.status, 200);
         assert.match(sitemap.headers.get("content-type"), /^application\/xml/);
-        const locations = (await sitemap.text()).match(/<loc>[^<]+<\/loc>/g);
+        const indexXml = await sitemap.text();
+        assert(
+          indexXml.includes("<loc>" + webOrigin + "/sitemap-pages.xml</loc>"),
+        );
+        assert(!indexXml.includes("untrusted.example"));
+        assert(!indexXml.includes("sitemap-listings.xml"));
+        const pages = await fetch(webOrigin + "/sitemap-pages.xml");
+        assert.equal(pages.status, 200);
+        assert.equal(
+          (await fetch(webOrigin + "/sitemap-listings.xml?page=0")).status,
+          404,
+        );
+        const locations = (await pages.text()).match(/<loc>[^<]+<\/loc>/g);
         assert.deepEqual(
           locations,
           ["/", "/date-search", "/about", "/help", "/accessibility"].map(
@@ -483,6 +495,18 @@ for (const mode of ["development", "production"]) {
         r = await fetch(webOrigin + "/listings/" + listingId);
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Meeting point/);
+        const sitemapIndex = await (
+          await fetch(webOrigin + "/sitemap.xml")
+        ).text();
+        const listingSitemap = webOrigin + "/sitemap-listings.xml?page=1";
+        assert(sitemapIndex.includes("<loc>" + listingSitemap + "</loc>"));
+        const listingXml = await (await fetch(listingSitemap)).text();
+        assert(
+          listingXml.includes(
+            "<loc>" + webOrigin + "/listings/" + listingId + "</loc>",
+          ),
+        );
+
         r = await fetch(
           webOrigin + "/api/v1/media/" + image.id + "?variant=thumbnail",
         );
@@ -1625,6 +1649,8 @@ for (const mode of ["development", "production"]) {
           publicApi.listing(listingId),
           (e) => e.status === 404,
         );
+        const hiddenSitemap = await fetch(listingSitemap);
+        assert.equal(hiddenSitemap.status, 404);
         const moderated = (await native.ownedListing(listingId)).data;
         assert.equal(moderated.featured, false);
         assert.equal(moderated.status, "changes_requested");
