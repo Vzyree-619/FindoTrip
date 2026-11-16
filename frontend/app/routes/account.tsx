@@ -671,6 +671,9 @@ export default function Account() {
                   <Link className="underline" to="/admin/operations">
                     Operations
                   </Link>
+                  <Link className="underline" to="/admin/inquiries">
+                    Inquiry queue
+                  </Link>
                   <Link className="underline" to="/admin/careers">
                     Job postings
                   </Link>

@@ -382,6 +382,75 @@ for (const mode of ["development", "production"]) {
           .find((c) => c.startsWith("findotrip_csrf="))
           .split(";")[0]
           .split("=")[1];
+        const inquiryId = randomUUID();
+        const inquiryFields = {
+          id: inquiryId,
+          category: "partnership",
+          email: "partner@example.test",
+          message: "Acceptance partner inquiry for the staff queue.",
+        };
+        assert.equal((await fetch(webOrigin + "/contact")).status, 200);
+        assert.equal((await fetch(webOrigin + "/admin/inquiries")).status, 401);
+        assert.equal(
+          (
+            await fetch(webOrigin + "/admin/inquiries", {
+              headers: { Cookie: cookies },
+            })
+          ).status,
+          403,
+        );
+        assert.equal(
+          (await form("/contact", { ...inquiryFields, category: "invalid" }))
+            .status,
+          422,
+        );
+        const submitted = await form("/contact", inquiryFields);
+        assert.equal(submitted.status, 200);
+        assert((await submitted.text()).includes(inquiryId));
+        assert.equal((await form("/contact", inquiryFields)).status, 200);
+        assert.equal(
+          (
+            await form("/contact", {
+              ...inquiryFields,
+              message: "Different content on the same ID.",
+            })
+          ).status,
+          409,
+        );
+        const inbox = await fetch(webOrigin + "/admin/inquiries", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(inbox.status, 200);
+        assert.equal(
+          (await inbox.text()).split(">" + inquiryFields.message + "</p>")
+            .length - 1,
+          1,
+        );
+        assert.equal(
+          (
+            await form(
+              "/admin/inquiries",
+              { id: inquiryId, csrf: adminCsrf, status: "closed" },
+              adminCookies,
+            )
+          ).status,
+          303,
+        );
+        const closed = await fetch(
+          webOrigin + "/admin/inquiries?status=closed",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert((await closed.text()).includes(inquiryFields.message));
+        assert.equal(
+          (
+            await form(
+              "/admin/inquiries?status=closed",
+              { id: inquiryId, csrf: adminCsrf, status: "new" },
+              adminCookies,
+            )
+          ).status,
+          303,
+        );
         const careers = "/careers";
         const jobsAdmin = "/admin/careers";
         assert.equal((await fetch(webOrigin + jobsAdmin)).status, 401);

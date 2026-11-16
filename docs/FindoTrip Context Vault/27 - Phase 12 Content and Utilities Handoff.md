@@ -27,13 +27,20 @@
 - Applicants follow an external HTTPS link. FindoTrip records job postings and makes no claim about application totals.
 - Schema 15 adds the careers table. See `docs/careers-contract.md` in the Rust repository.
 
+## Inquiries
+
+- `/contact` accepts general questions, feedback, partnership requests, and site issues. A receipt means the inquiry was saved for staff review.
+- `/admin/inquiries` lists new and closed inquiries. Administrators can close or reopen records. The backend records status changes and actors.
+- The backend uses per-address and global limits. Identical submissions with the same ID share a receipt. The public receipt excludes the email and message.
+- Schema 16 adds inquiries. The staff queue is the delivery destination for this slice. External email remains open.
+
 ## Phase 13 coverage carried forward
 
 The existing development and production web acceptance journeys cover the new download, including anonymous access, an unconfirmed hold, exact service timestamps, and access after cancellation. Full cross-persona acceptance, accessibility, external sandbox paths, and performance remain Phase 13 gates. See [[11 - Validation and Acceptance]].
 
 ## Resume
 
-Continue Phase 12 with P12-02 persisted inquiries and staff triage. The other content and integration tasks remain in the implementation plan. Remaining Phase 11 work stays tracked in [[26 - Phase 11 Administration Handoff]]. Phase 7 real gateway acceptance and Phase 10 support automation and SLA policies stay open.
+P12-02 has persisted inquiries and staff triage. External delivery remains open. Continue Phase 12 with the remaining public content and integrations. The other content and integration tasks remain in the implementation plan. Remaining Phase 11 work stays tracked in [[26 - Phase 11 Administration Handoff]]. Phase 7 real gateway acceptance and Phase 10 support automation and SLA policies stay open.
 
 ## Verification
 
@@ -46,3 +53,5 @@ The public discovery update passed all 20 frontend checks, with both web accepta
 The listing sitemap update passed all 20 frontend checks. Both web acceptance journeys verified that the index gains a listing sitemap when a listing is published and that an unpublished listing disappears from the generated output. The local preview served the sitemap index. No Rust change or database migration was needed.
 
 The careers workflow passed all 67 local checks on schema 15. Both web journeys verified administrator access, URL validation, draft visibility, publishing, expiry, stale revisions, and terminal archival. The local preview returned 200 for public careers and 401 for signed-out management. Backend commit `a0a4ad0`.
+
+The inquiry queue passed all 67 local checks on schema 16. Both web journeys verified anonymous submission, identical replay, changed-content conflict, denied queue access, and closing and reopening. The local preview returned 200 for contact and 401 for the signed-out queue. Backend commit `f9bf4c7`.

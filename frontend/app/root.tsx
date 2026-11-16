@@ -58,6 +58,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link to="/careers" className="underline">
               Careers
             </Link>
+            <Link to="/contact" className="underline">
+              Contact
+            </Link>
             <Link to="/help" className="underline">
               Help
             </Link>
