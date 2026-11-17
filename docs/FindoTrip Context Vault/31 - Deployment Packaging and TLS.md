@@ -15,3 +15,5 @@ The Compose smoke script now includes registration, captured email verification,
 The Compose rehearsal now assigns shutdown budgets to API, worker and web based on their stream and job lifetimes. Its smoke script restarts all three and verifies the pre-restart session afterward. Shell syntax, parsed shutdown values, and a simulated restart/cleanup path passed. Docker execution remains pending.
 
 Worker recovery now requires successful ticks after a database checkpoint taken before service restart. The local harness passed with six new observations and failed with five, with teardown on both paths. The actual container run remains pending.
+
+The rehearsal now submits logout with the session CSRF token after service recovery and requires the retained cookie to fail authentication. Shell syntax and simulated successful revocation and failed revocation paths passed. Actual Compose execution remains open.

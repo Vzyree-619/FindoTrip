@@ -123,3 +123,5 @@ Mail operations outcome reporting backend commit `a33f27d`. The schema-18 API no
 Deployment rehearsal follow-up adds explicit shutdown budgets and a session-persistence check after API, worker and web restarts. See [[31 - Deployment Packaging and TLS]]. The script passed its local simulation. The full Compose run needs a Docker host.
 
 The deployment smoke script now verifies fresh worker execution after restart using a database checkpoint. Simulated complete and incomplete worker recovery paths passed their expected assertions and cleanup. Resume with the Docker-host rehearsal or independent feature work from the implementation plan.
+
+Scheduled continuation added logout revocation to the deployment rehearsal after restart. The retained cookie must return 401. The simulated check rejects a retained session that still returns 200. Docker execution, external mail acceptance, and Phase 7 sandbox capture/refund remain open.

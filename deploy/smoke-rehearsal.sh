@@ -130,4 +130,20 @@ if ! "$worker_recovered"; then
   printf '%s\n' 'Six successful worker jobs were not observed after the restart checkpoint.' >&2
   exit 1
 fi
-printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in, worker health and session recovery after restart passed.'
+csrf=$(node - "$scratch/cookies" <<'JS'
+const jar = require("node:fs").readFileSync(process.argv[2], "utf8");
+const row = jar.split(/\r?\n/).map((line) => line.split("\t"))
+  .find((fields) => fields[5] === "findotrip_csrf");
+if (!row || !/^[0-9a-f]{64}$/.test(row[6])) process.exit(1);
+process.stdout.write(row[6]);
+JS
+)
+submit --cookie "$scratch/cookies" --data-urlencode intent=logout \
+  --data-urlencode "csrf=$csrf" "$origin/account" >/dev/null
+revoked=$(curl --max-time 5 --cacert "$ca" -sS --cookie "$scratch/cookies" \
+  --output "$scratch/revoked.json" --write-out '%{http_code}' "$origin/api/v1/me")
+if [[ "$revoked" != 401 ]]; then
+  printf '%s\n' 'The saved session still authenticates after logout.' >&2
+  exit 1
+fi
+printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in, worker recovery, session persistence and logout revocation passed.'

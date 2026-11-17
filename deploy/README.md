@@ -45,3 +45,5 @@ The two repository CI definitions build and smoke their own runtime images. The 
 The rehearsal gives the API 150 seconds to stop so its 120-second chat streams can drain, the worker 30 seconds for its bounded jobs, and Node 15 seconds for its ten-second shutdown deadline. The automated check restarts API, worker and web, then verifies the previously issued session still authenticates.
 
 After restart, the automated check requires six successful worker observations newer than a database timestamp taken before restart. Existing health rows cannot satisfy this check. The script allows 30 seconds for the worker to report those observations.
+
+The smoke check logs out with the session's CSRF token after restart and verifies that the saved session cookie receives 401 from the API. This checks server-side revocation even when a client retains the old cookie.
