@@ -397,7 +397,11 @@ export default function Chat() {
   const token = <input type="hidden" name="csrf" value={csrf} />;
   const latest = messages[0];
   return (
-    <main id="main" className="mx-auto max-w-6xl space-y-4 px-5 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl space-y-4 px-5 py-8"
+    >
       <Link className="underline" to="/bookings">
         Bookings
       </Link>

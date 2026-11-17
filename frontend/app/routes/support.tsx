@@ -213,7 +213,11 @@ export default function Support() {
   const { staff, csrf, list, thread, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-4 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-4 px-6 py-8"
+    >
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to="/chat">
           Booking messages

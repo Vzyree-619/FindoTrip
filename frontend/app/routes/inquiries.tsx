@@ -142,7 +142,11 @@ export default function Inquiries() {
   const busy = useNavigation().state === "submitting";
   const problem = error ?? result?.error;
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-6 px-6 py-10"
+    >
       <Link className="underline" to={staff ? "/admin" : "/"}>
         {staff ? "Administration" : "FindoTrip home"}
       </Link>

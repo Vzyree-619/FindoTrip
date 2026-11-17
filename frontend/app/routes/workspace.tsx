@@ -358,7 +358,11 @@ export default function WorkspacePage() {
   const actionError = result && "error" in result ? result.error : null;
   const succeeded = result && "success" in result && result.success;
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-4xl space-y-5 px-6 py-10"
+    >
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to="/catalog">
           Explore

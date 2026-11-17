@@ -457,7 +457,11 @@ export default function Tickets() {
   const path = webBase(staff);
   const token = <input type="hidden" name="csrf" value={csrf} />;
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-4xl space-y-5 px-6 py-8"
+    >
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to={path}>
           {staff ? "Staff queue" : "My tickets"}

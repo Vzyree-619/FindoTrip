@@ -100,7 +100,11 @@ export default function WeatherPage() {
   const { cities, city, weather, stale, error, query, places, searchEnabled } =
     useLoaderData<typeof loader>();
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-6 px-6 py-10"
+    >
       <Link className="underline" to="/tips">
         Travel tips
       </Link>

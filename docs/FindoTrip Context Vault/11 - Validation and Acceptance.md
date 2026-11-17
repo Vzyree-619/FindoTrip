@@ -112,3 +112,7 @@ Do not mark a phase complete while required tasks are silently replaced by stubs
 ## Booking calendar export regression
 
 The development and production web acceptance journeys verify anonymous and held-booking denial, an authorized download, UTC booking times, UTF-8 folding and text escaping, and denial after cancellation. The journeys use isolated PostgreSQL databases. See [[27 - Phase 12 Content and Utilities Handoff]].
+
+## Phase 13 keyboard navigation
+
+Headless Chrome at a 360px mobile viewport verified the first Tab reaches the visible skip link, Enter focuses the main landmark, and the next Tab enters the main content. Home, Weather, Currency, Privacy, and Contact passed without horizontal overflow. Development and production acceptance checks cover the focusable main landmark on the public information and travel routes. This is a focused keyboard check. Assistive technology, contrast, and authenticated flows remain open.

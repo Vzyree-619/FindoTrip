@@ -179,7 +179,8 @@ for (const mode of ["development", "production"]) {
           const html = await response.text();
           assert(html.includes(`>${heading}</h1>`));
           assert(html.includes('name="description"'));
-          assert(html.includes('id="main"'));
+          assert(html.includes('<main id="main" tabindex="-1"'));
+          assert(html.includes('href="#main"'));
           assert(html.includes(`href="${action}"`));
           assert(html.includes('aria-label="Site information"'));
         }

@@ -209,7 +209,11 @@ export const meta: MetaFunction = ({ location }) => {
 export default function PublicInformation() {
   const page = informationPage(useLocation().pathname);
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-6 px-6 py-10"
+    >
       <Link to="/" className="underline">
         FindoTrip home
       </Link>

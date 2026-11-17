@@ -1063,7 +1063,7 @@ export default function Catalog() {
       <header className="border-b bg-white">
         <Nav admin={user?.is_admin ?? false} />
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12">
         {error ? (
           <div role="alert" className="notice">
             {error}

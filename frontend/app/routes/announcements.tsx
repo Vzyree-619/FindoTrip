@@ -144,7 +144,11 @@ export default function Announcements() {
   const busy = useNavigation().state !== "idle";
   const token = <input type="hidden" name="csrf" value={csrf} />;
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-4xl space-y-5 px-6 py-8"
+    >
       <nav className="flex gap-4">
         <Link className="underline" to={staff ? "/staff/tickets" : "/account"}>
           {staff ? "Staff ticket queue" : "My account"}

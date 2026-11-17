@@ -242,7 +242,11 @@ export default function Bookings() {
   if (voucher && booking) {
     const valid = ["confirmed", "completed"].includes(booking.status);
     return (
-      <main id="main" className="mx-auto max-w-3xl space-y-4 px-6 py-10">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-3xl space-y-4 px-6 py-10"
+      >
         <Link className="underline print:hidden" to={`/bookings/${booking.id}`}>
           Back to booking
         </Link>
@@ -282,7 +286,11 @@ export default function Bookings() {
     );
   }
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-4xl space-y-5 px-6 py-10"
+    >
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to="/catalog">
           Explore

@@ -97,7 +97,7 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const missing = isRouteErrorResponse(error) && error.status === 404;
   return (
-    <main id="main" className="mx-auto max-w-3xl px-6 py-24">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-24">
       <p className="eyebrow">FindoTrip</p>
       <h1 className="mt-4 text-3xl font-semibold">
         {missing ? "Page not found" : "We couldn’t load this page"}

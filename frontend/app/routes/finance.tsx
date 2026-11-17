@@ -225,7 +225,11 @@ export default function FinancePage() {
     </label>
   );
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-5 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-4xl space-y-5 px-6 py-10"
+    >
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to={id ? `/bookings/${id}` : "/bookings"}>
           {id ? "Booking" : "Bookings"}

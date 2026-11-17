@@ -180,7 +180,11 @@ export default function Careers() {
   const { admin, jobs, error, id, csrf, page } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-6 px-6 py-10"
+    >
       <Link className="underline" to={admin ? "/admin" : "/"}>
         {admin ? "Administration" : "FindoTrip home"}
       </Link>

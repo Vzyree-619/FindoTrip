@@ -342,7 +342,11 @@ export default function Administration() {
         }).toString()
       : null;
   return (
-    <main id="main" className="mx-auto max-w-5xl space-y-5 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl space-y-5 px-6 py-8"
+    >
       <nav aria-label="Administration" className="flex flex-wrap gap-4">
         <Link className="underline" to="/admin/accounts">
           Accounts

@@ -48,7 +48,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function RequestDiagnostics() {
   const { id, record, error, authorized } = useLoaderData<typeof loader>();
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-5 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-5 px-6 py-8"
+    >
       <Link className="underline" to="/admin/operations">
         Operations
       </Link>

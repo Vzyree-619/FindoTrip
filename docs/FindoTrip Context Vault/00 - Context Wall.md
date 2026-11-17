@@ -119,3 +119,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 12 content and utilities
 
 [[27 - Phase 12 Content and Utilities Handoff]] records the booking calendar export, public information pages, careers, and acceptance coverage.
+
+## Phase 13 acceptance
+
+[[11 - Validation and Acceptance]] records the public keyboard navigation checks and remaining acceptance gates.

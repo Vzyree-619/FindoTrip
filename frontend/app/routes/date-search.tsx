@@ -84,7 +84,7 @@ export default function DateSearch() {
   const { kind, listings, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return (
-    <main id="main" className="mx-auto max-w-5xl px-6 py-12">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
       <Link to="/catalog" className="underline">
         Back to catalog
       </Link>

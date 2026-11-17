@@ -39,7 +39,11 @@ function Timestamp({ value }: { value?: string | null }) {
 export default function AdminOperations() {
   const { operations, error } = useLoaderData<typeof loader>();
   return (
-    <main id="main" className="mx-auto max-w-5xl space-y-5 px-6 py-8">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl space-y-5 px-6 py-8"
+    >
       <Link className="underline" to="/admin">
         Administration
       </Link>

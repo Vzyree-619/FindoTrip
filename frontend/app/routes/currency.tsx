@@ -64,7 +64,11 @@ export default function CurrencyEstimator() {
   const { amount, currencies, currency, result, error } =
     useLoaderData<typeof loader>();
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-3xl space-y-6 px-6 py-10"
+    >
       <Link className="underline" to="/tips">
         Travel tips
       </Link>

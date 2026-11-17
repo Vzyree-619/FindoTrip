@@ -39,7 +39,11 @@ export default function Foundation() {
           </a>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-6 py-14 md:py-20"
+      >
         <div className="max-w-2xl">
           <p className="eyebrow">A new foundation for travel</p>
           <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight text-slate-950 md:text-5xl">

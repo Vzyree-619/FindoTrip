@@ -317,7 +317,7 @@ export default function Account() {
           )}
         </nav>
       </header>
-      <main id="main" className="mx-auto max-w-5xl px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
         <p className="eyebrow">Your FindoTrip</p>
         <h1 className="mt-4 text-4xl font-semibold">
           {mode === "/providers"
