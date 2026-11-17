@@ -20,6 +20,19 @@ import type { components } from "../api/schema";
 
 const staffPath = "/admin/inquiries";
 const staffApi = "/api/v1/admin/inquiries";
+const categories = {
+  contact: "General question",
+  feedback: "Feedback",
+  partnership: "Partnership",
+  issue: "Report a site issue",
+};
+
+function queueQuery(status: string, category: string, page: string) {
+  const query = new URLSearchParams({ status, page });
+  if (category) query.set("category", category);
+  return "?" + query;
+}
+
 const isStaff = (request: Request) =>
   new URL(request.url).pathname.toLowerCase().replace(/\/+$/, "") === staffPath;
 
@@ -34,11 +47,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const status = query.get("status") ?? "new";
   const page = query.get("page") ?? "1";
   const requestedCategory = query.get("category") ?? "";
-  const category = ["feedback", "partnership", "issue"].includes(
-    requestedCategory,
-  )
+  const category = staff
     ? requestedCategory
-    : "contact";
+    : Object.hasOwn(categories, requestedCategory)
+      ? requestedCategory
+      : "contact";
   const base = {
     staff,
     category,
@@ -47,19 +60,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
     id: randomUUID(),
     csrf: csrfCookie(request),
     records: [] as components["schemas"]["Inquiry"][],
+    hasMore: false,
     error: null as string | null,
   };
   if (!staff) return data(base);
   try {
     const result = await identityRequest(
       request,
-      staffApi + "?" + new URLSearchParams({ status, page }),
+      staffApi + queueQuery(status, category, page),
     );
-    if (result.response.ok)
-      return data({
-        ...base,
-        records: (result.body as components["schemas"]["InquiryQueue"]).data,
-      });
+    if (result.response.ok) {
+      const queue = result.body as components["schemas"]["InquiryQueue"];
+      return data({ ...base, records: queue.data, hasMore: queue.has_more });
+    }
     const code = result.response.status;
     return data(
       {
@@ -67,7 +80,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
         error:
           code === 401 || code === 403
             ? "Sign in as an administrator to view inquiries."
-            : "The inquiry queue could not be loaded.",
+            : code === 422
+              ? "The inquiry filters are invalid."
+              : "The inquiry queue could not be loaded.",
       },
       { status: code },
     );
@@ -138,7 +153,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function Inquiries() {
-  const { staff, category, status, page, id, csrf, records, error } =
+  const { staff, category, status, page, id, csrf, records, hasMore, error } =
     useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLDivElement>(result);
@@ -168,18 +183,33 @@ export default function Inquiries() {
               <Link
                 className="underline"
                 aria-current={status === "new" ? "page" : undefined}
-                to="?status=new"
+                to={queueQuery("new", category, "1")}
               >
                 New
               </Link>
               <Link
                 className="underline"
                 aria-current={status === "closed" ? "page" : undefined}
-                to="?status=closed"
+                to={queueQuery("closed", category, "1")}
               >
                 Closed
               </Link>
             </nav>
+            <Form method="get" action={staffPath} className="account-form">
+              <input type="hidden" name="status" value={status} />
+              <label className="field">
+                Category
+                <select key={category} name="category" defaultValue={category}>
+                  <option value="">All categories</option>
+                  {Object.entries(categories).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button>Filter inquiries</button>
+            </Form>
             {records.length === 0 && <p>No inquiries on this page.</p>}
             {records.map((record) => (
               <article
@@ -194,6 +224,13 @@ export default function Inquiries() {
                   </time>
                 </p>
                 <p className="whitespace-pre-wrap">{record.message}</p>
+                <Link
+                  className="underline"
+                  to={`/admin/audit?category=inquiry&subject=${encodeURIComponent(record.id)}`}
+                  aria-label={`Audit history for inquiry ${record.id}`}
+                >
+                  Audit history
+                </Link>
                 <Form method="post" className="account-form">
                   <input type="hidden" name="csrf" value={csrf} />
                   <input type="hidden" name="id" value={record.id} />
@@ -213,15 +250,15 @@ export default function Inquiries() {
               {page > 1 && (
                 <Link
                   className="underline"
-                  to={`?status=${status}&page=${page - 1}`}
+                  to={queueQuery(status, category, String(page - 1))}
                 >
                   Previous page
                 </Link>
               )}
-              {records.length === 20 && page < 10000 && (
+              {hasMore && (
                 <Link
                   className="underline"
-                  to={`?status=${status}&page=${page + 1}`}
+                  to={queueQuery(status, category, String(page + 1))}
                 >
                   Next page
                 </Link>
@@ -254,10 +291,11 @@ export default function Inquiries() {
             <label className="field">
               Category
               <select key={category} name="category" defaultValue={category}>
-                <option value="contact">General question</option>
-                <option value="feedback">Feedback</option>
-                <option value="partnership">Partnership</option>
-                <option value="issue">Report a site issue</option>
+                {Object.entries(categories).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="field">

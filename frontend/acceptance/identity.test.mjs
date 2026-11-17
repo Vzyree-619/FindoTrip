@@ -468,31 +468,100 @@ for (const mode of ["development", "production"]) {
             .length - 1,
           1,
         );
-        assert.equal(
-          (
-            await form(
-              "/admin/inquiries",
-              { id: inquiryId, csrf: adminCsrf, status: "closed" },
-              adminCookies,
-            )
-          ).status,
-          303,
+        const partnerQueue = "/admin/inquiries?status=new&category=partnership";
+        const close = await form(
+          partnerQueue,
+          { id: inquiryId, csrf: adminCsrf, status: "closed" },
+          adminCookies,
         );
+        assert.equal(close.status, 303);
+        assert.equal(close.headers.get("location"), partnerQueue);
         const closed = await fetch(
-          webOrigin + "/admin/inquiries?status=closed",
+          webOrigin + "/admin/inquiries?status=closed&category=partnership",
           { headers: { Cookie: adminCookies } },
         );
         assert((await closed.text()).includes(inquiryFields.message));
         assert.equal(
           (
             await form(
-              "/admin/inquiries?status=closed",
+              "/admin/inquiries?status=closed&category=partnership",
               { id: inquiryId, csrf: adminCsrf, status: "new" },
               adminCookies,
             )
           ).status,
           303,
         );
+        const auditFilters = "category=inquiry&subject=" + inquiryId;
+        const inquiryAudit = (await admin.adminAudit(auditFilters)).data;
+        assert.equal(inquiryAudit.events.length, 2);
+        assert(
+          inquiryAudit.events.every(
+            ({ category, subject_id, action }) =>
+              category === "inquiry" &&
+              subject_id === inquiryId &&
+              action === "inquiry_triaged",
+          ),
+        );
+        const inquiryAudits = await fetch(
+          webOrigin + "/admin/audit?" + auditFilters,
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        const inquiryAuditHtml = await inquiryAudits.text();
+        assert.equal(inquiryAudits.status, 200);
+        assert.match(inquiryAuditHtml, /inquiry triaged/);
+        assert(!inquiryAuditHtml.includes(inquiryFields.message));
+        assert(!inquiryAuditHtml.includes(inquiryFields.email));
+        const seedFeedback = (from, to) =>
+          execFileSync(
+            psql,
+            [
+              "-X",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-Atc",
+              `
+              INSERT INTO inquiries(id,category,email,message,created_at)
+              SELECT gen_random_uuid(),'feedback','fixture@example.test',
+                     'Pagination feedback ' || n,
+                     '2026-01-01T00:00:00Z'::timestamptz + n * interval '1 microsecond'
+              FROM generate_series(${from},${to}) n
+            `,
+            ],
+            { env: { ...pgEnv, PGDATABASE: name }, encoding: "utf8" },
+          );
+        const feedbackQueue = "/admin/inquiries?status=new&category=feedback";
+        const asAdmin = { headers: { Cookie: adminCookies } };
+        seedFeedback(1, 20);
+        let feedbackPage = await fetch(webOrigin + feedbackQueue, asAdmin);
+        assert.equal(feedbackPage.status, 200);
+        assert.match(feedbackPage.headers.get("cache-control"), /no-store/);
+        const exactPage = await feedbackPage.text();
+        assert.doesNotMatch(exactPage, /Next page|Acceptance partner inquiry/);
+        seedFeedback(21, 21);
+        feedbackPage = await fetch(
+          webOrigin + "/api/v1" + feedbackQueue,
+          asAdmin,
+        );
+        const firstFeedback = await feedbackPage.json();
+        assert.equal(firstFeedback.has_more, true);
+        assert.equal(firstFeedback.data.length, 20);
+        assert.equal(firstFeedback.data[0].message, "Pagination feedback 21");
+        assert.equal(firstFeedback.data[19].message, "Pagination feedback 2");
+        const secondFeedback = await fetch(
+          webOrigin + feedbackQueue + "&page=2",
+          asAdmin,
+        );
+        const pageTwo = await secondFeedback.text();
+        assert.match(pageTwo, /Pagination feedback 1<\/p>/);
+        assert.match(pageTwo, /Previous page/);
+        assert.doesNotMatch(pageTwo, /Next page|Acceptance partner inquiry/);
+        const invalidQueue = await fetch(
+          webOrigin + "/api/v1/admin/inquiries?category=invalid",
+          asAdmin,
+        );
+        assert.equal(invalidQueue.status, 422);
         const careers = "/careers";
         const jobsAdmin = "/admin/careers";
         assert.equal((await fetch(webOrigin + jobsAdmin)).status, 401);

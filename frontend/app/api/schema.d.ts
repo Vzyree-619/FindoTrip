@@ -2013,6 +2013,7 @@ export interface components {
         };
         InquiryQueue: {
             data: components["schemas"]["Inquiry"][];
+            has_more: boolean;
             request_id: string;
         };
         InquiryReceipt: {
@@ -3259,6 +3260,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: string;
+                category?: string;
                 page?: number;
             };
             header?: never;

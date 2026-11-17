@@ -78,6 +78,7 @@ export default function AdminAudit() {
                 <option value="account">Accounts</option>
                 <option value="listing">Listings</option>
                 <option value="settings">Platform settings</option>
+                <option value="inquiry">Inquiries</option>
               </select>
             </label>
             <label className="field">

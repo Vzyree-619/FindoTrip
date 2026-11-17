@@ -86,3 +86,7 @@ The press page passed all 20 frontend checks. Both web acceptance journeys verif
 Weather and currency passed all 23 frontend checks. The two web acceptance journeys verified both routes, invalid input, and sitemap links. Deterministic provider tests verified caching, coalescing, and expired fallback. Live local checks returned weather for Islamabad and a PKR-to-USD estimate with attribution. No Rust change or schema migration was needed.
 
 Destination search passed all 24 frontend checks. A production preview against a local provider fixture rendered a Pakistan-only search result and a coordinate forecast link. A separate live wttr.in request confirmed coordinate lookups. The ordinary local preview has no geocoder configured. Live geocoder acceptance remains open.
+
+## Inquiry filtering and triage audit
+
+The administrator inquiry queue filters new and closed entries by category. Pagination follows the filter and uses the API's `has_more` flag, so a final full page has no next link. The query orders by the full creation timestamp with UUID as a tie-breaker. Closing and reopening retain the current filters. Each inquiry links to Audit History for its reference. The audit projection contains event metadata, with email and message confined to the private queue. This change uses schema 17 without a migration.

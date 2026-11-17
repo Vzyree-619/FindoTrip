@@ -666,6 +666,14 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -10294,6 +10302,7 @@
         "type": "object",
         "required": [
           "data",
+          "has_more",
           "request_id"
         ],
         "properties": {
@@ -10302,6 +10311,9 @@
             "items": {
               "$ref": "#/components/schemas/Inquiry"
             }
+          },
+          "has_more": {
+            "type": "boolean"
           },
           "request_id": {
             "type": "string"
