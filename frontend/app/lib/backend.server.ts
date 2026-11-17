@@ -1,11 +1,10 @@
 import { readBackendOrigin } from "../../server/config.mjs";
 import { ApiResponseError, createApiClient } from "./api-client.ts";
 
-export async function foundationStatus(request: Request) {
+export async function foundationStatus() {
   // No request header or query parameter can choose this origin.
   const client = createApiClient({
     origin: readBackendOrigin(process.env.API_INTERNAL_ORIGIN),
-    cookie: request.headers.get("Cookie"),
   });
   const [live, ready] = await Promise.allSettled([
     client.live(),

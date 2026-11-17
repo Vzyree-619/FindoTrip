@@ -138,3 +138,7 @@ Frontend verification passed type checking, lint, formatting, contract synchroni
 ## Phase 13 worker restart
 
 A real Rust worker recorded a successful broadcast tick against the database restored in [[28 - Phase 14 Recovery Rehearsal]]. The rehearsal stopped the worker, queued a due announcement, and checked that the next process delivered it once. A further restart left the persisted delivery and recipient timestamps intact. The rehearsal covers in-app announcements. External delivery retries, dead-letter operations, and hosted alerts still need separate acceptance.
+
+## Public system status
+
+`/status` uses credential-free liveness and readiness calls and serves a no-store status document. The refresh is a GET form and can submit without JavaScript. Development and production proxy suites verified healthy and unavailable states and confirmed that the health requests omit a cookie even when the page request has one. Local preview smoke confirmed the status page renders schema 17.

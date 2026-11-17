@@ -35,8 +35,22 @@ for (const mode of ["development", "production"]) {
     `${mode} proxy preserves JSON, credentials and streaming, and fails safely`,
     { timeout: 30000 },
     async () => {
+      const healthCookies = [];
       const upstream = createServer((request, response) => {
         const requestId = "proxy-test";
+        if (request.url.startsWith("/api/v1/health/")) {
+          healthCookies.push(request.headers.cookie);
+        }
+        if (request.url === "/api/v1/health/ready") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(
+            JSON.stringify({
+              data: { status: "ready", database: "up", schema_version: "17" },
+              request_id: requestId,
+            }),
+          );
+          return;
+        }
         if (request.url === "/api/v1/me") {
           const cookie = request.headers.cookie;
           const user =
@@ -191,6 +205,14 @@ for (const mode of ["development", "production"]) {
           await pause(100);
         }
         assert(started, `Frontend did not start: ${output}`);
+        healthCookies.length = 0;
+        const status = await fetch(origin + "/status", {
+          headers: { Cookie: "session=status-test" },
+        });
+        assert.equal(status.status, 200);
+        assert.match(status.headers.get("cache-control"), /no-store/);
+        assert.match(await status.text(), /Schema 17 is ready/);
+        assert.deepEqual(healthCookies, [undefined, undefined]);
         const headers = await fetch(`${origin}/api/v1/header-probe`, {
           headers: {
             Authorization: "Bearer proxy-test-token",
@@ -269,6 +291,14 @@ for (const mode of ["development", "production"]) {
             /ECONNREFUSED|First SSR Traveler|Second SSR Traveler/,
           );
         }
+
+        const unavailable = await fetch(origin + "/status");
+        assert.equal(unavailable.status, 200);
+        assert.match(unavailable.headers.get("cache-control"), /no-store/);
+        assert.match(
+          await unavailable.text(),
+          /Database readiness could not be confirmed/,
+        );
 
         upstream.listen(upstreamPort, "127.0.0.1");
         await once(upstream, "listening");
