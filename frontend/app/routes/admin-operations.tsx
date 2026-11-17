@@ -175,6 +175,24 @@ export default function AdminOperations() {
               Manage announcements
             </Link>
           </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Email delivery</h2>
+            <p>
+              {operations.mail_delivery_configured
+                ? "Provider delivery configured"
+                : "Development mailbox"}
+            </p>
+            <dl className="space-y-2">
+              <div>
+                <dt>Pending</dt>
+                <dd>{operations.mail_pending}</dd>
+              </div>
+              <div>
+                <dt>Failed or expired in the last 24 hours</dt>
+                <dd>{operations.mail_failed_last_day}</dd>
+              </div>
+            </dl>
+          </section>
         </>
       )}
     </main>

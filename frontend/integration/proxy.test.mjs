@@ -45,7 +45,7 @@ for (const mode of ["development", "production"]) {
           response.setHeader("Content-Type", "application/json");
           response.end(
             JSON.stringify({
-              data: { status: "ready", database: "up", schema_version: "17" },
+              data: { status: "ready", database: "up", schema_version: "18" },
               request_id: requestId,
             }),
           );
@@ -211,7 +211,7 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(status.status, 200);
         assert.match(status.headers.get("cache-control"), /no-store/);
-        assert.match(await status.text(), /Schema 17 is ready/);
+        assert.match(await status.text(), /Schema 18 is ready/);
         assert.deepEqual(healthCookies, [undefined, undefined]);
         const headers = await fetch(`${origin}/api/v1/header-probe`, {
           headers: {

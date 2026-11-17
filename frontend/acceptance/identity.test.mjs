@@ -84,6 +84,9 @@ for (const mode of ["development", "production"]) {
         MEDIA_ROOT: mediaRoot,
         MEDIA_DRIVER: "local",
         APP_ENV: "test",
+        MAIL_FROM: "",
+        RESEND_API_KEY: "",
+        INQUIRY_NOTIFY_TO: "",
         DATABASE_URL: dbUrl.toString(),
         APP_PUBLIC_ORIGIN: webOrigin,
         WEB_PUBLIC_ORIGIN: webOrigin,
@@ -1669,7 +1672,10 @@ for (const mode of ["development", "production"]) {
           WHERE event_id=(SELECT min(event_id) FROM booking_outbox WHERE delivered_at IS NULL);
         `);
         const beforeWorker = (await admin.adminOperations()).data;
-        assert.equal(beforeWorker.jobs.length, 5);
+        assert.equal(beforeWorker.jobs.length, 6);
+        assert.equal(beforeWorker.mail_delivery_configured, false);
+        assert.equal(beforeWorker.mail_pending, 0);
+        assert.equal(beforeWorker.mail_failed_last_day, 0);
         assert(
           beforeWorker.jobs.every((job) => job.outcome == null && job.stale),
         );
@@ -1721,6 +1727,11 @@ for (const mode of ["development", "production"]) {
         assert.equal(r.status, 200);
         const operationsHtml = await r.text();
         assert.match(operationsHtml, /Background jobs/);
+        assert.match(operationsHtml, /Development mailbox/);
+        assert.equal(
+          observedJobs.find((job) => job.job === "mail").outcome,
+          "ok",
+        );
         assert.match(
           operationsHtml,
           /role="region" aria-labelledby="background-jobs" tabindex="0"/,

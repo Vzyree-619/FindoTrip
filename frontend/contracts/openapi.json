@@ -11125,7 +11125,10 @@
           "booking_notifications_scheduled",
           "booking_notifications_retrying",
           "announcements_due",
-          "announcements_scheduled"
+          "announcements_scheduled",
+          "mail_delivery_configured",
+          "mail_pending",
+          "mail_failed_last_day"
         ],
         "properties": {
           "announcements_due": {
@@ -11157,6 +11160,17 @@
             "items": {
               "$ref": "#/components/schemas/WorkerJobHealth"
             }
+          },
+          "mail_delivery_configured": {
+            "type": "boolean"
+          },
+          "mail_failed_last_day": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mail_pending": {
+            "type": "integer",
+            "format": "int64"
           },
           "next_announcement_at": {
             "type": [

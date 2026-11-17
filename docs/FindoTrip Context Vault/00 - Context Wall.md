@@ -131,3 +131,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 15 clean checkout
 
 [[29 - Phase 15 Clean Checkout]] records the legacy reference and an independent build and smoke test of both replacement checkouts.
+
+## Account and inquiry email
+
+[[30 - Mail Delivery and Recovery]] records the queue, worker, local recovery tests, and remaining production acceptance.

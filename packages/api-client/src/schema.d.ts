@@ -2220,6 +2220,11 @@ export interface components {
             /** Format: int64 */
             booking_notifications_scheduled: number;
             jobs: components["schemas"]["WorkerJobHealth"][];
+            mail_delivery_configured: boolean;
+            /** Format: int64 */
+            mail_failed_last_day: number;
+            /** Format: int64 */
+            mail_pending: number;
             /** Format: date-time */
             next_announcement_at?: string | null;
             /** Format: date-time */
