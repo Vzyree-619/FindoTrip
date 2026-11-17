@@ -9,3 +9,5 @@ Native verification used Caddy 2.11.7 with the exact rehearsal Caddyfile, a clea
 Docker engine execution and CI are pending. The native run validates application startup and proxy behavior, while the actual image and Compose runtime need a Docker host. Hosted staging still needs real certificates, storage, provider credentials, and outbound reconciliation. See [[30 - Mail Delivery and Recovery]] and [[22 - Phase 7 Finance Report]].
 
 Run `bash deploy/smoke-rehearsal.sh` on a Docker host after building both rehearsal images. It verifies trusted HTTPS, API readiness, catalog rendering, and fresh worker results. Shell syntax and simulated success and failure paths passed locally, including teardown and failure logs. Docker execution remains pending.
+
+The Compose smoke script now includes registration, captured email verification, login cookie attributes, and an authenticated API request. The local harness passed and rejected a session cookie missing Secure while still tearing down the test project.

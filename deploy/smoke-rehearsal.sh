@@ -43,6 +43,43 @@ if ! "$ready"; then
 fi
 curl --max-time 5 --cacert "$ca" -fsS "$origin/catalog" >/dev/null
 
+email=deployment-smoke@example.test
+password='synthetic rehearsal passphrase'
+submit() {
+  curl --max-time 10 --cacert "$ca" -fsS -H "Origin: $origin" "$@"
+}
+submit --data-urlencode intent=register --data-urlencode "email=$email" \
+  --data-urlencode "password=$password" --data-urlencode 'display_name=Deployment Smoke' \
+  "$origin/register" >/dev/null
+token=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "
+  SELECT substring(body FROM 'token: ([a-f0-9]{64})')
+  FROM captured_mail WHERE recipient='deployment-smoke@example.test'
+  AND subject='FindoTrip verify' ORDER BY created_at DESC LIMIT 1
+")
+if [[ ! "$token" =~ ^[0-9a-f]{64}$ ]]; then
+  printf '%s\n' 'Verification token missing from the rehearsal mailbox.' >&2
+  exit 1
+fi
+submit --data-urlencode intent=verify --data-urlencode "token=$token" \
+  "$origin/account" >/dev/null
+submit --data-urlencode intent=login --data-urlencode "email=$email" \
+  --data-urlencode "password=$password" --dump-header "$scratch/login-headers" \
+  --cookie-jar "$scratch/cookies" "$origin/login" >/dev/null
+node - "$scratch/login-headers" <<'JS'
+const headers = require("node:fs").readFileSync(process.argv[2], "utf8");
+for (const name of ["findotrip_session", "findotrip_csrf"]) {
+  const cookie = headers.split(/\r?\n/).find((line) =>
+    line.toLowerCase().startsWith("set-cookie: " + name + "="));
+  if (!cookie || !/;\s*secure(?:;|$)/i.test(cookie) ||
+      (name === "findotrip_session" && !/;\s*httponly(?:;|$)/i.test(cookie))) {
+    console.error("Missing expected HTTPS cookie attributes for " + name);
+    process.exit(1);
+  }
+}
+JS
+curl --max-time 5 --cacert "$ca" -fsS --cookie "$scratch/cookies" "$origin/api/v1/me" |
+  node -e 'if (JSON.parse(require("node:fs").readFileSync(0)).data?.email !== process.argv[1]) process.exit(1)' "$email"
+
 healthy=false
 for ((attempt=0; attempt<20; attempt++)); do
   jobs=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "
@@ -59,4 +96,4 @@ if ! "$healthy"; then
   printf '%s\n' 'Six fresh worker jobs were not observed.' >&2
   exit 1
 fi
-printf '%s\n' 'Trusted HTTPS, API readiness, catalog and six worker jobs passed.'
+printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in and six worker jobs passed.'

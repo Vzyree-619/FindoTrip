@@ -30,7 +30,7 @@ Readiness should report the current schema, 18. If the certificate has not appea
 
 ## Automated smoke check
 
-With both rehearsal images built and port 3443 free, run `bash deploy/smoke-rehearsal.sh`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and six recent successful worker jobs. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
+With both rehearsal images built and port 3443 free, run `bash deploy/smoke-rehearsal.sh`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and six recent successful worker jobs. It registers and verifies a synthetic traveler using the disposable mailbox, checks Secure and HttpOnly cookie attributes, and calls the authenticated API. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
 
 ## Staging handoff
 
