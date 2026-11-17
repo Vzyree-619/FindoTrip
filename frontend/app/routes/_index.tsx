@@ -59,9 +59,7 @@ export default function Foundation() {
         </div>
         <div className="notice mt-10 text-sm leading-relaxed">
           <strong>Foundation verification.</strong> This page reports the live
-          API and database connection. Account access and provider enrollment
-          are now available through Your account. Bookings arrive in later
-          phases.
+          API and database connection used by accounts, listings, and bookings.
         </div>
         <section
           className="mt-8 grid gap-5 md:grid-cols-3"
@@ -111,9 +109,9 @@ export default function Foundation() {
           <div>
             <h2 className="text-lg font-semibold">Clear ownership</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
-              Rust will own identity, inventory, pricing, bookings, payments,
-              and persistence. The web frontend owns pages and browser
-              interactions; native clients use the same JSON API.
+              Rust owns identity, inventory, pricing, bookings, payments, and
+              persistence. The web frontend owns pages and browser interactions;
+              native clients use the same JSON API.
             </p>
           </div>
           <div>

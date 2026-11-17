@@ -123,3 +123,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 13 acceptance
 
 [[11 - Validation and Acceptance]] records the public keyboard navigation checks and remaining acceptance gates.
+
+## Phase 14 deployment and recovery
+
+[[28 - Phase 14 Recovery Rehearsal]] records the verified PostgreSQL recovery procedure and the remaining staging checks.

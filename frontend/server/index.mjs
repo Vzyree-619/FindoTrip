@@ -1,7 +1,7 @@
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { createProxyMiddleware } from "http-proxy-middleware";
-import { randomUUID } from "node:crypto";
+import { writeProxyUnavailable } from "./proxy-error.mjs";
 import { readBackendOrigin } from "./config.mjs";
 
 const target = readBackendOrigin(process.env.API_INTERNAL_ORIGIN);
@@ -21,22 +21,7 @@ app.use(
     timeout: 0,
     on: {
       error(_error, _request, response) {
-        if (!("writeHead" in response) || response.headersSent) return;
-        const id = randomUUID();
-        response.writeHead(503, {
-          "content-type": "application/json",
-          "cache-control": "no-store",
-          "x-request-id": id,
-        });
-        response.end(
-          JSON.stringify({
-            error: {
-              code: "DEPENDENCY_UNAVAILABLE",
-              message: "API is unavailable.",
-              request_id: id,
-            },
-          }),
-        );
+        writeProxyUnavailable(response);
       },
     },
   }),

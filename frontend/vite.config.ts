@@ -1,6 +1,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig, loadEnv } from "vite";
 import { fileURLToPath } from "node:url";
+import { writeProxyUnavailable } from "./server/proxy-error.mjs";
 import { readBackendOrigin } from "./server/config.mjs";
 
 export default defineConfig(({ mode }) => {
@@ -23,6 +24,11 @@ export default defineConfig(({ mode }) => {
         "/api/v1": {
           target,
           changeOrigin: false,
+          configure(proxy) {
+            proxy.on("error", (_error, _request, response) =>
+              writeProxyUnavailable(response),
+            );
+          },
           // Streaming responses must not be buffered or timed out by this proxy.
           timeout: 0,
           proxyTimeout: 0,

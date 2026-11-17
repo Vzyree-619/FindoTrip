@@ -128,3 +128,9 @@ Account, Contact, and Date Search focus their submission feedback. Date Search s
 ## Phase 13 narrow administrator tables
 
 Operations and Platform Reports expose named, keyboard-focusable scrolling regions for their tables. A 320px Chrome viewport against a production build with fixture data verified that Tab reaches each region, Arrow Right scrolls the table, and the page itself has no horizontal overflow. The development and production full-stack acceptance journeys verified the regions in authenticated administrator responses.
+
+## Phase 13 SSR session isolation and service recovery
+
+Both Vite development and the production Node server passed the proxy and SSR acceptance scenarios. The same account URL rendered two distinct signed-in sessions and an anonymous session, with private content kept out of the other responses. After stopping the fixture backend, both proxies returned a sanitized 503 with a request ID and no-store caching. Account and catalog SSR showed service-unavailable responses with no cached account data. The catalog returned 200 after the upstream restarted, with the same frontend process.
+
+Frontend verification passed type checking, lint, formatting, contract synchronization, the production build, 20 unit and shared tests, two proxy and SSR scenarios, and two real Rust acceptance journeys. Browser hydration and full accessibility and performance acceptance remain open.

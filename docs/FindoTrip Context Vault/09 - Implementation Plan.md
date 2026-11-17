@@ -298,7 +298,7 @@ The ordering is a default, not a requirement to block independent design. If the
 - [ ] P13-01 Run complete browser journeys for customer + all provider types + super admin, using isolated sessions and deterministic fixtures.
 - [ ] P13-02 Exercise all three service bookings through quote/hold/payment/cancellation/refund/completion/review with verified sandbox paths and ledger reconciliation.
 - [ ] P13-03 Test mobile/responsive layouts, keyboard/focus/labels, dialog escape/focus return, reduced motion, readable contrast, validation announcements and loading/empty/error states. Shared skip link and focus transfer verified on five public routes in a 360px Chrome viewport. Sampled light and dark theme contrast and keyboard outlines verified. Contact and Date Search validation focus verified in Chrome. Operations and Reports tables passed keyboard scrolling at 320px.
-- [ ] P13-04 Verify SSR/hydration/browser-only API usage, safe caching/private data isolation and frontend behavior when backend is unavailable.
+- [ ] P13-04 Verify SSR/hydration/browser-only API usage, safe caching/private data isolation and frontend behavior when backend is unavailable. Development and production SSR now pass per-session isolation, outage response, and recovery checks. Broader hydration and browser-only behavior remain open.
 - [ ] P13-05 Run expected-scale concurrency/load scenarios for inventory, search, chat streams and jobs. Define target workload/latency budgets before measuring; optimize measured hot paths/indexes only.
 - [ ] P13-06 Perform focused permission/ownership/CSRF/session/upload/webhook/guest isolation tests and dependency/secret checks.
 - [ ] P13-07 Test outbox recovery, worker restarts, dead letters, network/provider failures, retention/export and operational alerts.
@@ -314,9 +314,9 @@ The ordering is a default, not a requirement to block independent design. If the
 
 - [ ] P14-01 Create production backend/frontend container images and worker command, non-root runtime/config/secrets handling and pinned build inputs.
 - [ ] P14-02 Configure TLS same-origin routing, secure cookies, request/upload limits, proxy headers and SSE timeouts/buffering.
-- [ ] P14-03 Define safe database migrations, pre-deploy backups, compatibility/rollback strategy and staged release checks.
+- [ ] P14-03 Define safe database migrations, pre-deploy backups, compatibility/rollback strategy and staged release checks. The Rust repository has a PostgreSQL recovery runbook exercised against local schema 16.
 - [ ] P14-04 Provision/configure staging database/storage/mail/payment sandbox and validate health/readiness/observability.
-- [ ] P14-05 Rehearse database restore, media access, worker recovery, webhook reconciliation and failed rollout rollback in staging.
+- [ ] P14-05 Rehearse database restore, media access, worker recovery, webhook reconciliation and failed rollout rollback in staging. Local database restore, transactional rollback on restore failure, and API startup against restored data have passed. See [[28 - Phase 14 Recovery Rehearsal]].
 - [ ] P14-06 Run smoke journeys against staging and confirm internal API/database endpoints and debug routes are not exposed.
 - [ ] P14-07 Produce deployment/runbook/restore/on-call guidance and final known external credential/policy dependencies.
 

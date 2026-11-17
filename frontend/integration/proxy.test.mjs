@@ -36,6 +36,74 @@ for (const mode of ["development", "production"]) {
     { timeout: 30000 },
     async () => {
       const upstream = createServer((request, response) => {
+        const requestId = "proxy-test";
+        if (request.url === "/api/v1/me") {
+          const cookie = request.headers.cookie;
+          const user =
+            cookie === "session=first"
+              ? "First SSR Traveler"
+              : cookie === "session=second"
+                ? "Second SSR Traveler"
+                : null;
+          response.setHeader("Content-Type", "application/json");
+          if (!user) {
+            response.statusCode = 401;
+            response.end(
+              JSON.stringify({
+                error: {
+                  code: "UNAUTHORIZED",
+                  message: "Sign in.",
+                  request_id: requestId,
+                },
+              }),
+            );
+          } else {
+            response.end(
+              JSON.stringify({
+                data: {
+                  id: user,
+                  email: "fixture@example.test",
+                  display_name: user,
+                  email_verified: true,
+                  is_admin: false,
+                  capabilities: [],
+                  preferences: {
+                    language: "en",
+                    marketing: false,
+                    appearance: "system",
+                  },
+                },
+                request_id: requestId,
+              }),
+            );
+          }
+          return;
+        }
+        if (
+          ["/api/v1/me/sessions", "/api/v1/me/enrollments"].includes(
+            request.url,
+          )
+        ) {
+          response.setHeader("Content-Type", "application/json");
+          response.end(JSON.stringify({ data: [], request_id: requestId }));
+          return;
+        }
+        if (request.url === "/api/v1/catalog") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(
+            JSON.stringify({
+              data: {
+                items: [],
+                total: 0,
+                page: 1,
+                per_page: 12,
+                has_more: false,
+              },
+              request_id: requestId,
+            }),
+          );
+          return;
+        }
         if (request.url === "/api/v1/stream-probe") {
           response.writeHead(200, {
             "Content-Type": "text/event-stream",
@@ -151,23 +219,66 @@ for (const mode of ["development", "production"]) {
           remainder += new TextDecoder().decode(next.value);
         }
         assert(remainder.includes("second"));
+        const firstAccount = await fetch(origin + "/account", {
+          headers: { Cookie: "session=first" },
+        });
+        assert.equal(firstAccount.status, 200);
+        assert.match(firstAccount.headers.get("cache-control"), /no-store/);
+        const firstHtml = await firstAccount.text();
+        assert.match(firstHtml, /First SSR Traveler/);
+        assert.doesNotMatch(firstHtml, /Second SSR Traveler/);
+        const secondAccount = await fetch(origin + "/account", {
+          headers: { Cookie: "session=second" },
+        });
+        assert.equal(secondAccount.status, 200);
+        const secondHtml = await secondAccount.text();
+        assert.match(secondHtml, /Second SSR Traveler/);
+        assert.doesNotMatch(secondHtml, /First SSR Traveler/);
+        const publicAccount = await fetch(origin + "/account");
+        assert.doesNotMatch(
+          await publicAccount.text(),
+          /First SSR Traveler|Second SSR Traveler/,
+        );
         await close(upstream);
         upstreamClosed = true;
         const outage = await fetch(`${origin}/api/v1/health/live`, {
           signal: AbortSignal.timeout(5000),
         });
-        if (mode === "production") {
-          assert.equal(outage.status, 503);
-          const error = await outage.json();
-          assert.equal(error.error.code, "DEPENDENCY_UNAVAILABLE");
-          assert.equal(
-            error.error.request_id,
-            outage.headers.get("x-request-id"),
+        assert.equal(outage.status, 503);
+        assert.match(outage.headers.get("cache-control"), /no-store/);
+        const failure = await outage.json();
+        assert.equal(failure.error.code, "DEPENDENCY_UNAVAILABLE");
+        assert.equal(
+          failure.error.request_id,
+          outage.headers.get("x-request-id"),
+        );
+
+        for (const [path, message] of [
+          ["/catalog", /listing service is unavailable/i],
+          ["/account", /account service is unavailable/i],
+        ]) {
+          const page = await fetch(origin + path, {
+            signal: AbortSignal.timeout(10000),
+          });
+          assert.equal(page.status, 503);
+          assert.match(page.headers.get("cache-control"), /no-store/);
+          const html = await page.text();
+          assert.match(html, message);
+          assert.doesNotMatch(
+            html,
+            /ECONNREFUSED|First SSR Traveler|Second SSR Traveler/,
           );
-        } else {
-          assert([500, 503].includes(outage.status));
-          await outage.body?.cancel();
         }
+
+        upstream.listen(upstreamPort, "127.0.0.1");
+        await once(upstream, "listening");
+        upstreamClosed = false;
+        const recovered = await fetch(origin + "/catalog");
+        assert.equal(recovered.status, 200);
+        assert.doesNotMatch(
+          await recovered.text(),
+          /listing service is unavailable/i,
+        );
       } finally {
         await stop(child);
         if (!upstreamClosed) await close(upstream);
