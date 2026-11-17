@@ -30,7 +30,7 @@ function message(status: number) {
       return "The setting has already changed. Review its current state and try again.";
     case 400:
     case 422:
-      return "Check the reason and try again.";
+      return "Check the setting and reason, then try again.";
     default:
       return "Platform settings are temporarily unavailable.";
   }
@@ -63,14 +63,25 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const form = await readIdentityForm(request);
     const next = form.get("paused");
-    if (next !== "true" && next !== "false")
+    const duration = form.get("duration");
+    let change;
+    if (duration === null && (next === "true" || next === "false")) {
+      change = { booking_holds_paused: next === "true" };
+    } else if (
+      next === null &&
+      duration &&
+      /^(?:[5-9]|[12][0-9]|30)$/.test(duration)
+    ) {
+      change = { booking_hold_minutes: Number(duration) };
+    } else {
       return data({ error: message(422) }, { status: 422 });
+    }
     const { response } = await identityRequest(
       request,
       endpoint,
       "POST",
       {
-        booking_holds_paused: next === "true",
+        ...change,
         expected_revision: Number(form.get("revision")),
         reason: form.get("reason"),
       },
@@ -143,6 +154,44 @@ export default function PlatformSettings() {
               </button>
             </Form>
           </section>
+          <section className="account-card space-y-4">
+            <h2 className="text-xl font-semibold">Booking hold duration</h2>
+            <p>
+              Changes apply to new holds. A hold may still expire at the service
+              start time.
+            </p>
+            <Form
+              method="post"
+              className="account-form"
+              key={settings.revision}
+            >
+              <input type="hidden" name="csrf" value={csrf} />
+              <input type="hidden" name="revision" value={settings.revision} />
+              <label className="field">
+                Duration in minutes
+                <input
+                  name="duration"
+                  type="number"
+                  min={5}
+                  max={30}
+                  step={1}
+                  required
+                  defaultValue={settings.booking_hold_minutes}
+                />
+              </label>
+              <label className="field">
+                Reason for change
+                <textarea
+                  name="reason"
+                  required
+                  minLength={3}
+                  maxLength={800}
+                  rows={3}
+                />
+              </label>
+              <button disabled={busy}>Save hold duration</button>
+            </Form>
+          </section>
           <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">Recent changes</h2>
             {settings.history.length === 0 && <p>No changes recorded.</p>}
@@ -150,9 +199,11 @@ export default function PlatformSettings() {
               {settings.history.map((event, i) => (
                 <li key={i}>
                   <p>
-                    {event.action === "booking_holds_paused"
-                      ? "Paused"
-                      : "Resumed"}{" "}
+                    {event.action === "booking_hold_duration_changed"
+                      ? "Hold duration changed"
+                      : event.action === "booking_holds_paused"
+                        ? "Paused"
+                        : "Resumed"}{" "}
                     ·{" "}
                     <time dateTime={event.created_at}>
                       {event.created_at.slice(0, 10)}

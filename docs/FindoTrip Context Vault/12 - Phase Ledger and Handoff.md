@@ -32,7 +32,7 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
 | 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
-| 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
+| 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause and duration verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
 | 12 | Booking calendar export, About, Help, Accessibility, Travel Tips, and public discovery, careers publishing, inquiry triage, travel weather, and currency estimation implemented. Remaining content, utilities, and integration work is tracked in the plan. |
 | 13 | Public keyboard skip navigation and sampled light/dark contrast verified. Development and production SSR session isolation, outage handling, and recovery also pass. Broader hydration, accessibility, and performance acceptance remains open. |
 | 14 | Local PostgreSQL recovery rehearsal passed. Restarting the Rust worker on restored data delivers queued announcements once. Hosted staging, media, workers, gateway reconciliation, and rollout rollback remain open. |
@@ -99,3 +99,5 @@ Phase 13 session isolation and upstream recovery passed in both frontend modes. 
 Phase 14 recovery rehearsal backend commit `789722bbc367d05803633a9a220b8f158f050a94`. The restore ran against disposable local databases on schema 16 and a fresh Rust API. See [[28 - Phase 14 Recovery Rehearsal]]. Run the remaining hosted checks when staging is available and continue independent work from the implementation plan. Keep the Phase 7 gateway gate open until a real sandbox capture and refund are reconciled.
 
 Local worker recovery commit `f3254ab6f92993fdddd3fa062f7ba4089b54d14c`. The recovery rehearsal and the development and production journeys also passed from clean clones. [[29 - Phase 15 Clean Checkout]] records the exact setup and the remaining exit gates.
+
+Phase 11 booking hold duration backend commit `8c513047dc2b7a29c3598823c1141680eadf26b1`. Schema 17 passed all 47 Rust tests and 24 frontend tests and journeys. The schema 16 upgrade and schema 17 recovery and worker restart rehearsals passed on disposable databases. See [[26 - Phase 11 Administration Handoff]]. The running preview database was outside the rehearsal. Phase 7 still needs independent sandbox evidence.

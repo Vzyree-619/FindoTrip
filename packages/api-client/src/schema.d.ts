@@ -2251,13 +2251,17 @@ export interface components {
             state: string;
         };
         PlatformSettings: {
+            /** Format: int32 */
+            booking_hold_minutes: number;
             booking_holds_paused: boolean;
             history: components["schemas"]["AccountAudit"][];
             /** Format: int32 */
             revision: number;
         };
         PlatformSettingsInput: {
-            booking_holds_paused: boolean;
+            /** Format: int32 */
+            booking_hold_minutes?: number | null;
+            booking_holds_paused?: boolean | null;
             /** Format: int32 */
             expected_revision: number;
             reason: string;

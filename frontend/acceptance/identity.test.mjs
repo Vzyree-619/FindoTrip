@@ -903,6 +903,43 @@ for (const mode of ["development", "production"]) {
           }),
           (e) => e.status === 403,
         );
+        const duration = (minutes, revision) =>
+          form(
+            settingsRoute,
+            {
+              csrf: adminCsrf,
+              duration: String(minutes),
+              revision: String(revision),
+              reason: "Acceptance hold duration adjustment",
+            },
+            adminCookies,
+          );
+        const originalSettings = (await admin.platformSettings()).data;
+        assert.equal(originalSettings.booking_hold_minutes, 15);
+        await assert.rejects(
+          admin.changePlatformSettings({
+            booking_hold_minutes: 31,
+            expected_revision: originalSettings.revision,
+            reason: "Out of bounds duration",
+          }),
+          (e) => e.status === 422,
+        );
+        await assert.rejects(
+          guest.changePlatformSettings({
+            booking_hold_minutes: 10,
+            expected_revision: originalSettings.revision,
+            reason: "Unauthorized duration",
+          }),
+          (e) => e.status === 403,
+        );
+        assert.equal(
+          (await duration(9, originalSettings.revision)).status,
+          303,
+        );
+        assert.equal(
+          (await duration(10, originalSettings.revision)).status,
+          409,
+        );
         const initialSettings = (await admin.platformSettings()).data;
         assert.equal(initialSettings.booking_holds_paused, false);
         assert.equal(
@@ -938,6 +975,11 @@ for (const mode of ["development", "production"]) {
         );
         assert.match(bookingRoute, /^\/bookings\//);
         const bookingId = bookingRoute.split("/").pop();
+        const originalExpiry = (await guest.booking(bookingId)).data
+          .hold_expires_at;
+        const remaining = Date.parse(originalExpiry) - Date.now();
+        assert(remaining > 8 * 60_000 && remaining <= 9 * 60_000);
+
         assert.equal(
           (await setting(true, initialSettings.revision + 2)).status,
           303,
@@ -971,6 +1013,7 @@ for (const mode of ["development", "production"]) {
             "booking_holds_paused",
             "booking_holds_resumed",
             "booking_holds_paused",
+            "booking_hold_duration_changed",
           ],
         );
         r = await fetch(webOrigin + settingsRoute, {
@@ -990,7 +1033,7 @@ for (const mode of ["development", "production"]) {
           (e) => e.status === 422,
         );
         const audits = (await admin.adminAudit(auditQuery)).data;
-        assert.equal(audits.events.length, 4);
+        assert.equal(audits.events.length, 5);
         assert.equal(audits.events[0].action, "booking_holds_resumed");
         assert.equal(audits.events[0].category, "settings");
         assert.equal(audits.events[0].detail, undefined);
@@ -1003,6 +1046,12 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /booking holds resumed/);
+        assert.equal((await duration(15, finalSettings.revision)).status, 303);
+        assert.equal(
+          (await guest.booking(bookingId)).data.hold_expires_at,
+          originalExpiry,
+        );
+
         const diagnosticPath = "/admin/requests";
         assert.equal((await fetch(webOrigin + diagnosticPath)).status, 401);
         const invalidRequest = await fetch(

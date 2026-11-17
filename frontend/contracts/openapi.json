@@ -11286,10 +11286,15 @@
         "type": "object",
         "required": [
           "booking_holds_paused",
+          "booking_hold_minutes",
           "revision",
           "history"
         ],
         "properties": {
+          "booking_hold_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
           "booking_holds_paused": {
             "type": "boolean"
           },
@@ -11308,13 +11313,24 @@
       "PlatformSettingsInput": {
         "type": "object",
         "required": [
-          "booking_holds_paused",
           "expected_revision",
           "reason"
         ],
         "properties": {
+          "booking_hold_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 5
+          },
           "booking_holds_paused": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "expected_revision": {
             "type": "integer",
