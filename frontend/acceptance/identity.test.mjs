@@ -169,6 +169,7 @@ for (const mode of ["development", "production"]) {
           ["/help", "FindoTrip Help", "/tickets"],
           ["/accessibility", "Accessibility", "/support"],
           ["/tips", "Travel tips", "/date-search"],
+          ["/press", "Press and media", "/contact"],
           ["/privacy", "Privacy and account data", "/workspace#privacy"],
         ]) {
           const response = await fetch(webOrigin + path);
@@ -180,6 +181,10 @@ for (const mode of ["development", "production"]) {
           assert(html.includes(`href="${action}"`));
           assert(html.includes('aria-label="Site information"'));
         }
+        const logo = await fetch(webOrigin + "/brand/FindoTripLogo.png");
+        assert.equal(logo.status, 200);
+        assert.match(logo.headers.get("content-type"), /^image\/png/);
+        assert((await logo.arrayBuffer()).byteLength > 0);
         const sitemap = await fetch(webOrigin + "/sitemap.xml", {
           headers: { "X-Forwarded-Host": "untrusted.example" },
         });
@@ -209,6 +214,7 @@ for (const mode of ["development", "production"]) {
             "/accessibility",
             "/tips",
             "/privacy",
+            "/press",
           ].map((path) => "<loc>" + webOrigin + path + "</loc>"),
         );
         const robots = await fetch(webOrigin + "/robots.txt");

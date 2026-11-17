@@ -1,8 +1,8 @@
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
 export default [
   index("routes/catalog.tsx", { id: "home" }),
-  ...["about", "help", "accessibility", "tips", "privacy"].map((path) =>
-    route(path, "routes/public-information.tsx", { id: path }),
+  ...["about", "help", "accessibility", "tips", "privacy", "press"].map(
+    (path) => route(path, "routes/public-information.tsx", { id: path }),
   ),
   ...[
     "sitemap.xml",

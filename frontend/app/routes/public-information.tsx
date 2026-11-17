@@ -8,6 +8,7 @@ type InformationPage = {
     text: string;
     href: string;
     link: string;
+    download?: boolean;
     extra?: { href: string; link: string };
   }>;
 };
@@ -101,6 +102,26 @@ const pages = {
       },
     ],
   },
+  "/press": {
+    title: "Press and media",
+    description:
+      "FindoTrip helps travelers discover stays, vehicle rentals, and guided tours in Pakistan.",
+    sections: [
+      {
+        title: "FindoTrip logo",
+        text: "Download the PNG logo used on the FindoTrip website.",
+        href: "/brand/FindoTripLogo.png",
+        link: "Download the FindoTrip logo",
+        download: true,
+      },
+      {
+        title: "Media inquiries",
+        text: "For coverage, interviews, or questions about FindoTrip, include your publication and any deadline in your inquiry.",
+        href: "/contact",
+        link: "Send a media inquiry",
+      },
+    ],
+  },
   "/privacy": {
     title: "Privacy and account data",
     description:
@@ -158,7 +179,8 @@ function informationPage(pathname: string): InformationPage {
     path === "/about" ||
     path === "/accessibility" ||
     path === "/tips" ||
-    path === "/privacy"
+    path === "/privacy" ||
+    path === "/press"
   )
     return pages[path];
   return pages["/help"];
@@ -186,9 +208,15 @@ export default function PublicInformation() {
           <h2 className="text-xl font-semibold">{section.title}</h2>
           <p>{section.text}</p>
           <div className="flex flex-wrap gap-4">
-            <Link to={section.href} className="underline">
-              {section.link}
-            </Link>
+            {section.download ? (
+              <a href={section.href} download className="underline">
+                {section.link}
+              </a>
+            ) : (
+              <Link to={section.href} className="underline">
+                {section.link}
+              </Link>
+            )}
             {section.extra && (
               <Link to={section.extra.href} className="underline">
                 {section.extra.link}

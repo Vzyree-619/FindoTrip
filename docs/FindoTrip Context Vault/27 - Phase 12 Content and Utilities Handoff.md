@@ -14,6 +14,7 @@
 - `/accessibility` explains the skip link and links to appearance preferences and barrier reporting.
 - `/tips` describes how to compare stays, rentals, and tours, check booking terms, and use vouchers, calendars, and support. It is linked from the footer and public sitemap.
 - `/privacy` explains account data exports, deletion requests, session management, and contact options. It links to the existing controls from the footer and sitemap. Formal policy text remains open.
+- `/press` provides a product description, the existing downloadable PNG logo, and a link to media inquiry intake. It appears in the footer and sitemap.
 - The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages are tracked under P12-03.
 
 ## Public discovery
@@ -64,3 +65,5 @@ Travel Tips passed the 20 frontend checks. Both web acceptance journeys verified
 The inquiry entry links passed all 20 frontend checks. Both web acceptance journeys verified the three redirects, category selection, and existing inquiry submission and triage. The local preview served all three redirects.
 
 The privacy guide passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, workspace link, and sitemap entry. The local preview and final build included the recorded deletion-request status and the Account page link to Privacy.
+
+The press page passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, contact link, sitemap entry, and PNG serving. The local preview rendered the download link and returned the logo as PNG.

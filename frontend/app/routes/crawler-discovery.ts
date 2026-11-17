@@ -12,6 +12,7 @@ const publicPages = [
   "/accessibility",
   "/tips",
   "/privacy",
+  "/press",
 ];
 const disallowedPaths = [
   "/account",
