@@ -1534,7 +1534,13 @@ for (const mode of ["development", "production"]) {
           headers: { Cookie: adminCookies },
         });
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /Background jobs/);
+        const operationsHtml = await r.text();
+        assert.match(operationsHtml, /Background jobs/);
+        assert.match(
+          operationsHtml,
+          /role="region" aria-labelledby="background-jobs" tabindex="0"/,
+        );
+
         assert.equal((await guest.announcements()).data.unread, 1);
         assert.equal((await native.announcements()).data.unread, 0);
         r = await fetch(webOrigin + announcementPath, {
@@ -1716,6 +1722,10 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         const reportHtml = await r.text();
+        assert.match(
+          reportHtml,
+          /role="region" aria-labelledby="payment-totals" tabindex="0"/,
+        );
         assert.match(reportHtml, /3,060\.50/);
         const exportPath = "/admin/reports/export";
         assert.match(reportHtml, /href="\/admin\/reports\/export\?from=/);

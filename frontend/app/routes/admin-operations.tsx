@@ -61,7 +61,9 @@ export default function AdminOperations() {
       )}
       {operations && (
         <section className="account-card space-y-4">
-          <h2 className="text-xl font-semibold">Background jobs</h2>
+          <h2 id="background-jobs" className="text-xl font-semibold">
+            Background jobs
+          </h2>
           <p>
             Observed at <Timestamp value={operations.as_of} />.
           </p>
@@ -69,7 +71,12 @@ export default function AdminOperations() {
             {operations.booking_notifications_due} booking notifications due for
             delivery.
           </p>
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            aria-labelledby="background-jobs"
+            tabIndex={0}
+            className="overflow-x-auto"
+          >
             <table className="w-full text-left">
               <thead>
                 <tr>

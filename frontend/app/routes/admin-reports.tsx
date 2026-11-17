@@ -83,14 +83,19 @@ export default function AdminReports() {
             Data as of <time dateTime={report.as_of}>{report.as_of}</time>.
           </p>
           <section className="account-card space-y-3">
-            <h2 className="text-xl font-semibold">
+            <h2 id="payment-totals" className="text-xl font-semibold">
               Booking and payment totals
             </h2>
             <p>
               Gross at first confirmation: {report.currency}{" "}
               {money(report.gross_confirmed_minor)}
             </p>
-            <div className="overflow-x-auto">
+            <div
+              role="region"
+              aria-labelledby="payment-totals"
+              tabIndex={0}
+              className="overflow-x-auto"
+            >
               <table className="w-full text-left">
                 <thead>
                   <tr>

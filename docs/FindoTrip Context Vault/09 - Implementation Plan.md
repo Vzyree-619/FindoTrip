@@ -297,7 +297,7 @@ The ordering is a default, not a requirement to block independent design. If the
 
 - [ ] P13-01 Run complete browser journeys for customer + all provider types + super admin, using isolated sessions and deterministic fixtures.
 - [ ] P13-02 Exercise all three service bookings through quote/hold/payment/cancellation/refund/completion/review with verified sandbox paths and ledger reconciliation.
-- [ ] P13-03 Test mobile/responsive layouts, keyboard/focus/labels, dialog escape/focus return, reduced motion, readable contrast, validation announcements and loading/empty/error states. Shared skip link and focus transfer verified on five public routes in a 360px Chrome viewport. Sampled light and dark theme contrast and keyboard outlines verified. Contact and Date Search validation focus verified in Chrome.
+- [ ] P13-03 Test mobile/responsive layouts, keyboard/focus/labels, dialog escape/focus return, reduced motion, readable contrast, validation announcements and loading/empty/error states. Shared skip link and focus transfer verified on five public routes in a 360px Chrome viewport. Sampled light and dark theme contrast and keyboard outlines verified. Contact and Date Search validation focus verified in Chrome. Operations and Reports tables passed keyboard scrolling at 320px.
 - [ ] P13-04 Verify SSR/hydration/browser-only API usage, safe caching/private data isolation and frontend behavior when backend is unavailable.
 - [ ] P13-05 Run expected-scale concurrency/load scenarios for inventory, search, chat streams and jobs. Define target workload/latency budgets before measuring; optimize measured hot paths/indexes only.
 - [ ] P13-06 Perform focused permission/ownership/CSRF/session/upload/webhook/guest isolation tests and dependency/secret checks.

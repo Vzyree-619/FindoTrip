@@ -124,3 +124,7 @@ Shared page surfaces, warning and success notices, input boundaries, placeholder
 ## Phase 13 form feedback
 
 Account, Contact, and Date Search focus their submission feedback. Date Search shows an error without an empty result count when validation fails. Headless Chrome submitted invalid forms on Contact and Date Search and verified that the active element became the corresponding alert. Manual screen reader announcement checks remain open.
+
+## Phase 13 narrow administrator tables
+
+Operations and Platform Reports expose named, keyboard-focusable scrolling regions for their tables. A 320px Chrome viewport against a production build with fixture data verified that Tab reaches each region, Arrow Right scrolls the table, and the page itself has no horizontal overflow. The development and production full-stack acceptance journeys verified the regions in authenticated administrator responses.
