@@ -15,6 +15,8 @@ import {
   identityRequest,
 } from "../lib/identity.server";
 import type { components } from "../api/schema";
+import { useFeedbackFocus } from "../lib/feedback-focus";
+
 export const headers = () => ({ "Cache-Control": "no-store" });
 export async function loader({ request }: LoaderFunctionArgs) {
   const kind = new URL(request.url).searchParams.get("kind") ?? "property";
@@ -83,6 +85,7 @@ export async function action({ request }: ActionFunctionArgs) {
 export default function DateSearch() {
   const { kind, listings, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLDivElement>(result);
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-12">
       <Link to="/catalog" className="underline">
@@ -151,15 +154,17 @@ export default function DateSearch() {
         <button>Check dates</button>
       </Form>
       {result?.error && (
-        <p role="alert" className="notice mt-6">
+        <div ref={feedback} tabIndex={-1} role="alert" className="notice mt-6">
           {result.error}
-        </p>
+        </div>
       )}
-      {result?.matches && (
+      {result?.matches && !result.error && (
         <section className="mt-6">
-          <h2 className="text-xl">
-            {result.matches.length} matching listings in this batch
-          </h2>
+          <div ref={feedback} tabIndex={-1} role="status">
+            <h2 className="text-xl">
+              {result.matches.length} matching listings in this batch
+            </h2>
+          </div>
           {result.matches.map((m) => (
             <article key={m.listing_id} className="account-card my-4">
               <Link className="underline" to={`/listings/${m.listing_id}`}>

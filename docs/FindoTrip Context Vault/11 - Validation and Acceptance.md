@@ -120,3 +120,7 @@ Headless Chrome at a 360px mobile viewport verified the first Tab reaches the vi
 ## Phase 13 theme contrast
 
 Shared page surfaces, warning and success notices, input boundaries, placeholders, and keyboard outlines now use light and dark colors. Chrome checked computed color pairs on Home, Status, Contact, and Weather. Sampled text pairs met 4.5:1 and sampled form boundaries met 3:1. A separate keyboard check verified that focused inputs apply the intended solid outlines in each theme. See [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Full accessibility conformance and assistive technology testing remain open.
+
+## Phase 13 form feedback
+
+Account, Contact, and Date Search focus their submission feedback. Date Search shows an error without an empty result count when validation fails. Headless Chrome submitted invalid forms on Contact and Date Search and verified that the active element became the corresponding alert. Manual screen reader announcement checks remain open.

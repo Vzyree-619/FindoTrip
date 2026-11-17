@@ -23,6 +23,8 @@ const staffApi = "/api/v1/admin/inquiries";
 const isStaff = (request: Request) =>
   new URL(request.url).pathname.toLowerCase().replace(/\/+$/, "") === staffPath;
 
+import { useFeedbackFocus } from "../lib/feedback-focus";
+
 export const headers = () => ({ "Cache-Control": "private, no-store" });
 export const meta = () => [{ title: "Contact · FindoTrip" }];
 
@@ -139,6 +141,7 @@ export default function Inquiries() {
   const { staff, category, status, page, id, csrf, records, error } =
     useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLDivElement>(result);
   const busy = useNavigation().state === "submitting";
   const problem = error ?? result?.error;
   return (
@@ -154,9 +157,9 @@ export default function Inquiries() {
         {staff ? "Inquiry queue" : "Contact FindoTrip"}
       </h1>
       {problem && (
-        <p className="notice" role="alert">
+        <div ref={feedback} tabIndex={-1} className="notice" role="alert">
           {problem}
-        </p>
+        </div>
       )}
       {staff ? (
         !error && (
@@ -227,9 +230,14 @@ export default function Inquiries() {
           </>
         )
       ) : result?.receipt ? (
-        <p className="account-card" role="status">
+        <div
+          ref={feedback}
+          tabIndex={-1}
+          className="account-card"
+          role="status"
+        >
           Your inquiry was saved for staff review. Reference {result.receipt}.
-        </p>
+        </div>
       ) : (
         <>
           <p>

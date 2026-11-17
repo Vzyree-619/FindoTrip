@@ -22,6 +22,8 @@ type User = components["schemas"]["UserDto"];
 type Enrollment = components["schemas"]["EnrollmentDto"];
 type Session = components["schemas"]["SessionDto"];
 export const meta = () => [{ title: "Your account · FindoTrip" }];
+import { useFeedbackFocus } from "../lib/feedback-focus";
+
 export const headers = () => ({ "Cache-Control": "no-store" });
 export async function loader({ request }: LoaderFunctionArgs) {
   const mode = new URL(request.url).pathname;
@@ -287,6 +289,7 @@ export default function Account() {
   const { mode, user, sessions, enrollments, queue, csrf, unavailable } =
     useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLDivElement>(result);
   const busy = useNavigation().state !== "idle";
   return (
     <div className="min-h-screen bg-cream">
@@ -332,21 +335,28 @@ export default function Account() {
                     ? "Recover your account"
                     : "Sign in to FindoTrip"}
         </h1>
-        <div aria-live="polite" className="my-6">
+        <div className="my-6">
           {unavailable && (
             <p role="alert" className="notice">
               The account service is unavailable. Try again shortly.
             </p>
           )}
           {result?.error && (
-            <p role="alert" className="notice">
+            <div ref={feedback} tabIndex={-1} role="alert" className="notice">
               {result.error}
-            </p>
+            </div>
           )}
           {result?.message && (
-            <p className="notice success">{result.message}</p>
+            <div
+              ref={feedback}
+              tabIndex={-1}
+              role="status"
+              className="notice success"
+            >
+              {result.message}
+            </div>
           )}
-          {busy && <p>Saving…</p>}
+          {busy && <p role="status">Saving…</p>}
         </div>
         <fieldset
           disabled={busy || unavailable}
