@@ -1573,11 +1573,13 @@ export interface components {
         };
         AuditEvent: {
             action: string;
+            actor_display_name?: string | null;
             actor_id?: string | null;
             category: string;
             /** Format: date-time */
             created_at: string;
             id: string;
+            inquiry_status?: string | null;
             subject_id: string;
         };
         AuditPage: {

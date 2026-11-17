@@ -108,3 +108,5 @@ Both real Rust web journeys verified the counts with due entries and an independ
 ## Announcement queue
 
 Operations now includes announcements due, future scheduled announcements, and the next future delivery. The admin-only snapshot excludes cancelled and delivered announcements and links to the existing management page. Counts use the same database snapshot as worker health and the booking notification backlog. Schema 17 needs no migration for these fields.
+
+Audit History uses current account display names where available and preserves the account ID for lookup. Inquiry events expose the resulting status so staff can distinguish a close from a reopen. See [[27 - Phase 12 Content and Utilities Handoff]].

@@ -94,7 +94,11 @@ export default function AdminAudit() {
               {page.events.map((event) => (
                 <li key={event.id} className="account-card break-words">
                   <strong className="capitalize">
-                    {event.action.replaceAll("_", " ")}
+                    {event.inquiry_status === "closed"
+                      ? "Inquiry closed"
+                      : event.inquiry_status === "new"
+                        ? "Inquiry reopened"
+                        : event.action.replaceAll("_", " ")}
                   </strong>
                   <p>
                     <time dateTime={event.created_at}>{event.created_at}</time>
@@ -105,7 +109,7 @@ export default function AdminAudit() {
                       className="underline"
                       to={`/admin/accounts/${encodeURIComponent(event.actor_id)}`}
                     >
-                      Actor {event.actor_id}
+                      Actor {event.actor_display_name ?? event.actor_id}
                     </Link>
                   )}
                 </li>

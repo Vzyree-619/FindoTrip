@@ -8516,6 +8516,12 @@
           "action": {
             "type": "string"
           },
+          "actor_display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "actor_id": {
             "type": [
               "string",
@@ -8531,6 +8537,12 @@
           },
           "id": {
             "type": "string"
+          },
+          "inquiry_status": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "subject_id": {
             "type": "string"

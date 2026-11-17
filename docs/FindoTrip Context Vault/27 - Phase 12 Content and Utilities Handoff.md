@@ -90,3 +90,5 @@ Destination search passed all 24 frontend checks. A production preview against a
 ## Inquiry filtering and triage audit
 
 The administrator inquiry queue filters new and closed entries by category. Pagination follows the filter and uses the API's `has_more` flag, so a final full page has no next link. The query orders by the full creation timestamp with UUID as a tie-breaker. Closing and reopening retain the current filters. Each inquiry links to Audit History for its reference. The audit projection contains event metadata, with email and message confined to the private queue. This change uses schema 17 without a migration.
+
+Inquiry audit entries now show **Inquiry closed** or **Inquiry reopened**, with the actor’s current display name and a link to the account. The API returns only the two allowed status values. An identical repeated status submission remains a no-op and does not add an event.

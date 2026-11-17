@@ -491,9 +491,24 @@ for (const mode of ["development", "production"]) {
           ).status,
           303,
         );
+        const replayReopen = await form(
+          partnerQueue,
+          { id: inquiryId, csrf: adminCsrf, status: "new" },
+          adminCookies,
+        );
+        assert.equal(replayReopen.status, 303);
         const auditFilters = "category=inquiry&subject=" + inquiryId;
         const inquiryAudit = (await admin.adminAudit(auditFilters)).data;
         assert.equal(inquiryAudit.events.length, 2);
+        assert.deepEqual(
+          inquiryAudit.events.map((event) => event.inquiry_status),
+          ["new", "closed"],
+        );
+        assert(
+          inquiryAudit.events.every(
+            (event) => event.actor_display_name === "Administrator",
+          ),
+        );
         assert(
           inquiryAudit.events.every(
             ({ category, subject_id, action }) =>
@@ -510,7 +525,9 @@ for (const mode of ["development", "production"]) {
         );
         const inquiryAuditHtml = await inquiryAudits.text();
         assert.equal(inquiryAudits.status, 200);
-        assert.match(inquiryAuditHtml, /inquiry triaged/);
+        assert.match(inquiryAuditHtml, /Inquiry closed/);
+        assert.match(inquiryAuditHtml, /Inquiry reopened/);
+        assert.match(inquiryAuditHtml, /Actor (?:<!-- -->)?Administrator<\/a>/);
         assert(!inquiryAuditHtml.includes(inquiryFields.message));
         assert(!inquiryAuditHtml.includes(inquiryFields.email));
         const seedFeedback = (from, to) =>
