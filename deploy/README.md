@@ -28,6 +28,10 @@ docker compose -f deploy/compose.rehearsal.yaml logs --tail 30 migrate api worke
 
 Readiness should report the current schema, 18. If the certificate has not appeared yet, check the edge logs and retry the copy. The configuration disables automatic trust-store installation. Keep the CA private key and rehearsal volumes local. Use `docker compose -f deploy/compose.rehearsal.yaml down` to stop the stack. Add `--volumes` only to discard this rehearsal's database, media, and CA.
 
+## Automated smoke check
+
+With both rehearsal images built and port 3443 free, run `bash deploy/smoke-rehearsal.sh`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and six recent successful worker jobs. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
+
 ## Staging handoff
 
 1. Deploy the web, API, and worker as separate services. Supply secrets at runtime. Set `WEB_PUBLIC_ORIGIN` and `APP_PUBLIC_ORIGIN` to the same external HTTPS origin, including any non-default port. Set `API_INTERNAL_ORIGIN` to the private API listener.
