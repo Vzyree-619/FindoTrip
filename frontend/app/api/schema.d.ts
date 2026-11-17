@@ -2208,7 +2208,13 @@ export interface components {
             as_of: string;
             /** Format: int64 */
             booking_notifications_due: number;
+            /** Format: int64 */
+            booking_notifications_retrying: number;
+            /** Format: int64 */
+            booking_notifications_scheduled: number;
             jobs: components["schemas"]["WorkerJobHealth"][];
+            /** Format: date-time */
+            oldest_booking_notification_due_at?: string | null;
         };
         OperationsResponse: {
             data: components["schemas"]["Operations"];

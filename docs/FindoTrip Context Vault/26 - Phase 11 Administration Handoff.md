@@ -98,3 +98,9 @@ Web `de4f4ee` and Rust `15acba4` are the last verified Phase 11 commits. Schema 
 Administrators can set the duration from 5 to 30 whole minutes in `/admin/settings`. Schema 17 defaults to 15 minutes and preserves the prior pause state and settings revision on upgrade. Changes require a reason and use the shared revision guard. They appear in settings history and the administrator audit. The Rust API applies the new duration to new holds, capped by service start, and returns the saved expiry for existing holds and identical retries. The generated contract includes the setting for the shared native client.
 
 Both web modes verified the form, authorization, range validation, stale revision, expiry, and audit behavior against Rust. An upgrade rehearsal migrated schema 16 with a saved pause and revision to schema 17 and preserved both. The backup, restore, and worker restart rehearsal also passed on schema 17. Migrate the target database and restart matching API and worker binaries together.
+
+## Booking notification backlog
+
+`/admin/operations` shows which booking notifications are due, scheduled, or retrying and the first due attempt. The retry count overlaps due and scheduled. The timestamp measures the current attempt, since backoff changes the next attempt time. The administrator-only API returns aggregates and timestamps. The frontend and shared native client use the same generated DTO. Schema 17 requires no migration for this addition.
+
+Both real Rust web journeys verified the counts with due entries and an independent scheduled retry. The worker drained the due queue, waited for the scheduled retry to become eligible, and recorded its delivery. The independent Rust outbox regression also exercised failure and retry.

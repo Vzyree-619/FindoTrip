@@ -11097,7 +11097,9 @@
         "required": [
           "as_of",
           "jobs",
-          "booking_notifications_due"
+          "booking_notifications_due",
+          "booking_notifications_scheduled",
+          "booking_notifications_retrying"
         ],
         "properties": {
           "as_of": {
@@ -11108,11 +11110,26 @@
             "type": "integer",
             "format": "int64"
           },
+          "booking_notifications_retrying": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "booking_notifications_scheduled": {
+            "type": "integer",
+            "format": "int64"
+          },
           "jobs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WorkerJobHealth"
             }
+          },
+          "oldest_booking_notification_due_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         }
       },

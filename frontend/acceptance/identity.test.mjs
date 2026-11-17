@@ -1552,10 +1552,32 @@ for (const mode of ["development", "production"]) {
         const operationsPath = "/admin/operations";
         assert.equal((await fetch(webOrigin + operationsPath)).status, 401);
         await assert.rejects(guest.adminOperations(), (e) => e.status === 403);
+        const outbox = (statement) =>
+          execFileSync(
+            psql,
+            ["-X", "-v", "ON_ERROR_STOP=1", "-Atc", statement],
+            {
+              env: { ...pgEnv, PGDATABASE: name },
+              encoding: "utf8",
+            },
+          ).trim();
+        outbox(`
+          UPDATE booking_outbox SET next_attempt_at='2000-01-01T00:00:00Z'
+          WHERE delivered_at IS NULL;
+          UPDATE booking_outbox SET attempts=2,next_attempt_at=clock_timestamp()+interval '1 hour'
+          WHERE event_id=(SELECT min(event_id) FROM booking_outbox WHERE delivered_at IS NULL);
+        `);
         const beforeWorker = (await admin.adminOperations()).data;
         assert.equal(beforeWorker.jobs.length, 5);
         assert(
           beforeWorker.jobs.every((job) => job.outcome == null && job.stale),
+        );
+        assert(beforeWorker.booking_notifications_due > 0);
+        assert.equal(beforeWorker.booking_notifications_scheduled, 1);
+        assert.equal(beforeWorker.booking_notifications_retrying, 1);
+        assert.equal(
+          Date.parse(beforeWorker.oldest_booking_notification_due_at),
+          Date.parse("2000-01-01T00:00:00Z"),
         );
         const worker = start(path.join(bins, "worker"), [], {
           cwd: backend,
@@ -1588,6 +1610,34 @@ for (const mode of ["development", "production"]) {
         assert.match(
           operationsHtml,
           /role="region" aria-labelledby="background-jobs" tabindex="0"/,
+        );
+
+        assert.match(operationsHtml, /Scheduled for later<\/dt><dd>1<\/dd>/);
+        assert.match(operationsHtml, /Retrying<\/dt><dd>1<\/dd>/);
+        const waitingRetry = (await admin.adminOperations()).data;
+        assert.equal(waitingRetry.booking_notifications_due, 0);
+        assert.equal(waitingRetry.oldest_booking_notification_due_at, null);
+
+        outbox(`
+          UPDATE booking_outbox SET next_attempt_at=clock_timestamp()
+          WHERE delivered_at IS NULL AND attempts=2
+        `);
+        let settled;
+        for (let attempt = 0; attempt < 80; attempt++) {
+          settled = (await admin.adminOperations()).data;
+          if (settled.booking_notifications_retrying === 0) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        assert.equal(settled.booking_notifications_retrying, 0);
+        assert.equal(settled.booking_notifications_due, 0);
+        assert.equal(settled.booking_notifications_scheduled, 0);
+        assert.equal(
+          outbox(`
+          SELECT count(*) FROM booking_outbox o
+          WHERE o.attempts=2 AND o.delivered_at IS NOT NULL
+            AND EXISTS (SELECT FROM booking_notifications n WHERE n.event_id=o.event_id)
+        `),
+          "1",
         );
 
         assert.equal((await guest.announcements()).data.unread, 1);

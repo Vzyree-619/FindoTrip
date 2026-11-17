@@ -60,73 +60,100 @@ export default function AdminOperations() {
         </p>
       )}
       {operations && (
-        <section className="account-card space-y-4">
-          <h2 id="background-jobs" className="text-xl font-semibold">
-            Background jobs
-          </h2>
-          <p>
-            Observed at <Timestamp value={operations.as_of} />.
-          </p>
-          <p>
-            {operations.booking_notifications_due} booking notifications due for
-            delivery.
-          </p>
-          <div
-            role="region"
-            aria-labelledby="background-jobs"
-            tabIndex={0}
-            className="overflow-x-auto"
-          >
-            <table className="w-full text-left">
-              <thead>
-                <tr>
-                  <th className="p-2" scope="col">
-                    Job
-                  </th>
-                  <th className="p-2" scope="col">
-                    Status
-                  </th>
-                  <th className="p-2" scope="col">
-                    Last recorded
-                  </th>
-                  <th className="p-2" scope="col">
-                    Last success
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {operations.jobs.map((job) => (
-                  <tr key={job.job}>
-                    <th className="p-2 capitalize" scope="row">
-                      {job.job.replaceAll("_", " ")}
+        <>
+          <section className="account-card space-y-4">
+            <h2 id="background-jobs" className="text-xl font-semibold">
+              Background jobs
+            </h2>
+            <p>
+              Observed at <Timestamp value={operations.as_of} />.
+            </p>
+            <div
+              role="region"
+              aria-labelledby="background-jobs"
+              tabIndex={0}
+              className="overflow-x-auto"
+            >
+              <table className="w-full text-left">
+                <thead>
+                  <tr>
+                    <th className="p-2" scope="col">
+                      Job
                     </th>
-                    <td className="p-2">
-                      {!job.outcome
-                        ? "Waiting for first run"
-                        : job.stale
-                          ? "Stale"
-                          : job.outcome === "ok"
-                            ? "Succeeded"
-                            : job.outcome === "timeout"
-                              ? "Timed out"
-                              : "Failed"}
-                    </td>
-                    <td className="p-2">
-                      <Timestamp value={job.last_finished_at} />
-                    </td>
-                    <td className="p-2">
-                      <Timestamp value={job.last_succeeded_at} />
-                    </td>
+                    <th className="p-2" scope="col">
+                      Status
+                    </th>
+                    <th className="p-2" scope="col">
+                      Last recorded
+                    </th>
+                    <th className="p-2" scope="col">
+                      Last success
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>Observations older than 45 seconds are marked stale.</p>
-          <Link to="/admin/operations" reloadDocument className="underline">
-            Refresh status
-          </Link>
-        </section>
+                </thead>
+                <tbody>
+                  {operations.jobs.map((job) => (
+                    <tr key={job.job}>
+                      <th className="p-2 capitalize" scope="row">
+                        {job.job.replaceAll("_", " ")}
+                      </th>
+                      <td className="p-2">
+                        {!job.outcome
+                          ? "Waiting for first run"
+                          : job.stale
+                            ? "Stale"
+                            : job.outcome === "ok"
+                              ? "Succeeded"
+                              : job.outcome === "timeout"
+                                ? "Timed out"
+                                : "Failed"}
+                      </td>
+                      <td className="p-2">
+                        <Timestamp value={job.last_finished_at} />
+                      </td>
+                      <td className="p-2">
+                        <Timestamp value={job.last_succeeded_at} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>Observations older than 45 seconds are marked stale.</p>
+            <Link to="/admin/operations" reloadDocument className="underline">
+              Refresh status
+            </Link>
+          </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Booking notifications</h2>
+            <dl className="space-y-2">
+              <div>
+                <dt>Due now</dt>
+                <dd>{operations.booking_notifications_due}</dd>
+              </div>
+              <div>
+                <dt>Scheduled for later</dt>
+                <dd>{operations.booking_notifications_scheduled}</dd>
+              </div>
+              <div>
+                <dt>Retrying</dt>
+                <dd>{operations.booking_notifications_retrying}</dd>
+              </div>
+              <div>
+                <dt>Earliest due time</dt>
+                <dd>
+                  <Timestamp
+                    value={operations.oldest_booking_notification_due_at}
+                  />
+                </dd>
+              </div>
+            </dl>
+            <p>
+              Retrying notifications are included in the due or scheduled
+              totals.
+            </p>
+          </section>
+        </>
       )}
     </main>
   );
