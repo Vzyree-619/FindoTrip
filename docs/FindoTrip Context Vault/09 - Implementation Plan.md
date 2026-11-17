@@ -312,8 +312,8 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** deployable isolated services with tested recovery, before any user-authorized publication.
 
-- [ ] P14-01 Create production backend/frontend container images and worker command, non-root runtime/config/secrets handling and pinned build inputs.
-- [ ] P14-02 Configure TLS same-origin routing, secure cookies, request/upload limits, proxy headers and SSE timeouts/buffering.
+- [ ] P14-01 Create production backend/frontend container images and worker command, non-root runtime/config/secrets handling and pinned build inputs. Both image definitions and CI smoke steps are implemented. The native optimized/production-only artifacts passed the release rehearsal. Linux image execution is pending.
+- [ ] P14-02 Configure TLS same-origin routing, secure cookies, request/upload limits, proxy headers and SSE timeouts/buffering. The local Caddy configuration passed trusted HTTPS, Secure cookies, canonical forwarded origin handling, and unbuffered chunk delivery. Hosted TLS and routing remain open.
 - [ ] P14-03 Define safe database migrations, pre-deploy backups, compatibility/rollback strategy and staged release checks. The Rust repository has a PostgreSQL recovery runbook exercised against local schema 16.
 - [ ] P14-04 Provision/configure staging database/storage/mail/payment sandbox and validate health/readiness/observability. An isolated production-config API refused missing mail credentials and queued verification mail with synthetic credentials on schema 18. Hosted staging and inbox acceptance remain open.
 - [ ] P14-05 Rehearse database restore, media access, worker recovery, webhook reconciliation and failed rollout rollback in staging. Local database restore, transactional rollback on restore failure, API startup, and worker delivery after restart against restored data have passed. See [[28 - Phase 14 Recovery Rehearsal]].

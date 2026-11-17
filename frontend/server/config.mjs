@@ -1,10 +1,13 @@
 // Only deployment-controlled config chooses the backend, never request headers/URLs.
-export function readBackendOrigin(value = "http://127.0.0.1:4000") {
+export function readBackendOrigin(
+  value = "http://127.0.0.1:4000",
+  name = "API_INTERNAL_ORIGIN",
+) {
   let url;
   try {
     url = new URL(value);
   } catch {
-    throw new Error("API_INTERNAL_ORIGIN must be an HTTP(S) origin");
+    throw new Error(`${name} must be an HTTP(S) origin`);
   }
   if (
     !["http:", "https:"].includes(url.protocol) ||
@@ -15,7 +18,7 @@ export function readBackendOrigin(value = "http://127.0.0.1:4000") {
     url.hash
   ) {
     throw new Error(
-      "API_INTERNAL_ORIGIN must be an HTTP(S) origin without credentials or a path",
+      `${name} must be an HTTP(S) origin without credentials or a path`,
     );
   }
   return url.origin;

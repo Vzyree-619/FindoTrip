@@ -1,0 +1,18 @@
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://localhost:{$FINDOTRIP_EDGE_PORT:8443} {
+	tls internal
+
+	request_body {
+		max_size 5MiB
+	}
+
+	reverse_proxy {$FINDOTRIP_WEB_UPSTREAM:web:3001}
+}

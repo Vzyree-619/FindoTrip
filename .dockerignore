@@ -1,0 +1,17 @@
+**
+!frontend/
+!frontend/*.ts
+!frontend/*.json
+!frontend/*.cjs
+!frontend/app/
+!frontend/app/**
+!frontend/public/
+!frontend/public/**
+!frontend/server/
+!frontend/server/**
+!packages/
+!packages/api-client/
+!packages/api-client/src/
+!packages/api-client/src/**
+**/.env
+**/.env.*

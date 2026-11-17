@@ -12,6 +12,20 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 const app = express();
 app.disable("x-powered-by");
+const publicOrigin = process.env.WEB_PUBLIC_ORIGIN
+  ? new URL(
+      readBackendOrigin(process.env.WEB_PUBLIC_ORIGIN, "WEB_PUBLIC_ORIGIN"),
+    )
+  : null;
+if (publicOrigin?.protocol === "https:") {
+  // The listener is private behind the TLS edge. Use its configured origin for React Router.
+  app.set("trust proxy", 1);
+  app.use((request, _response, next) => {
+    request.headers["x-forwarded-proto"] = "https";
+    request.headers["x-forwarded-host"] = publicOrigin.host;
+    next();
+  });
+}
 app.use(
   createProxyMiddleware({
     pathFilter: (path) => path === "/api/v1" || path.startsWith("/api/v1/"),

@@ -1,0 +1,9 @@
+# Deployment Packaging and TLS
+
+The web repository has `frontend/Dockerfile`, `deploy/compose.rehearsal.yaml`, `deploy/Caddyfile.rehearsal` and `deploy/README.md`. The separate Rust repository has its own Dockerfile and builds one image for the API, worker, and explicit migration command. Base image digests and dependency lockfiles are pinned. The app images run as non-root users. Both CI definitions include image startup smoke commands. The rehearsal publishes only a loopback TLS listener and uses private application and data networks.
+
+React Router's Express adapter requires the external HTTPS scheme to reconstruct action URLs. In HTTPS mode, the web service sets forwarded host and scheme from `WEB_PUBLIC_ORIGIN`. The backend uses the same expected origin. Deploy this web listener privately behind the TLS edge. A regression test verifies same-origin action handling even when inbound forwarding values conflict.
+
+Native verification used Caddy 2.11.7 with the exact rehearsal Caddyfile, a clean runtime directory with a production-only Node install, optimized `api`, `worker` and `db` binaries, and a new PostgreSQL database. It trusted only the generated local CA for the test. The HTTPS catalog, schema 18 readiness, registration, email verification through development capture, two Secure login cookies, signed-in account and six fresh worker records passed. A separate synthetic upstream proved that the Caddy-to-Node chain forwarded SSE chunks before the stream closed. All 24 frontend checks passed. The Compose configuration and CI YAML parse and the rehearsal publishes only the edge port.
+
+Docker engine execution and CI are pending. The native run validates application startup and proxy behavior, while the actual image and Compose runtime need a Docker host. Hosted staging still needs real certificates, storage, provider credentials, and outbound reconciliation. See [[30 - Mail Delivery and Recovery]] and [[22 - Phase 7 Finance Report]].

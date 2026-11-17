@@ -164,6 +164,7 @@ for (const mode of ["development", "production"]) {
               "--port",
               String(port),
             ];
+      const publicOrigin = `${mode === "production" ? "https" : "http"}://127.0.0.1:${port}`;
       const child = spawn(process.execPath, args, {
         cwd: root,
         env: {
@@ -172,6 +173,7 @@ for (const mode of ["development", "production"]) {
           API_INTERNAL_ORIGIN: `http://127.0.0.1:${upstreamPort}`,
           HOST: "127.0.0.1",
           PORT: String(port),
+          WEB_PUBLIC_ORIGIN: publicOrigin,
         },
         stdio: ["ignore", "pipe", "pipe"],
       });
@@ -205,6 +207,24 @@ for (const mode of ["development", "production"]) {
           await pause(100);
         }
         assert(started, `Frontend did not start: ${output}`);
+        if (mode === "production") {
+          const signIn = await fetch(origin + "/login", {
+            method: "POST",
+            redirect: "manual",
+            headers: {
+              Origin: publicOrigin,
+              "X-Forwarded-Host": "unrelated.example.test",
+              "X-Forwarded-Proto": "http",
+            },
+            body: new URLSearchParams({
+              intent: "login",
+              email: "fixture@example.test",
+              password: "fixture password",
+            }),
+          });
+          assert.equal(signIn.status, 302);
+          assert.equal(signIn.headers.get("location"), "/account");
+        }
         healthCookies.length = 0;
         const status = await fetch(origin + "/status", {
           headers: { Cookie: "session=status-test" },

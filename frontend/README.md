@@ -2,6 +2,8 @@
 
 A separate **React Router 7 framework-mode** application with React 18, TypeScript, Tailwind, server rendering, loaders and forms. This is the user-approved maintained upgrade path from the original Remix 2 frontend. The legacy `app/` remains a reference, with no new app imports or database access here. [Official Remix upgrade guide](https://reactrouter.com/7.18.5/upgrading/remix).
 
+The [deployment rehearsal](../deploy/README.md) covers the production image, private upstream routing, and local HTTPS.
+
 ## Setup and commands
 
 Use Node 24. Run commands from this directory, not the legacy project root:

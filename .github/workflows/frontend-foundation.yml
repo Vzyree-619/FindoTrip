@@ -1,9 +1,9 @@
 name: Frontend foundation
 on:
   push:
-    paths: ["frontend/**", "packages/api-client/**", ".github/workflows/frontend-foundation.yml"]
+    paths: ["frontend/**", "packages/api-client/**", ".dockerignore", ".github/workflows/frontend-foundation.yml"]
   pull_request:
-    paths: ["frontend/**", "packages/api-client/**", ".github/workflows/frontend-foundation.yml"]
+    paths: ["frontend/**", "packages/api-client/**", ".dockerignore", ".github/workflows/frontend-foundation.yml"]
 permissions:
   contents: read
 jobs:
@@ -25,3 +25,11 @@ jobs:
       - run: npm run api:check
       - run: npm run build
       - run: npm run test:proxy
+      - name: Smoke test the web image
+        working-directory: .
+        run: |
+          docker build -f frontend/Dockerfile -t findotrip-web:ci .
+          docker run --detach --name findotrip-web-ci -p 127.0.0.1:3001:3001 findotrip-web:ci
+          trap 'docker logs findotrip-web-ci; docker rm -f findotrip-web-ci' EXIT
+          test "$(docker exec findotrip-web-ci id -u)" != 0
+          curl --retry 20 --retry-connrefused --retry-delay 1 --max-time 4 -fsS http://127.0.0.1:3001/status | grep -F 'System status'

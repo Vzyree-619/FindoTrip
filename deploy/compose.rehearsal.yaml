@@ -1,0 +1,88 @@
+name: findotrip-rehearsal
+
+x-backend: &backend
+  image: findotrip-backend:rehearsal
+  pull_policy: never
+  environment:
+    APP_ENV: test
+    APP_PUBLIC_ORIGIN: https://localhost:3443
+    DATABASE_URL: postgres://rehearsal:rehearsal-only@db:5432/rehearsal
+    MEDIA_ROOT: /var/lib/findotrip/media
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    environment:
+      POSTGRES_USER: rehearsal
+      POSTGRES_PASSWORD: rehearsal-only
+      POSTGRES_DB: rehearsal
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rehearsal", "-d", "rehearsal"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    command: ["db", "migrate"]
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    volumes:
+      - media:/var/lib/findotrip/media
+    networks: [application, data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *backend
+    command: ["worker"]
+    networks: [data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: findotrip-web:rehearsal
+    pull_policy: never
+    environment:
+      API_INTERNAL_ORIGIN: http://api:4000
+      WEB_PUBLIC_ORIGIN: https://localhost:3443
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge, application]
+    depends_on: [api]
+
+  edge:
+    image: caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    ports: ["127.0.0.1:3443:8443"]
+    volumes:
+      - ./Caddyfile.rehearsal:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+    depends_on: [web]
+
+networks:
+  edge:
+  application:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  postgres:
+  media:
+  caddy:

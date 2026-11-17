@@ -135,3 +135,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Account and inquiry email
 
 [[30 - Mail Delivery and Recovery]] records the queue, worker, local recovery tests, and remaining production acceptance.
+
+## Deployment packaging and TLS
+
+[[31 - Deployment Packaging and TLS]] tracks the separate image definitions, private rehearsal network, trusted local HTTPS, and outstanding container and staging checks.
