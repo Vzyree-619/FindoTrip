@@ -1671,11 +1671,27 @@ for (const mode of ["development", "production"]) {
           UPDATE booking_outbox SET attempts=2,next_attempt_at=clock_timestamp()+interval '1 hour'
           WHERE event_id=(SELECT min(event_id) FROM booking_outbox WHERE delivered_at IS NULL);
         `);
+        outbox(`
+          INSERT INTO mail_outbox(id,status,finished_at,expires_at)
+          VALUES ('accepted-fixture','accepted',clock_timestamp(),clock_timestamp()),
+                 ('rejected-fixture','failed',clock_timestamp(),clock_timestamp()),
+                 ('expired-fixture','expired',clock_timestamp(),clock_timestamp()),
+                 ('old-failure-fixture','failed',clock_timestamp()-interval '2 days',clock_timestamp());
+          INSERT INTO mail_outbox(id,sender,recipient,subject,body,expires_at,next_attempt_at,attempts)
+          VALUES ('pending-fixture','fixture@example.test','fixture@example.test',
+                  'Fixture mail','Private fixture body',clock_timestamp()+interval '1 hour',
+                  clock_timestamp()+interval '15 minutes',2);
+        `);
         const beforeWorker = (await admin.adminOperations()).data;
         assert.equal(beforeWorker.jobs.length, 6);
         assert.equal(beforeWorker.mail_delivery_configured, false);
-        assert.equal(beforeWorker.mail_pending, 0);
-        assert.equal(beforeWorker.mail_failed_last_day, 0);
+        assert.equal(beforeWorker.mail_pending, 1);
+        assert.equal(beforeWorker.mail_due, 0);
+        assert.equal(beforeWorker.mail_retrying, 1);
+        assert.equal(beforeWorker.mail_accepted_last_day, 1);
+        assert.equal(beforeWorker.mail_rejected_last_day, 1);
+        assert.equal(beforeWorker.mail_expired_last_day, 1);
+        assert.equal(beforeWorker.mail_failed_last_day, 2);
         assert(
           beforeWorker.jobs.every((job) => job.outcome == null && job.stale),
         );
@@ -1728,6 +1744,11 @@ for (const mode of ["development", "production"]) {
         const operationsHtml = await r.text();
         assert.match(operationsHtml, /Background jobs/);
         assert.match(operationsHtml, /Development mailbox/);
+        assert.match(
+          operationsHtml,
+          /Accepted by provider in the last 24 hours/,
+        );
+        assert(!operationsHtml.includes("Private fixture body"));
         assert.equal(
           observedJobs.find((job) => job.job === "mail").outcome,
           "ok",

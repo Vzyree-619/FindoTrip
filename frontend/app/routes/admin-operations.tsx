@@ -188,10 +188,30 @@ export default function AdminOperations() {
                 <dd>{operations.mail_pending}</dd>
               </div>
               <div>
-                <dt>Failed or expired in the last 24 hours</dt>
-                <dd>{operations.mail_failed_last_day}</dd>
+                <dt>Due now</dt>
+                <dd>{operations.mail_due}</dd>
+              </div>
+              <div>
+                <dt>Retrying</dt>
+                <dd>{operations.mail_retrying}</dd>
+              </div>
+              <div>
+                <dt>Accepted by provider in the last 24 hours</dt>
+                <dd>{operations.mail_accepted_last_day}</dd>
+              </div>
+              <div>
+                <dt>Rejected by provider in the last 24 hours</dt>
+                <dd>{operations.mail_rejected_last_day}</dd>
+              </div>
+              <div>
+                <dt>Expired or superseded in the last 24 hours</dt>
+                <dd>{operations.mail_expired_last_day}</dd>
               </div>
             </dl>
+            <p>
+              Due and retrying counts overlap the pending total. Provider
+              acceptance records submission for delivery.
+            </p>
           </section>
         </>
       )}

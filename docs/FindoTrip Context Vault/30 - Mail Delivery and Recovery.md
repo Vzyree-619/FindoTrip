@@ -9,3 +9,7 @@ The worker uses stable idempotency keys on retries and strips sensitive fields f
 The local preview was upgraded from 17 to 18 after a PostgreSQL backup in the backend's ignored `.local-data/` directory. The web proxy reports schema 18 ready and all six worker jobs recorded fresh successful ticks. The preview keeps mail in the development capture.
 
 Hosted staging, real delivery to authorized test inboxes, volume sizing, retention policy, and external monitoring remain open. Phase 7 real Stripe capture and refund are independent acceptance gates.
+
+## Delivery outcomes
+
+Admin Operations distinguishes provider acceptance, rejection, and expired or superseded mail over the last 24 hours. Pending, due and retrying counters show outstanding work. Due and retrying overlap pending. The API retains its earlier combined failure field for existing clients. Fixture checks cover exclusion of older failures and prevent private message content appearing in Operations.

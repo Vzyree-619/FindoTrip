@@ -11128,6 +11128,11 @@
           "announcements_scheduled",
           "mail_delivery_configured",
           "mail_pending",
+          "mail_due",
+          "mail_retrying",
+          "mail_accepted_last_day",
+          "mail_rejected_last_day",
+          "mail_expired_last_day",
           "mail_failed_last_day"
         ],
         "properties": {
@@ -11161,14 +11166,34 @@
               "$ref": "#/components/schemas/WorkerJobHealth"
             }
           },
+          "mail_accepted_last_day": {
+            "type": "integer",
+            "format": "int64"
+          },
           "mail_delivery_configured": {
             "type": "boolean"
+          },
+          "mail_due": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mail_expired_last_day": {
+            "type": "integer",
+            "format": "int64"
           },
           "mail_failed_last_day": {
             "type": "integer",
             "format": "int64"
           },
           "mail_pending": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mail_rejected_last_day": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mail_retrying": {
             "type": "integer",
             "format": "int64"
           },
