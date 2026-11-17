@@ -169,6 +169,7 @@ for (const mode of ["development", "production"]) {
           ["/help", "FindoTrip Help", "/tickets"],
           ["/accessibility", "Accessibility", "/support"],
           ["/tips", "Travel tips", "/date-search"],
+          ["/privacy", "Privacy and account data", "/workspace#privacy"],
         ]) {
           const response = await fetch(webOrigin + path);
           assert.equal(response.status, 200);
@@ -207,6 +208,7 @@ for (const mode of ["development", "production"]) {
             "/help",
             "/accessibility",
             "/tips",
+            "/privacy",
           ].map((path) => "<loc>" + webOrigin + path + "</loc>"),
         );
         const robots = await fetch(webOrigin + "/robots.txt");

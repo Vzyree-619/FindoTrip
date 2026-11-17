@@ -101,6 +101,37 @@ const pages = {
       },
     ],
   },
+  "/privacy": {
+    title: "Privacy and account data",
+    description:
+      "Find the controls for your account data and signed-in devices.",
+    sections: [
+      {
+        title: "Download your account data",
+        text: "Open the Privacy section in your workspace and confirm your password to download your account data as a JSON file. Store the file somewhere private.",
+        href: "/workspace#privacy",
+        link: "Open privacy tools",
+      },
+      {
+        title: "Request account deletion",
+        text: "Use the Privacy section to request deletion and confirm your password. The workspace shows when your request is pending retention review.",
+        href: "/workspace#privacy",
+        link: "View deletion controls",
+      },
+      {
+        title: "Review signed-in devices",
+        text: "Open Account to review your sessions and sign out devices you no longer use.",
+        href: "/account",
+        link: "Manage account sessions",
+      },
+      {
+        title: "Ask a privacy question",
+        text: "Use the contact form for questions about your account data.",
+        href: "/contact",
+        link: "Contact FindoTrip",
+      },
+    ],
+  },
   "/accessibility": {
     title: "Accessibility",
     description: "Get help using FindoTrip and report accessibility barriers.",
@@ -123,7 +154,12 @@ const pages = {
 
 function informationPage(pathname: string): InformationPage {
   const path = pathname.toLowerCase().replace(/\/+$/, "");
-  if (path === "/about" || path === "/accessibility" || path === "/tips")
+  if (
+    path === "/about" ||
+    path === "/accessibility" ||
+    path === "/tips" ||
+    path === "/privacy"
+  )
     return pages[path];
   return pages["/help"];
 }

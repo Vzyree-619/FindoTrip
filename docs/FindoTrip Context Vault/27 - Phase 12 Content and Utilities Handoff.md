@@ -13,6 +13,7 @@
 - `/help` links to booking management, password reset, support tickets, and visitor support.
 - `/accessibility` explains the skip link and links to appearance preferences and barrier reporting.
 - `/tips` describes how to compare stays, rentals, and tours, check booking terms, and use vouchers, calendars, and support. It is linked from the footer and public sitemap.
+- `/privacy` explains account data exports, deletion requests, session management, and contact options. It links to the existing controls from the footer and sitemap. Formal policy text remains open.
 - The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages are tracked under P12-03.
 
 ## Public discovery
@@ -61,3 +62,5 @@ The inquiry queue passed all 67 local checks on schema 16. Both web journeys ver
 Travel Tips passed the 20 frontend checks. Both web acceptance journeys verified the page, metadata, date-search link, and sitemap entry. The final copy was checked in the local preview and production build.
 
 The inquiry entry links passed all 20 frontend checks. Both web acceptance journeys verified the three redirects, category selection, and existing inquiry submission and triage. The local preview served all three redirects.
+
+The privacy guide passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, workspace link, and sitemap entry. The local preview and final build included the recorded deletion-request status and the Account page link to Privacy.

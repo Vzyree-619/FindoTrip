@@ -545,8 +545,12 @@ export default function Account() {
                 <h2>Deactivate account</h2>
                 <p>
                   This signs out all devices and disables account access.
-                  Records are retained for operational review. Contact
-                  operations to request deletion.
+                  Records are retained for operational review. To request
+                  deletion, open{" "}
+                  <Link className="underline" to="/workspace#privacy">
+                    Privacy in your workspace
+                  </Link>
+                  .
                 </p>
                 <AuthForm intent="deactivate" csrf={csrf}>
                   <Field
