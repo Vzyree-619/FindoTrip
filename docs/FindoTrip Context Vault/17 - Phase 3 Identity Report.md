@@ -159,3 +159,9 @@ PSQL_BIN=/opt/homebrew/opt/postgresql@18/bin/psql npm run test:identity
 Both repositories are locally committed on their existing `codex/` branches. Exact commit IDs are reported in the chat and `git log -1`; avoiding self-referential commit hashes keeps this report reproducible. `Inventories/phase-3-checks.json` and `Inventories/phase-3-source-manifest.json` record machine-readable checks and source hashes.
 
 Next phase is **Phase 4: catalog, listing lifecycle, media and discovery**. Reinspect both worktrees and the ledger, then implement the listing/media/provider-ownership gates from the plan. Do not silently start it after this report.
+
+## Account recovery follow-up
+
+Signed-in visits to `/reset` lead to the authenticated change-password form. The signed-out page focuses on requesting instructions and submitting a reset token. It accepts surrounding whitespace from a pasted token, explains rejected or reused tokens, and replaces the form with a sign-in link after success. The action response stays no-store and does not echo the token. Requests for eligible and unknown accounts use the same customer-visible confirmation.
+
+Rust validates a browser Origin when present on both the reset request and submission. Native clients can continue sending neither an Origin header nor session credentials. The full web journey confirms that reset rejects the old password, accepts the new one, and revokes the prior native session. The local mailbox fixture verifies delivery to the development capture, with production email still external.

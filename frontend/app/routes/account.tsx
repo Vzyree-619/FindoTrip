@@ -38,6 +38,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   let unavailable = false;
   try {
     user = (await client.me()).data;
+    if (user && mode === "/reset")
+      return redirect("/account#change-password", { headers: headers() });
     if (user) {
       [sessions, enrollments] = await Promise.all([
         client.sessions().then((r) => r.data),
@@ -130,7 +132,7 @@ export async function action({ request }: ActionFunctionArgs) {
       break;
     case "reset":
       path = "/auth/password/reset";
-      input = { token: value("token"), password: value("password") };
+      input = { token: value("token").trim(), password: value("password") };
       anonymous = true;
       break;
     case "verify":
@@ -207,8 +209,10 @@ export async function action({ request }: ActionFunctionArgs) {
       return data(
         {
           error:
-            errors[result.error?.code ?? ""] ??
-            "The service could not complete this request. Try again.",
+            intent === "reset" && response.status === 401
+              ? "This reset token is invalid or expired. Request new reset instructions and try again."
+              : (errors[result.error?.code ?? ""] ??
+                "The service could not complete this request. Try again."),
           message: null,
         },
         { status: response.status, headers },
@@ -217,7 +221,11 @@ export async function action({ request }: ActionFunctionArgs) {
     if (["logout", "password", "deactivate"].includes(intent))
       return redirect("/login", { headers });
     return data(
-      { error: null, message: result.data?.message ?? "Changes saved." },
+      {
+        error: null,
+        message: result.data?.message ?? "Changes saved.",
+        resetComplete: intent === "reset",
+      },
       { headers },
     );
   } catch {
@@ -255,6 +263,8 @@ function Field({
         required={required}
         maxLength={maxLength}
         minLength={type === "password" ? 12 : undefined}
+        autoCapitalize={name === "token" ? "none" : undefined}
+        spellCheck={name === "token" ? false : undefined}
         autoComplete={
           type === "password"
             ? name === "current_password"
@@ -290,6 +300,11 @@ export default function Account() {
     useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLDivElement>(result);
+  const resetComplete =
+    mode === "/reset" &&
+    result &&
+    "resetComplete" in result &&
+    result.resetComplete;
   const busy = useNavigation().state !== "idle";
   return (
     <div className="min-h-screen bg-cream">
@@ -354,6 +369,11 @@ export default function Account() {
               className="notice success"
             >
               {result.message}
+              {resetComplete && (
+                <Link className="ml-2 underline" to="/login">
+                  Sign in
+                </Link>
+              )}
             </div>
           )}
           {busy && <p role="status">Saving…</p>}
@@ -391,36 +411,34 @@ export default function Account() {
                   </p>
                 </section>
               ) : mode === "/reset" ? (
-                <>
-                  <section className="account-card">
-                    <h2>Request reset instructions</h2>
-                    <AuthForm intent="forgot" csrf={csrf}>
-                      <Field
-                        name="email"
-                        label="Email"
-                        type="email"
-                        maxLength={254}
-                      />
-                      <button>Send instructions</button>
-                    </AuthForm>
-                  </section>
-                  <section className="account-card">
-                    <h2>Set a new password</h2>
-                    <AuthForm intent="reset" csrf={csrf}>
-                      <Field
-                        name="token"
-                        label="Token from your email"
-                        maxLength={64}
-                      />
-                      <Field
-                        name="password"
-                        label="New password (12–128 bytes)"
-                        type="password"
-                      />
-                      <button>Reset password</button>
-                    </AuthForm>
-                  </section>
-                </>
+                !resetComplete && (
+                  <>
+                    <section className="account-card">
+                      <h2>Request reset instructions</h2>
+                      <AuthForm intent="forgot" csrf={csrf}>
+                        <Field
+                          name="email"
+                          label="Email"
+                          type="email"
+                          maxLength={254}
+                        />
+                        <button>Send instructions</button>
+                      </AuthForm>
+                    </section>
+                    <section className="account-card">
+                      <h2>Set a new password</h2>
+                      <AuthForm intent="reset" csrf={csrf}>
+                        <Field name="token" label="Token from your email" />
+                        <Field
+                          name="password"
+                          label="New password (12–128 bytes)"
+                          type="password"
+                        />
+                        <button>Reset password</button>
+                      </AuthForm>
+                    </section>
+                  </>
+                )
               ) : (
                 <section className="account-card">
                   <h2>Welcome back</h2>
@@ -456,7 +474,7 @@ export default function Account() {
               )}
             </>
           )}
-          {mode !== "/providers" && mode !== "/admin" && (
+          {mode !== "/providers" && mode !== "/admin" && mode !== "/reset" && (
             <section className="account-card">
               <h2>Verify your email</h2>
               <p>Use the single-use token from your verification email.</p>
@@ -535,7 +553,7 @@ export default function Account() {
                 ))}
               </section>
               <section className="account-card">
-                <h2>Change password</h2>
+                <h2 id="change-password">Change password</h2>
                 <p>Changing your password signs out every device.</p>
                 <AuthForm intent="password" csrf={csrf}>
                   <Field

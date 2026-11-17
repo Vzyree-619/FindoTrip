@@ -2058,6 +2058,15 @@ for (const mode of ["development", "production"]) {
         // An installed native client can rotate without any browser Origin/cookie state.
         tokens = (await publicApi.mobileRefresh(tokens.refresh_token)).data;
         assert.equal((await native.me()).data.email, email);
+        const signedInReset = await fetch(webOrigin + "/reset", {
+          headers: { Cookie: cookies },
+          redirect: "manual",
+        });
+        assert.equal(signedInReset.status, 302);
+        assert.equal(
+          signedInReset.headers.get("location"),
+          "/account#change-password",
+        );
         r = await form("/account", { intent: "logout", csrf }, cookies);
         assert.equal(r.status, 302);
         assert.equal(r.headers.getSetCookie().length, 2);
@@ -2070,15 +2079,36 @@ for (const mode of ["development", "production"]) {
           ).status,
           401,
         );
+        const resetPage = await fetch(webOrigin + "/reset");
+        assert.equal(resetPage.status, 200);
+        assert.match(resetPage.headers.get("cache-control"), /no-store/);
+        assert.doesNotMatch(await resetPage.text(), /Verify your email/);
+        const requestMessage = /If eligible, reset instructions have been sent/;
+        const unknown = await form("/reset", {
+          intent: "forgot",
+          email: "unknown-recovery@example.test",
+        });
+        assert.equal(unknown.status, 200);
+        assert.match(await unknown.text(), requestMessage);
         r = await form("/reset", { intent: "forgot", email });
         assert.equal(r.status, 200);
+        assert.match(await r.text(), requestMessage);
         const reset = mail(email, "reset");
         r = await form("/reset", {
           intent: "reset",
-          token: reset,
+          token: ` ${reset} `,
           password: "replacement password 456",
         });
         assert.equal(r.status, 200);
+        assert.match(r.headers.get("cache-control"), /no-store/);
+        const success = await r.text();
+        assert.match(success, /Password reset\. Sign in again on each device/);
+        assert.match(
+          success,
+          /role="status"[^>]*>[^<]*<a [^>]*href="\/login"[^>]*>Sign in<\/a>/,
+        );
+        assert(!success.includes(reset));
+        assert.doesNotMatch(success, /name="token"/);
         await assert.rejects(native.me(), (e) => e.status === 401);
         r = await form("/reset", {
           intent: "reset",
@@ -2086,6 +2116,16 @@ for (const mode of ["development", "production"]) {
           password: "replacement password 456",
         });
         assert.equal(r.status, 401);
+        assert.match(await r.text(), /This reset token is invalid or expired/);
+        r = await form("/login", { intent: "login", email, password });
+        assert.equal(r.status, 401);
+        r = await form("/login", {
+          intent: "login",
+          email,
+          password: "replacement password 456",
+        });
+        assert.equal(r.status, 302);
+        assert.equal(r.headers.get("location"), "/account");
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);
