@@ -11,3 +11,5 @@ Docker engine execution and CI are pending. The native run validates application
 Run `bash deploy/smoke-rehearsal.sh` on a Docker host after building both rehearsal images. It verifies trusted HTTPS, API readiness, catalog rendering, and fresh worker results. Shell syntax and simulated success and failure paths passed locally, including teardown and failure logs. Docker execution remains pending.
 
 The Compose smoke script now includes registration, captured email verification, login cookie attributes, and an authenticated API request. The local harness passed and rejected a session cookie missing Secure while still tearing down the test project.
+
+The Compose rehearsal now assigns shutdown budgets to API, worker and web based on their stream and job lifetimes. Its smoke script restarts all three and verifies the pre-restart session afterward. Shell syntax, parsed shutdown values, and a simulated restart/cleanup path passed. Docker execution remains pending.

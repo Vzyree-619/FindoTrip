@@ -37,6 +37,7 @@ services:
 
   api:
     <<: *backend
+    stop_grace_period: 150s
     volumes:
       - media:/var/lib/findotrip/media
     networks: [application, data]
@@ -46,6 +47,7 @@ services:
 
   worker:
     <<: *backend
+    stop_grace_period: 30s
     command: ["worker"]
     networks: [data]
     depends_on:
@@ -53,6 +55,7 @@ services:
         condition: service_completed_successfully
 
   web:
+    stop_grace_period: 15s
     image: findotrip-web:rehearsal
     pull_policy: never
     environment:

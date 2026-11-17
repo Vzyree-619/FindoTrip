@@ -96,4 +96,18 @@ if ! "$healthy"; then
   printf '%s\n' 'Six fresh worker jobs were not observed.' >&2
   exit 1
 fi
-printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in and six worker jobs passed.'
+"${compose[@]}" restart api worker web
+recovered=false
+for ((attempt=0; attempt<45; attempt++)); do
+  if curl --max-time 3 --cacert "$ca" -fsS --cookie "$scratch/cookies" "$origin/api/v1/me" > "$scratch/recovered.json" &&
+    node -e 'if (JSON.parse(require("node:fs").readFileSync(process.argv[1])).data?.email !== process.argv[2]) process.exit(1)' "$scratch/recovered.json" "$email"; then
+    recovered=true
+    break
+  fi
+  sleep 1
+done
+if ! "$recovered"; then
+  printf '%s\n' 'Authenticated API did not recover after restarting the services.' >&2
+  exit 1
+fi
+printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in, worker health and session recovery after restart passed.'

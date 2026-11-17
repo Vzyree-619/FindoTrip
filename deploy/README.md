@@ -41,3 +41,5 @@ With both rehearsal images built and port 3443 free, run `bash deploy/smoke-rehe
 5. Verify mail inbox delivery, authorized payment sandbox capture/refund, recovery, and rollout rollback in staging. Keep the staging rehearsal isolated from live accounts and gateways.
 
 The two repository CI definitions build and smoke their own runtime images. The cross-repository rehearsal is a Docker-host command. On the current Mac, the native rehearsal used the same Caddyfile, runtime-only Node dependencies, optimized Rust binaries, and a disposable PostgreSQL database. Container execution still needs a Docker runner.
+
+The rehearsal gives the API 150 seconds to stop so its 120-second chat streams can drain, the worker 30 seconds for its bounded jobs, and Node 15 seconds for its ten-second shutdown deadline. The automated check restarts API, worker and web, then verifies the previously issued session still authenticates.
