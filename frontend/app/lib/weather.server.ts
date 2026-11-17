@@ -40,11 +40,24 @@ export function createWeatherLookup(
   now = Date.now,
 ) {
   const cache = new Map<
-    WeatherCity,
+    string,
     { weather?: Weather; retryAt: number; pending?: Promise<Weather | null> }
   >();
 
-  return async (city: WeatherCity) => {
+  let nextPointRequest = 0;
+
+  return async (city: WeatherCity | `${number},${number}`) => {
+    const coordinates = city.includes(",");
+    if (!cache.has(city) && cache.size >= 128) {
+      const expired = [...cache].find(
+        ([, value]) =>
+          !value.pending &&
+          now() - Date.parse(value.weather?.fetchedAt ?? "") >= staleMs,
+      );
+      const oldest =
+        expired?.[0] ?? [...cache].find(([, value]) => !value.pending)?.[0];
+      if (oldest !== undefined) cache.delete(oldest);
+    }
     const entry = cache.get(city) ?? { retryAt: 0 };
     cache.set(city, entry);
     const age = () =>
@@ -52,11 +65,17 @@ export function createWeatherLookup(
     if (age() < freshMs && entry.weather)
       return { weather: entry.weather, stale: false };
 
-    if (!entry.pending && now() >= entry.retryAt) {
+    if (
+      !entry.pending &&
+      now() >= entry.retryAt &&
+      (!coordinates || now() >= nextPointRequest)
+    ) {
+      if (coordinates) nextPointRequest = now() + 1100;
       entry.pending = (async () => {
         try {
           const url = new URL(
-            "https://wttr.in/" + encodeURIComponent(city + ", Pakistan"),
+            "https://wttr.in/" +
+              encodeURIComponent(coordinates ? city : city + ", Pakistan"),
           );
           url.searchParams.set("format", "j1");
           url.searchParams.set("lang", "en");

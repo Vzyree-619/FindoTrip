@@ -43,7 +43,9 @@
 - `/weather` supports Islamabad, Lahore, Karachi, Skardu, Gilgit, and Murree. The Travel Tips page and sitemap link to it.
 - The web server uses the legacy wttr.in provider. It displays current conditions, up to three daily temperature ranges, the provider's nearby location when different, and retrieval time in Pakistan time.
 - Each server process caches fresh readings for ten minutes, coalesces simultaneous lookups, and backs off for one minute after a failure. Successful previous readings can be shown with a fallback label for up to one hour. The server returns a clear unavailable state when it has no eligible reading.
-- The request uses a fixed HTTPS host, a four-second timeout, and a 256 KiB response limit. Arbitrary location search and geocoding remain open. See [wttr.in](https://github.com/chubin/wttr.in).
+- The request uses a fixed HTTPS host, a four-second timeout, and a 256 KiB response limit. Free-text search for locations in Pakistan is available when an authorized Nominatim-compatible geocoder is configured. See [wttr.in](https://github.com/chubin/wttr.in).
+
+Set `GEOCODER_ORIGIN` in the frontend server environment to enable destination search. Search is submit-only and uses a Pakistan country filter, five results, a four-second timeout, a bounded 24-hour cache, and one request at a time with a 1.1-second minimum interval per frontend process. Choose a result to request weather by validated coordinates. The public OpenStreetMap geocoder is not configured by default. For a multi-instance deployment, use a provider and shared limits appropriate to the deployment. See [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
 
 ## Currency estimation
 
@@ -82,3 +84,5 @@ The privacy guide passed all 20 frontend checks. Both web acceptance journeys ve
 The press page passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, contact link, sitemap entry, and PNG serving. The local preview rendered the download link and returned the logo as PNG.
 
 Weather and currency passed all 23 frontend checks. The two web acceptance journeys verified both routes, invalid input, and sitemap links. Deterministic provider tests verified caching, coalescing, and expired fallback. Live local checks returned weather for Islamabad and a PKR-to-USD estimate with attribution. No Rust change or schema migration was needed.
+
+Destination search passed all 24 frontend checks. A production preview against a local provider fixture rendered a Pakistan-only search result and a coordinate forecast link. A separate live wttr.in request confirmed coordinate lookups. The ordinary local preview has no geocoder configured. Live geocoder acceptance remains open.

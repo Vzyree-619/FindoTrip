@@ -7,6 +7,8 @@ import {
 } from "react-router";
 import { cities, lookupWeather, type WeatherCity } from "../lib/weather.server";
 
+import { pakistanPoint, searchPlaces } from "../lib/geocoding.server";
+
 export const headers = () => ({ "Cache-Control": "no-store" });
 export const meta = () => [
   { title: "Travel weather · FindoTrip" },
@@ -18,26 +20,67 @@ export const meta = () => [
 ];
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const requested = new URL(request.url).searchParams.get("city");
-  if (!requested)
-    return data({ cities, city: "", weather: null, stale: false, error: null });
-  const city = cities.find((city) => city === requested);
-  if (!city)
+  const params = new URL(request.url).searchParams;
+  const origin = process.env.GEOCODER_ORIGIN;
+  const query = params.get("q")?.trim().replace(/\s+/g, " ") ?? "";
+  const city = cities.find((city) => city === params.get("city"));
+  const point = pakistanPoint(params.get("point") ?? "");
+  const base = {
+    cities,
+    city: city ?? "",
+    weather: null,
+    stale: false,
+    error: null,
+    searchEnabled: Boolean(origin),
+    query,
+    places: [] as Awaited<ReturnType<typeof searchPlaces>>,
+  };
+  if (params.has("q")) {
+    if (!origin)
+      return data(
+        { ...base, error: "Destination search is unavailable." },
+        { status: 503 },
+      );
+    if (
+      query.length < 2 ||
+      query.length > 80 ||
+      !/^[\p{L}\p{M}\p{N} ,.'-]+$/u.test(query)
+    )
+      return data(
+        {
+          ...base,
+          error: "Enter a destination name between 2 and 80 characters.",
+        },
+        { status: 422 },
+      );
+    try {
+      return data({ ...base, places: await searchPlaces(origin, query) });
+    } catch {
+      return data(
+        {
+          ...base,
+          error:
+            "Destination search is temporarily unavailable. Try again later.",
+        },
+        { status: 503 },
+      );
+    }
+  }
+  const destination = city ?? (origin ? point : null);
+  if (!destination) {
+    if (!params.has("city") && !params.has("point")) return data(base);
     return data(
       {
-        cities,
-        city: "",
-        weather: null,
-        stale: false,
-        error: "Choose a city from the list.",
+        ...base,
+        error: "Choose a city or a destination from the search results.",
       },
       { status: 422 },
     );
-  const result = await lookupWeather(city);
+  }
+  const result = await lookupWeather(destination);
   return data(
     {
-      cities,
-      city,
+      ...base,
       ...result,
       error: result.weather
         ? null
@@ -54,7 +97,7 @@ const pakistanTime = new Intl.DateTimeFormat("en-PK", {
 });
 
 export default function WeatherPage() {
-  const { cities, city, weather, stale, error } =
+  const { cities, city, weather, stale, error, query, places, searchEnabled } =
     useLoaderData<typeof loader>();
   return (
     <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
@@ -74,6 +117,50 @@ export default function WeatherPage() {
         </label>
         <button>Check weather</button>
       </Form>
+      {searchEnabled && (
+        <>
+          <Form method="get" className="account-card account-form">
+            <label className="field">
+              Search places in Pakistan
+              <input
+                name="q"
+                defaultValue={query}
+                minLength={2}
+                maxLength={80}
+                required
+              />
+            </label>
+            <button>Search destinations</button>
+          </Form>
+          {query && !error && (
+            <section className="account-card space-y-2">
+              <h2 className="font-semibold">Destinations</h2>
+              {places.length ? (
+                <ul className="space-y-2">
+                  {places.map(({ label, point }) => (
+                    <li key={label + point}>
+                      <Link
+                        className="underline"
+                        to={"?point=" + encodeURIComponent(point)}
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No matching places in Pakistan.</p>
+              )}
+              <a
+                className="underline"
+                href="https://www.openstreetmap.org/copyright"
+              >
+                © OpenStreetMap contributors
+              </a>
+            </section>
+          )}
+        </>
+      )}
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -81,8 +168,12 @@ export default function WeatherPage() {
       )}
       {weather && (
         <section className="account-card space-y-3">
-          <h2 className="text-xl font-semibold">{city}, Pakistan</h2>
-          {weather.area !== city && <p>Provider location: {weather.area}</p>}
+          <h2 className="text-xl font-semibold">
+            {city || weather.area}, Pakistan
+          </h2>
+          {city && weather.area !== city && (
+            <p>Provider location: {weather.area}</p>
+          )}
           <p>
             {weather.temperature} °C · {weather.condition}
           </p>
