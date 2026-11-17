@@ -1,5 +1,7 @@
 # 🚀 FindoTrip - Multi-Service Travel Booking Platform
 
+The replacement web app runs from [frontend/](frontend/README.md) with a separate Rust API and worker. Use the [clean-checkout guide](docs/FindoTrip%20Context%20Vault/29%20-%20Phase%2015%20Clean%20Checkout.md) to set up both applications. The rest of this README describes the original Remix implementation.
+
 > **Production-Ready Multi-Service Travel Booking Platform**  
 > Built with Remix, Prisma, MongoDB, and modern web technologies
 

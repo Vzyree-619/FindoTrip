@@ -127,3 +127,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Phase 14 deployment and recovery
 
 [[28 - Phase 14 Recovery Rehearsal]] records the verified PostgreSQL recovery procedure and the remaining staging checks.
+
+## Phase 15 clean checkout
+
+[[29 - Phase 15 Clean Checkout]] records the legacy reference and an independent build and smoke test of both replacement checkouts.

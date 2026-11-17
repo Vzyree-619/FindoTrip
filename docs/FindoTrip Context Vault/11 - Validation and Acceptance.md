@@ -134,3 +134,7 @@ Operations and Platform Reports expose named, keyboard-focusable scrolling regio
 Both Vite development and the production Node server passed the proxy and SSR acceptance scenarios. The same account URL rendered two distinct signed-in sessions and an anonymous session, with private content kept out of the other responses. After stopping the fixture backend, both proxies returned a sanitized 503 with a request ID and no-store caching. Account and catalog SSR showed service-unavailable responses with no cached account data. The catalog returned 200 after the upstream restarted, with the same frontend process.
 
 Frontend verification passed type checking, lint, formatting, contract synchronization, the production build, 20 unit and shared tests, two proxy and SSR scenarios, and two real Rust acceptance journeys. Browser hydration and full accessibility and performance acceptance remain open.
+
+## Phase 13 worker restart
+
+A real Rust worker recorded a successful broadcast tick against the database restored in [[28 - Phase 14 Recovery Rehearsal]]. The rehearsal stopped the worker, queued a due announcement, and checked that the next process delivered it once. A further restart left the persisted delivery and recipient timestamps intact. The rehearsal covers in-app announcements. External delivery retries, dead-letter operations, and hosted alerts still need separate acceptance.

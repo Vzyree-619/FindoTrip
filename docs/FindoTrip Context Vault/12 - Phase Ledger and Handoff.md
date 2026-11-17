@@ -8,7 +8,7 @@ tags: [findotrip, planning, rewrite]
 
 ## Current state
 
-**Phase 11 has verified account, listing and room administration, a booking queue, and a weekly calendar, an audited booking pause, and an initial platform report. Phase 10 operations gaps remain open. Phase 7 finance still needs a real Stripe sandbox charge and refund.**
+**Phases 13–15 have local SSR reliability, PostgreSQL restore and worker restart evidence, and clean-checkout verification. Full browser acceptance and hosted staging remain open. Phase 7 still needs a real Stripe sandbox charge and refund.**
 
 Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 Verification Report]] documents the inventory, pricing and quote foundation. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
 
@@ -35,8 +35,8 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
 | 12 | Booking calendar export, About, Help, Accessibility, Travel Tips, and public discovery, careers publishing, inquiry triage, travel weather, and currency estimation implemented. Remaining content, utilities, and integration work is tracked in the plan. |
 | 13 | Public keyboard skip navigation and sampled light/dark contrast verified. Development and production SSR session isolation, outage handling, and recovery also pass. Broader hydration, accessibility, and performance acceptance remains open. |
-| 14 | Local PostgreSQL recovery rehearsal passed. Hosted staging, media, workers, gateway reconciliation, and rollout rollback remain open. |
-| 15 | Main phase gates pending. |
+| 14 | Local PostgreSQL recovery rehearsal passed. Restarting the Rust worker on restored data delivers queued announcements once. Hosted staging, media, workers, gateway reconciliation, and rollout rollback remain open. |
+| 15 | Legacy baseline recorded. The separate projects build and pass local acceptance from clean clones. Feature disposition, legacy cleanup, and post-cleanup validation remain open. |
 
 ## Verification and handoff
 
@@ -97,3 +97,5 @@ Phase 12 inquiry queue backend commit `f9bf4c7`. Schema 16 and all 67 local chec
 Phase 13 session isolation and upstream recovery passed in both frontend modes. The frontend suite passed 24 tests and journeys. See [[11 - Validation and Acceptance]].
 
 Phase 14 recovery rehearsal backend commit `789722bbc367d05803633a9a220b8f158f050a94`. The restore ran against disposable local databases on schema 16 and a fresh Rust API. See [[28 - Phase 14 Recovery Rehearsal]]. Run the remaining hosted checks when staging is available and continue independent work from the implementation plan. Keep the Phase 7 gateway gate open until a real sandbox capture and refund are reconciled.
+
+Local worker recovery commit `f3254ab6f92993fdddd3fa062f7ba4089b54d14c`. The recovery rehearsal and the development and production journeys also passed from clean clones. [[29 - Phase 15 Clean Checkout]] records the exact setup and the remaining exit gates.

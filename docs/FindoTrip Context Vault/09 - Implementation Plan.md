@@ -301,7 +301,7 @@ The ordering is a default, not a requirement to block independent design. If the
 - [ ] P13-04 Verify SSR/hydration/browser-only API usage, safe caching/private data isolation and frontend behavior when backend is unavailable. Development and production SSR now pass per-session isolation, outage response, and recovery checks. Broader hydration and browser-only behavior remain open.
 - [ ] P13-05 Run expected-scale concurrency/load scenarios for inventory, search, chat streams and jobs. Define target workload/latency budgets before measuring; optimize measured hot paths/indexes only.
 - [ ] P13-06 Perform focused permission/ownership/CSRF/session/upload/webhook/guest isolation tests and dependency/secret checks.
-- [ ] P13-07 Test outbox recovery, worker restarts, dead letters, network/provider failures, retention/export and operational alerts.
+- [ ] P13-07 Test outbox recovery, worker restarts, dead letters, network/provider failures, retention/export and operational alerts. The real worker picks up due broadcast work after restart and preserves prior delivery on a subsequent restart. Other job and failure scenarios remain open.
 - [ ] P13-08 Reconcile every retained feature ID to tested replacement or accepted deferral, and write user/operator/developer guides with known limitations.
 
 **Acceptance:** required suites pass with recorded commands and environment; no unresolved critical money/inventory/identity defect; feature traceability is complete; performance/accessibility results have explicit practical limits.
@@ -316,7 +316,7 @@ The ordering is a default, not a requirement to block independent design. If the
 - [ ] P14-02 Configure TLS same-origin routing, secure cookies, request/upload limits, proxy headers and SSE timeouts/buffering.
 - [ ] P14-03 Define safe database migrations, pre-deploy backups, compatibility/rollback strategy and staged release checks. The Rust repository has a PostgreSQL recovery runbook exercised against local schema 16.
 - [ ] P14-04 Provision/configure staging database/storage/mail/payment sandbox and validate health/readiness/observability.
-- [ ] P14-05 Rehearse database restore, media access, worker recovery, webhook reconciliation and failed rollout rollback in staging. Local database restore, transactional rollback on restore failure, and API startup against restored data have passed. See [[28 - Phase 14 Recovery Rehearsal]].
+- [ ] P14-05 Rehearse database restore, media access, worker recovery, webhook reconciliation and failed rollout rollback in staging. Local database restore, transactional rollback on restore failure, API startup, and worker delivery after restart against restored data have passed. See [[28 - Phase 14 Recovery Rehearsal]].
 - [ ] P14-06 Run smoke journeys against staging and confirm internal API/database endpoints and debug routes are not exposed.
 - [ ] P14-07 Produce deployment/runbook/restore/on-call guidance and final known external credential/policy dependencies.
 
@@ -328,12 +328,12 @@ The ordering is a default, not a requirement to block independent design. If the
 
 **Goal:** leave one clear implementation and preserve the reasoning/reference.
 
-- [ ] P15-01 Record final legacy baseline Git reference and ensure context vault/fixtures/assets needed for history are retained.
+- [x] P15-01 Recorded pre-rewrite legacy baseline `818d3788f3baeeb5ccb8e23c792178a7897411d3`. The vault and tracked legacy assets remain available. See [[29 - Phase 15 Clean Checkout]].
 - [ ] P15-02 Verify every legacy feature family has an accepted replacement/deferred/removed disposition and replacement route documentation.
 - [ ] P15-03 Remove superseded root Remix backend/server helpers/Prisma/Mongo seeds/debug/test/experimental routes and redundant docs/configs/dependencies in a bounded reviewable change.
 - [ ] P15-04 Promote or retain the new frontend directory according to the agreed repo layout, and update package scripts, CI, compose/proxy paths, READMEs and source links. No accidental backend imports/database access in frontend.
 - [ ] P15-05 Verify no necessary media/content/license/reference artifacts are deleted; clean stale uploads/examples safely without touching unrelated user data.
-- [ ] P15-06 Run fresh clone/start/build/migrate/test/smoke instructions for both apps. Validate no old dependency/config is required accidentally.
+- [ ] P15-06 Run fresh clone/start/build/migrate/test/smoke instructions for both apps. Validate no old dependency/config is required accidentally. Clean checkouts of the current split stack pass the local setup, build, migrations, and acceptance journeys. Repeat after legacy cleanup.
 - [ ] P15-07 Update vault architecture/ledger/feature mapping with actual delivered code locations and an explicit remaining backlog.
 
 **Acceptance:** only the accepted new app implementation runs, no dead legacy paths or secrets remain in active config, complete fresh setup works, all required checks pass, and user receives a final implementation/operations handoff.
@@ -346,4 +346,4 @@ A real backend operation and persisted state (where needed), explicit permission
 
 A phase report distinguishes completed, incomplete and intentionally deferred tasks. User changes are incorporated into the ledger and dependency map before work continues. Never silently delete a retained feature to make the phase pass. Never call a mock external response complete. If a phase needs more than one session, maintain task-level progress and continue that same phase when instructed.
 
-Suggested continuation after the verified foundation: **“Start Phase 3 using the FindoTrip Context Vault.”** Work stops after each phase report.
+Use [[12 - Phase Ledger and Handoff]] to resume. Record results and commit verified work, then proceed to the next independent task in the same session.
