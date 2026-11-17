@@ -57,7 +57,7 @@ export default function Foundation() {
             schema.
           </p>
         </div>
-        <div className="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+        <div className="notice mt-10 text-sm leading-relaxed">
           <strong>Foundation verification.</strong> This page reports the live
           API and database connection. Account access and provider enrollment
           are now available through Your account. Bookings arrive in later

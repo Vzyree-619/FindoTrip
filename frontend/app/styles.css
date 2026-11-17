@@ -7,7 +7,8 @@
     @apply m-0 bg-cream font-sans text-slate-900 antialiased;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-4 outline-forest;
+    @apply outline outline-2 outline-offset-4;
+    outline-color: light-dark(#01502e, #a4ddbd);
   }
 }
 @layer components {
@@ -42,10 +43,7 @@
   @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-950;
 }
 .notice {
-  @apply rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950;
-}
-.notice.success {
-  @apply border-emerald-200 bg-emerald-50 text-forest;
+  @apply rounded-lg border p-4;
 }
 
 .field textarea {
@@ -61,7 +59,8 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
-body {
+body,
+.bg-cream {
   background-color: light-dark(#faf8f2, #151a18);
   color: light-dark(#0f172a, #e9f1eb);
 }
@@ -74,7 +73,7 @@ body {
   border-color: light-dark(#cbd5e1, #45564e);
 }
 .field,
-.account-card p,
+.account-card p:not(.notice),
 .text-slate-600,
 .text-slate-700 {
   color: light-dark(#334155, #c6d5cc);
@@ -83,10 +82,26 @@ body {
 .field select,
 .field textarea {
   color: light-dark(#020617, #edf4ed);
+  border-color: light-dark(#718096, #869b8f);
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: light-dark(#566579, #a8bcb0);
 }
 .eyebrow,
 .text-forest {
   color: light-dark(#204f3a, #a4ddbd);
+}
+.notice {
+  background-color: light-dark(#fffbeb, #30281a);
+  color: light-dark(#451a03, #ffe5a4);
+  border-color: light-dark(#fde68a, #a78448);
+}
+.notice.success,
+.bg-emerald-50.text-forest {
+  background-color: light-dark(#ecfdf5, #193126);
+  color: light-dark(#204f3a, #b6eacb);
+  border-color: light-dark(#a7f3d0, #608a70);
 }
 @media print {
   body,

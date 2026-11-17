@@ -116,3 +116,7 @@ The development and production web acceptance journeys verify anonymous and held
 ## Phase 13 keyboard navigation
 
 Headless Chrome at a 360px mobile viewport verified the first Tab reaches the visible skip link, Enter focuses the main landmark, and the next Tab enters the main content. Home, Weather, Currency, Privacy, and Contact passed without horizontal overflow. Development and production acceptance checks cover the focusable main landmark on the public information and travel routes. This is a focused keyboard check. Assistive technology, contrast, and authenticated flows remain open.
+
+## Phase 13 theme contrast
+
+Shared page surfaces, warning and success notices, input boundaries, placeholders, and keyboard outlines now use light and dark colors. Chrome checked computed color pairs on Home, Status, Contact, and Weather. Sampled text pairs met 4.5:1 and sampled form boundaries met 3:1. A separate keyboard check verified that focused inputs apply the intended solid outlines in each theme. See [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Full accessibility conformance and assistive technology testing remain open.
