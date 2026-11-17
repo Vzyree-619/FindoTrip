@@ -17,6 +17,8 @@ export default [
   ),
   route("contact", "routes/inquiries.tsx", { id: "contact" }),
   route("admin/inquiries", "routes/inquiries.tsx", { id: "admin-inquiries" }),
+  route("currency", "routes/currency.tsx"),
+  route("weather", "routes/weather.tsx"),
   route("status", "routes/_index.tsx"),
   ...[
     "bookings",

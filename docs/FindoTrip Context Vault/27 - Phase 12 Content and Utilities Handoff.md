@@ -38,6 +38,19 @@
 - The backend uses per-address and global limits. Identical submissions with the same ID share a receipt. The public receipt excludes the email and message.
 - Schema 16 adds inquiries. The staff queue is the delivery destination for this slice. External email remains open.
 
+## Travel weather
+
+- `/weather` supports Islamabad, Lahore, Karachi, Skardu, Gilgit, and Murree. The Travel Tips page and sitemap link to it.
+- The web server uses the legacy wttr.in provider. It displays current conditions, up to three daily temperature ranges, the provider's nearby location when different, and retrieval time in Pakistan time.
+- Each server process caches fresh readings for ten minutes, coalesces simultaneous lookups, and backs off for one minute after a failure. Successful previous readings can be shown with a fallback label for up to one hour. The server returns a clear unavailable state when it has no eligible reading.
+- The request uses a fixed HTTPS host, a four-second timeout, and a 256 KiB response limit. Arbitrary location search and geocoding remain open. See [wttr.in](https://github.com/chubin/wttr.in).
+
+## Currency estimation
+
+- `/currency` estimates Pakistani rupee amounts in USD, EUR, GBP, AED, or SAR. It displays the provider timestamp in Pakistan time and identifies cached fallback results. Checkout uses PKR.
+- The web server uses the ExchangeRate-API open endpoint with attribution. It holds one rate table per process, coalesces refreshes, and waits at least one hour between attempts. Rates expire after 72 hours from the provider timestamp. The UI shows an unavailable state when no eligible rate is cached.
+- Amounts and currency codes are validated. The provider request has a four-second timeout and a 256 KiB response cap. See [ExchangeRate-API Open Access](https://www.exchangerate-api.com/docs/free).
+
 ## Phase 13 coverage carried forward
 
 The existing development and production web acceptance journeys cover the new download, including anonymous access, an unconfirmed hold, exact service timestamps, and access after cancellation. Full cross-persona acceptance, accessibility, external sandbox paths, and performance remain Phase 13 gates. See [[11 - Validation and Acceptance]].
@@ -67,3 +80,5 @@ The inquiry entry links passed all 20 frontend checks. Both web acceptance journ
 The privacy guide passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, workspace link, and sitemap entry. The local preview and final build included the recorded deletion-request status and the Account page link to Privacy.
 
 The press page passed all 20 frontend checks. Both web acceptance journeys verified the route, metadata, contact link, sitemap entry, and PNG serving. The local preview rendered the download link and returned the logo as PNG.
+
+Weather and currency passed all 23 frontend checks. The two web acceptance journeys verified both routes, invalid input, and sitemap links. Deterministic provider tests verified caching, coalescing, and expired fallback. Live local checks returned weather for Islamabad and a PKR-to-USD estimate with attribution. No Rust change or schema migration was needed.

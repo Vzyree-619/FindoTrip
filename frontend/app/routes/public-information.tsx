@@ -100,6 +100,18 @@ const pages = {
         href: "/tickets",
         link: "Open support tickets",
       },
+      {
+        title: "Check the weather before leaving",
+        text: "Look up the forecast for your destination when planning outdoor travel.",
+        href: "/weather",
+        link: "Check travel weather",
+      },
+      {
+        title: "Estimate your trip budget",
+        text: "Convert a quoted price in Pakistani rupees to an approximate amount in another currency.",
+        href: "/currency",
+        link: "Estimate in another currency",
+      },
     ],
   },
   "/press": {

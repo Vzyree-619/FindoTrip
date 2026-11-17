@@ -168,6 +168,8 @@ for (const mode of ["development", "production"]) {
           ["/about", "About FindoTrip", "/date-search"],
           ["/help", "FindoTrip Help", "/tickets"],
           ["/accessibility", "Accessibility", "/support"],
+          ["/currency", "Currency estimator", "/tips"],
+          ["/weather", "Travel weather", "/tips"],
           ["/tips", "Travel tips", "/date-search"],
           ["/press", "Press and media", "/contact"],
           ["/privacy", "Privacy and account data", "/workspace#privacy"],
@@ -181,6 +183,14 @@ for (const mode of ["development", "production"]) {
           assert(html.includes(`href="${action}"`));
           assert(html.includes('aria-label="Site information"'));
         }
+        assert.equal(
+          (await fetch(webOrigin + "/currency?amount=100&currency=XXX")).status,
+          422,
+        );
+        assert.equal(
+          (await fetch(webOrigin + "/weather?city=unknown")).status,
+          422,
+        );
         const logo = await fetch(webOrigin + "/brand/FindoTripLogo.png");
         assert.equal(logo.status, 200);
         assert.match(logo.headers.get("content-type"), /^image\/png/);
@@ -213,6 +223,8 @@ for (const mode of ["development", "production"]) {
             "/help",
             "/accessibility",
             "/tips",
+            "/weather",
+            "/currency",
             "/privacy",
             "/press",
           ].map((path) => "<loc>" + webOrigin + path + "</loc>"),

@@ -11,6 +11,8 @@ const publicPages = [
   "/help",
   "/accessibility",
   "/tips",
+  "/weather",
+  "/currency",
   "/privacy",
   "/press",
 ];
