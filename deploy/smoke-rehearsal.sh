@@ -96,6 +96,7 @@ if ! "$healthy"; then
   printf '%s\n' 'Six fresh worker jobs were not observed.' >&2
   exit 1
 fi
+worker_checkpoint=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "SELECT clock_timestamp()::text")
 "${compose[@]}" restart api worker web
 recovered=false
 for ((attempt=0; attempt<45; attempt++)); do
@@ -108,6 +109,25 @@ for ((attempt=0; attempt<45; attempt++)); do
 done
 if ! "$recovered"; then
   printf '%s\n' 'Authenticated API did not recover after restarting the services.' >&2
+  exit 1
+fi
+worker_recovered=false
+for ((attempt=0; attempt<30; attempt++)); do
+  jobs=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -v checkpoint="$worker_checkpoint" -At <<'SQL'
+SELECT count(*) FROM worker_job_health
+WHERE outcome='ok'
+  AND last_finished_at > :'checkpoint'::timestamptz
+  AND last_finished_at > clock_timestamp()-interval '45 seconds';
+SQL
+  )
+  if [[ "$jobs" == 6 ]]; then
+    worker_recovered=true
+    break
+  fi
+  sleep 1
+done
+if ! "$worker_recovered"; then
+  printf '%s\n' 'Six successful worker jobs were not observed after the restart checkpoint.' >&2
   exit 1
 fi
 printf '%s\n' 'Trusted HTTPS, API readiness, catalog, account sign-in, worker health and session recovery after restart passed.'

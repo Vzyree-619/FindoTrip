@@ -121,3 +121,5 @@ Phase 14 deployment packaging backend commit `7ba4c526d12bc7310590fd6996e65d82d8
 Mail operations outcome reporting backend commit `a33f27d`. The schema-18 API now distinguishes pending, due, retrying, accepted, rejected, and expired mail in aggregate, preserving the earlier combined failure field. See [[30 - Mail Delivery and Recovery]]. The local preview uses the updated API. Provider delivery and hosted acceptance remain open.
 
 Deployment rehearsal follow-up adds explicit shutdown budgets and a session-persistence check after API, worker and web restarts. See [[31 - Deployment Packaging and TLS]]. The script passed its local simulation. The full Compose run needs a Docker host.
+
+The deployment smoke script now verifies fresh worker execution after restart using a database checkpoint. Simulated complete and incomplete worker recovery paths passed their expected assertions and cleanup. Resume with the Docker-host rehearsal or independent feature work from the implementation plan.

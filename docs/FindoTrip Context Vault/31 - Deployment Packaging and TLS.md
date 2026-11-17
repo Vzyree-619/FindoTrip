@@ -13,3 +13,5 @@ Run `bash deploy/smoke-rehearsal.sh` on a Docker host after building both rehear
 The Compose smoke script now includes registration, captured email verification, login cookie attributes, and an authenticated API request. The local harness passed and rejected a session cookie missing Secure while still tearing down the test project.
 
 The Compose rehearsal now assigns shutdown budgets to API, worker and web based on their stream and job lifetimes. Its smoke script restarts all three and verifies the pre-restart session afterward. Shell syntax, parsed shutdown values, and a simulated restart/cleanup path passed. Docker execution remains pending.
+
+Worker recovery now requires successful ticks after a database checkpoint taken before service restart. The local harness passed with six new observations and failed with five, with teardown on both paths. The actual container run remains pending.
