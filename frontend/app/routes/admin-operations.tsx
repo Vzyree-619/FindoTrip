@@ -153,6 +153,28 @@ export default function AdminOperations() {
               totals.
             </p>
           </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Announcements</h2>
+            <dl className="space-y-2">
+              <div>
+                <dt>Due for delivery</dt>
+                <dd>{operations.announcements_due}</dd>
+              </div>
+              <div>
+                <dt>Scheduled for later</dt>
+                <dd>{operations.announcements_scheduled}</dd>
+              </div>
+              <div>
+                <dt>Next scheduled delivery</dt>
+                <dd>
+                  <Timestamp value={operations.next_announcement_at} />
+                </dd>
+              </div>
+            </dl>
+            <Link className="underline" to="/staff/broadcasts">
+              Manage announcements
+            </Link>
+          </section>
         </>
       )}
     </main>

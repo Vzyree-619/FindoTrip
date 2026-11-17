@@ -2204,6 +2204,10 @@ export interface components {
             request_id: string;
         };
         Operations: {
+            /** Format: int64 */
+            announcements_due: number;
+            /** Format: int64 */
+            announcements_scheduled: number;
             /** Format: date-time */
             as_of: string;
             /** Format: int64 */
@@ -2213,6 +2217,8 @@ export interface components {
             /** Format: int64 */
             booking_notifications_scheduled: number;
             jobs: components["schemas"]["WorkerJobHealth"][];
+            /** Format: date-time */
+            next_announcement_at?: string | null;
             /** Format: date-time */
             oldest_booking_notification_due_at?: string | null;
         };

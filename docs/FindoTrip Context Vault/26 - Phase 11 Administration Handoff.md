@@ -104,3 +104,7 @@ Both web modes verified the form, authorization, range validation, stale revisio
 `/admin/operations` shows which booking notifications are due, scheduled, or retrying and the first due attempt. The retry count overlaps due and scheduled. The timestamp measures the current attempt, since backoff changes the next attempt time. The administrator-only API returns aggregates and timestamps. The frontend and shared native client use the same generated DTO. Schema 17 requires no migration for this addition.
 
 Both real Rust web journeys verified the counts with due entries and an independent scheduled retry. The worker drained the due queue, waited for the scheduled retry to become eligible, and recorded its delivery. The independent Rust outbox regression also exercised failure and retry.
+
+## Announcement queue
+
+Operations now includes announcements due, future scheduled announcements, and the next future delivery. The admin-only snapshot excludes cancelled and delivered announcements and links to the existing management page. Counts use the same database snapshot as worker health and the booking notification backlog. Schema 17 needs no migration for these fields.

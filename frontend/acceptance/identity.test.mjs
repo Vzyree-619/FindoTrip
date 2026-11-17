@@ -1538,6 +1538,21 @@ for (const mode of ["development", "production"]) {
         assert.equal(broadcast.status, "scheduled");
         assert.match(broadcast.id, /^[a-f0-9-]{36}$/);
         assert.equal((await guest.announcements()).data.unread, 0);
+        const scheduledOperations = (await admin.adminOperations()).data;
+        assert.equal(scheduledOperations.announcements_due, 0);
+        assert.equal(scheduledOperations.announcements_scheduled, 1);
+        assert.equal(
+          Date.parse(scheduledOperations.next_announcement_at),
+          Date.parse(broadcast.scheduled_at),
+        );
+        const scheduledPage = await fetch(webOrigin + "/admin/operations", {
+          headers: { Cookie: adminCookies },
+        });
+        const scheduledHtml = await scheduledPage.text();
+        assert.match(scheduledHtml, /Next scheduled delivery/);
+        assert(
+          scheduledHtml.includes(scheduledOperations.next_announcement_at),
+        );
         execFileSync(
           psql,
           [
@@ -1579,6 +1594,19 @@ for (const mode of ["development", "production"]) {
           Date.parse(beforeWorker.oldest_booking_notification_due_at),
           Date.parse("2000-01-01T00:00:00Z"),
         );
+        assert.equal(beforeWorker.announcements_due, 1);
+        assert.equal(beforeWorker.announcements_scheduled, 0);
+        assert.equal(beforeWorker.next_announcement_at, null);
+        outbox(`
+          INSERT INTO worker_job_health(job,last_finished_at,last_succeeded_at,outcome)
+          VALUES ('broadcast',clock_timestamp()-interval '1 minute',
+                  clock_timestamp()-interval '1 minute','ok');
+        `);
+        const stale = (await admin.adminOperations()).data.jobs.find(
+          (job) => job.job === "broadcast",
+        );
+        assert.equal(stale.outcome, "ok");
+        assert.equal(stale.stale, true);
         const worker = start(path.join(bins, "worker"), [], {
           cwd: backend,
           env,
@@ -1592,7 +1620,7 @@ for (const mode of ["development", "production"]) {
         let observedJobs;
         for (let attempt = 0; attempt < 40; attempt++) {
           observedJobs = (await admin.adminOperations()).data.jobs;
-          if (observedJobs.every((job) => job.last_finished_at)) break;
+          if (observedJobs.every((job) => !job.stale)) break;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
         const broadcastJob = observedJobs.find(
@@ -1615,6 +1643,9 @@ for (const mode of ["development", "production"]) {
         assert.match(operationsHtml, /Scheduled for later<\/dt><dd>1<\/dd>/);
         assert.match(operationsHtml, /Retrying<\/dt><dd>1<\/dd>/);
         const waitingRetry = (await admin.adminOperations()).data;
+        assert.equal(waitingRetry.announcements_due, 0);
+        assert.equal(waitingRetry.announcements_scheduled, 0);
+        assert.equal(waitingRetry.next_announcement_at, null);
         assert.equal(waitingRetry.booking_notifications_due, 0);
         assert.equal(waitingRetry.oldest_booking_notification_due_at, null);
 

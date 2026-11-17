@@ -142,3 +142,7 @@ A real Rust worker recorded a successful broadcast tick against the database res
 ## Public system status
 
 `/status` uses credential-free liveness and readiness calls and serves a no-store status document. The refresh is a GET form and can submit without JavaScript. Development and production proxy suites verified healthy and unavailable states and confirmed that the health requests omit a cookie even when the page request has one. Local preview smoke confirmed the status page renders schema 17.
+
+## Announcement delivery and worker recovery
+
+Both web acceptance modes scheduled an announcement, confirmed the upcoming delivery in Operations, moved the fixture to due, and launched the real worker. A stale prior broadcast observation became fresh, the opted-in traveler received the announcement, and the queue excluded it after delivery. The Rust broadcast suite separately verifies recipient targeting and that repeated processing delivers once.
