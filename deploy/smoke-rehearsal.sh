@@ -138,6 +138,20 @@ if (!row || !/^[0-9a-f]{64}$/.test(row[6])) process.exit(1);
 process.stdout.write(row[6]);
 JS
 )
+invalid_csrf=0000000000000000000000000000000000000000000000000000000000000000
+if [[ "$csrf" == "$invalid_csrf" ]]; then
+  invalid_csrf=1111111111111111111111111111111111111111111111111111111111111111
+fi
+rejected=$(curl --max-time 5 --cacert "$ca" -sS -H "Origin: $origin" \
+  --cookie "$scratch/cookies" --data-urlencode intent=logout \
+  --data-urlencode "csrf=$invalid_csrf" --output "$scratch/rejected.html" \
+  --write-out '%{http_code}' "$origin/account")
+if [[ "$rejected" != 403 ]]; then
+  printf '%s\n' 'Logout with an invalid CSRF token was not rejected.' >&2
+  exit 1
+fi
+curl --max-time 5 --cacert "$ca" -fsS --cookie "$scratch/cookies" "$origin/api/v1/me" |
+  node -e 'if (JSON.parse(require("node:fs").readFileSync(0)).data?.email !== process.argv[1]) process.exit(1)' "$email"
 submit --cookie "$scratch/cookies" --data-urlencode intent=logout \
   --data-urlencode "csrf=$csrf" "$origin/account" >/dev/null
 revoked=$(curl --max-time 5 --cacert "$ca" -sS --cookie "$scratch/cookies" \

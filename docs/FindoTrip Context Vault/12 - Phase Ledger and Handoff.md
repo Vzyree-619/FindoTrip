@@ -125,3 +125,5 @@ Deployment rehearsal follow-up adds explicit shutdown budgets and a session-pers
 The deployment smoke script now verifies fresh worker execution after restart using a database checkpoint. Simulated complete and incomplete worker recovery paths passed their expected assertions and cleanup. Resume with the Docker-host rehearsal or independent feature work from the implementation plan.
 
 Scheduled continuation added logout revocation to the deployment rehearsal after restart. The retained cookie must return 401. The simulated check rejects a retained session that still returns 200. Docker execution, external mail acceptance, and Phase 7 sandbox capture/refund remain open.
+
+Scheduled continuation added an invalid-CSRF logout check to the HTTPS deployment rehearsal. It requires rejection and continued authentication before the valid logout revokes the session. Local simulations passed. Docker runtime and Phase 7 real sandbox acceptance remain open.
