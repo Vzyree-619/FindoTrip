@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 cd "$(dirname "$0")"
 project="findotrip-smoke-$$"
@@ -31,7 +32,7 @@ ready=false
 for ((attempt=0; attempt<45; attempt++)); do
   if "${compose[@]}" cp edge:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null 2>&1 &&
     curl --max-time 3 --cacert "$ca" -fsS "$origin/api/v1/health/ready" >"$scratch/ready.json" &&
-    node -e 'if (JSON.parse(require("node:fs").readFileSync(process.argv[1])).data?.status !== "ready") process.exit(1)' "$scratch/ready.json"; then
+    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "18") process.exit(1)' "$scratch/ready.json"; then
     ready=true
     break
   fi
@@ -51,7 +52,7 @@ submit() {
 submit --data-urlencode intent=register --data-urlencode "email=$email" \
   --data-urlencode "password=$password" --data-urlencode 'display_name=Deployment Smoke' \
   "$origin/register" >/dev/null
-token=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "
+token=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -Atqc "
   SELECT substring(body FROM 'token: ([a-f0-9]{64})')
   FROM captured_mail WHERE recipient='deployment-smoke@example.test'
   AND subject='FindoTrip verify' ORDER BY created_at DESC LIMIT 1
@@ -82,7 +83,7 @@ curl --max-time 5 --cacert "$ca" -fsS --cookie "$scratch/cookies" "$origin/api/v
 
 healthy=false
 for ((attempt=0; attempt<20; attempt++)); do
-  jobs=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "
+  jobs=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -Atqc "
     SELECT count(*) FROM worker_job_health
     WHERE outcome='ok' AND last_finished_at > now()-interval '45 seconds'
   ")
@@ -96,7 +97,7 @@ if ! "$healthy"; then
   printf '%s\n' 'Six fresh worker jobs were not observed.' >&2
   exit 1
 fi
-worker_checkpoint=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -Atqc "SELECT clock_timestamp()::text")
+worker_checkpoint=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -Atqc "SELECT clock_timestamp()::text")
 "${compose[@]}" restart api worker web
 recovered=false
 for ((attempt=0; attempt<45; attempt++)); do
@@ -113,7 +114,7 @@ if ! "$recovered"; then
 fi
 worker_recovered=false
 for ((attempt=0; attempt<30; attempt++)); do
-  jobs=$("${compose[@]}" exec -T db psql -U rehearsal -d rehearsal -v checkpoint="$worker_checkpoint" -At <<'SQL'
+  jobs=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -v checkpoint="$worker_checkpoint" -At <<'SQL'
 SELECT count(*) FROM worker_job_health
 WHERE outcome='ok'
   AND last_finished_at > :'checkpoint'::timestamptz

@@ -19,3 +19,5 @@ Worker recovery now requires successful ticks after a database checkpoint taken 
 The rehearsal now submits logout with the session CSRF token after service recovery and requires the retained cookie to fail authentication. Shell syntax and simulated successful revocation and failed revocation paths passed. Actual Compose execution remains open.
 
 The TLS smoke script checks invalid-CSRF logout rejection before the valid logout. A rejected request must leave the saved session usable. The simulated success and unexpected-redirect failure paths passed. The actual container run remains pending.
+
+The smoke script rejects readiness from an older schema and restricts temporary files to the owner. PostgreSQL probes stop on errors and ignore local psql startup configuration. Shell syntax, current/old/missing schema cases, and temporary file permissions were checked locally. Container execution remains pending.

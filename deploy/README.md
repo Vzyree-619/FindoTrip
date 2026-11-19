@@ -49,3 +49,5 @@ After restart, the automated check requires six successful worker observations n
 The smoke check logs out with the session's CSRF token after restart and verifies that the saved session cookie receives 401 from the API. This checks server-side revocation even when a client retains the old cookie.
 
 Before logout, the smoke script submits an invalid CSRF token, requires HTTP 403, and checks that the session still authenticates. It then submits the correct token and checks revocation.
+
+The script requires readiness schema 18 to detect an older backend image. Its temporary cookie and response files use owner-only permissions. PostgreSQL checks run without interactive startup files and stop on SQL errors.

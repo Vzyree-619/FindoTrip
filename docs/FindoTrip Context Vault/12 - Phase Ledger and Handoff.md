@@ -127,3 +127,5 @@ The deployment smoke script now verifies fresh worker execution after restart us
 Scheduled continuation added logout revocation to the deployment rehearsal after restart. The retained cookie must return 401. The simulated check rejects a retained session that still returns 200. Docker execution, external mail acceptance, and Phase 7 sandbox capture/refund remain open.
 
 Scheduled continuation added an invalid-CSRF logout check to the HTTPS deployment rehearsal. It requires rejection and continued authentication before the valid logout revokes the session. Local simulations passed. Docker runtime and Phase 7 real sandbox acceptance remain open.
+
+Scheduled continuation tightened deployment smoke checks for stale schema images, PostgreSQL errors, and private temporary session files. Local assertions passed. Actual Docker execution and Phase 7 real sandbox capture/refund remain open.
