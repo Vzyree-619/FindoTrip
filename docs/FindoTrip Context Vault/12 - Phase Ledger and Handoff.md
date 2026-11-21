@@ -129,3 +129,5 @@ Scheduled continuation added logout revocation to the deployment rehearsal after
 Scheduled continuation added an invalid-CSRF logout check to the HTTPS deployment rehearsal. It requires rejection and continued authentication before the valid logout revokes the session. Local simulations passed. Docker runtime and Phase 7 real sandbox acceptance remain open.
 
 Scheduled continuation tightened deployment smoke checks for stale schema images, PostgreSQL errors, and private temporary session files. Local assertions passed. Actual Docker execution and Phase 7 real sandbox capture/refund remain open.
+
+Scheduled continuation checked npm production dependencies with zero known advisories and added the high/critical advisory gate to frontend CI. The schema-18 preview reported ready. P13-06 remains open for broader dependency and security acceptance. Docker execution and Phase 7 sandbox verification remain open.

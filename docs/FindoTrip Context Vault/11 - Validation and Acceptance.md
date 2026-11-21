@@ -146,3 +146,7 @@ A real Rust worker recorded a successful broadcast tick against the database res
 ## Announcement delivery and worker recovery
 
 Both web acceptance modes scheduled an announcement, confirmed the upcoming delivery in Operations, moved the fixture to due, and launched the real worker. A stale prior broadcast observation became fresh, the opted-in traveler received the announcement, and the queue excluded it after delivery. The Rust broadcast suite separately verifies recipient targeting and that repeated processing delivers once.
+
+## Production dependency advisory check
+
+On 22 November 2026, the replacement frontend's locked production dependency tree returned zero known advisories from npm audit. Frontend CI now checks production dependencies and fails on high or critical advisories. This check depends on the registry advisory service. Development tooling and the Rust dependency advisory review remain separate acceptance work.
