@@ -131,3 +131,5 @@ Scheduled continuation added an invalid-CSRF logout check to the HTTPS deploymen
 Scheduled continuation tightened deployment smoke checks for stale schema images, PostgreSQL errors, and private temporary session files. Local assertions passed. Actual Docker execution and Phase 7 real sandbox capture/refund remain open.
 
 Scheduled continuation checked npm production dependencies with zero known advisories and added the high/critical advisory gate to frontend CI. The schema-18 preview reported ready. P13-06 remains open for broader dependency and security acceptance. Docker execution and Phase 7 sandbox verification remain open.
+
+The scheduled Rust advisory review attempted to install cargo-audit 0.23.0. Registry downloads failed with broken-pipe and transfer-timeout errors, including a retry with HTTP multiplexing disabled. The install was stopped. P13-06 Rust dependency advisory acceptance remains unverified. Resume installation when registry access succeeds. Both application worktrees were clean before this handoff update, and the schema-18 preview reported ready.
