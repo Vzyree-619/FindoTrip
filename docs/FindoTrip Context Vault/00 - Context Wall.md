@@ -139,3 +139,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 ## Deployment packaging and TLS
 
 [[31 - Deployment Packaging and TLS]] tracks the separate image definitions, private rehearsal network, trusted local HTTPS, and outstanding container and staging checks.
+
+## Web workflows
+
+[[32 - Web Workflow Guide]] describes traveler, provider and staff entry points, plus connection and delivery troubleshooting.

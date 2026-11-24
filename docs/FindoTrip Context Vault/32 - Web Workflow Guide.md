@@ -1,0 +1,39 @@
+# Web Workflow Guide
+
+Use this guide with the replacement frontend in `frontend/`. The local preview is `http://127.0.0.1:5174`. [[12 - Phase Ledger and Handoff]] tracks outstanding acceptance.
+
+## Travelers
+
+1. Open `/register`, create an account, and use the verification token from the email in `/account`. Local development captures messages in the Rust mailbox CLI. Provider email delivery needs configuration and inbox acceptance.
+2. Sign in at `/login`. Use `/account` to change your profile or password and revoke devices. `/reset` requests a recovery token and accepts a new password. A successful password reset signs out existing devices.
+3. Browse `/catalog` or use `/date-search` for date availability. Open a listing and request a quote. The quote and checkout pages show the selected service, dates and price supplied by Rust.
+4. At checkout, enter traveler details and hold the availability. Submit the booking before its displayed expiry. New holds use the administrator's duration setting and can end at service start. Follow the booking detail page to track the provider's decision.
+5. Open `/bookings` for history. Confirmed bookings expose their voucher and calendar export where eligible. Payment records and available payment actions appear on the booking payment page. Stripe requires configured test credentials and still has an open independent sandbox acceptance gate.
+6. Use the booking actions for cancellation and read its resulting entitlement and payment state. Use `/tickets` for support on an active booking and `/chat` for existing conversations.
+7. Open `/workspace` for saved listings, preferences, eligible booking reviews, and privacy requests. A privacy request starts an operational workflow. The account export is available at `/workspace/export` after authentication.
+
+## Providers
+
+1. Open `/providers` to save and submit an enrollment for your service capability. Follow the decision and requested changes there.
+2. After approval, use `/manage` to create and maintain listings, upload images, submit for review and publish approved content. Follow the actual listing state after each edit.
+3. Open the listing's inventory screen to configure dates, capacity and prices. Check public availability after saving. The backend validates overlap and capacity rules across clients.
+4. Use `/bookings?provider=true` to review your requests and carry out the available provider actions. `/finance` shows the finance workspace allowed for your account.
+
+## Staff
+
+- `/admin` handles provider enrollment decisions. `/listing-review` handles listing review.
+- `/admin/accounts` handles account verification, roles and suspension. Review audit history for recorded changes.
+- `/admin/bookings` and `/admin/bookings/calendar` show the booking queue and weekly calendar. Booking actions use the shared domain rules.
+- `/admin/settings` controls new holds and their duration. Include a reason and reload after a revision conflict.
+- `/staff/tickets` and `/staff/support` handle tickets and visitor conversations. Ticket notes stay within the staff workflow.
+- `/admin/inquiries` filters submitted inquiries by status and category. Close or reopen a record there and use its audit link to inspect the actor and outcome. The public contact form also handles feedback, partnerships and site issues. Immediate danger requires local emergency services.
+- `/staff/broadcasts` schedules announcements. `/announcements` lets recipients review their announcements and preferences.
+- `/admin/careers` manages public job postings. `/admin/reports` shows dated aggregates and the CSV export.
+
+## Connection and delivery problems
+
+Start at `/status` for API and database readiness. In Admin Operations, check whether the relevant worker is fresh and inspect due and scheduled queues. Mail retries overlap pending counts. Provider acceptance records submission for delivery. See [[30 - Mail Delivery and Recovery]] for provider and retry procedures.
+
+Use `/admin/requests` with a request ID when an API validation or server failure needs investigation. The lookup covers recent errors on the same API process. Restarting the process clears that local history. `/admin/audit` provides durable account, listing, setting and inquiry change records.
+
+For installation and recovery, follow [[29 - Phase 15 Clean Checkout]], [[28 - Phase 14 Recovery Rehearsal]], and [[31 - Deployment Packaging and TLS]]. Docker execution, hosted staging, native-device acceptance and real payment reconciliation remain open.
