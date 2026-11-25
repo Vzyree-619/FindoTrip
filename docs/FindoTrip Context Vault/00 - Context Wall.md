@@ -44,7 +44,7 @@ tags: [findotrip, context, rewrite]
 | Current schema | MongoDB / Prisma; 62 active models, 22 enums, 3,118 schema lines |
 | Current stack | Remix 2 / React 18 / TypeScript / Tailwind / Prisma 6 |
 | Verified target foundation | Axum + Tokio + PostgreSQL + SQLx; React Router framework web app; shared native-compatible API client |
-| Current stage | Phase 4 catalog/media/discovery complete; awaiting Phase 5 instruction |
+| Current stage | Phases 3–9 locally verified; later feature, acceptance and deployment work remains open. Resume from the Phase Ledger below. |
 
 Counts are source inventory counts, not proof that 286 URLs register or that every page works. The schema excludes the commented legacy `ChatMessage` model. That original static audit did not verify a live database/browser journey/payment gateway/deployment. Later rewrite reports record actual local API/database/browser checks; no payment gateway or production deployment is claimed.
 
@@ -66,8 +66,8 @@ At the user’s earlier request, large installations/builds were deferred. They 
 2. Design new routes, contracts, database tables, and domain services freely.
 3. Keep all persistence, permissions, pricing, booking allocation, and integrations in Rust.
 4. Keep the user-approved React Router framework frontend for rendering, routes, forms, browser behavior and thin API transport.
-5. Build and validate one bounded phase at a time.
-6. Stop after each phase report; the user chooses when to start the next phase.
+5. Build and validate bounded changes; record phase and task acceptance separately.
+6. After verified work, update the vault and commit locally, then continue the next independent task without waiting for another message. This reflects the user’s later standing instruction.
 7. Remove superseded code only after its replacement is accepted and the source reference is preserved.
 
 ## Inventories
@@ -84,11 +84,11 @@ Machine-readable evidence: `Inventories/source-index.json`, `Inventories/census.
 
 ## Current execution — 2 November 2026
 
-Phase 3 implements browser sessions/CSRF, native opaque login/refresh/replay revocation, verification/reset, profiles/preferences, session management and three provider-enrollment/admin decision flows. The shared client and generated contracts serve web and future native UI. All 34 backend/web/integration tests pass; see [[17 - Phase 3 Identity Report]] for evidence and limits. Production real-mail/retention and actual mobile device builds remain explicit later gates. Both repositories receive local commits. Stop before Phase 4.
+Phase 3 implements browser sessions/CSRF, native opaque login/refresh/replay revocation, verification/reset, profiles/preferences, session management and three provider-enrollment/admin decision flows. The shared client and generated contracts serve web and future native UI. All 34 backend/web/integration tests pass; see [[17 - Phase 3 Identity Report]] for evidence and limits. Production real-mail/retention and actual mobile device builds remain explicit later gates. Both repositories received local commits. This is a historical checkpoint; consult the latest ledger to resume.
 
 ## Current execution — 6 November 2026
 
-Phase 4 adds typed provider listings/room descriptors, revision-specific review/publication, owned private uploads and actual stored images/documents, durable local and configurable S3-compatible storage, public search/detail/gallery/provider pages and matching management/review forms. All 43 backend/web/integration tests pass. The S3 adapter is protocol-tested locally; actual cloud bucket/IAM acceptance remains a deployment gate. Clearly labelled fixtures are synthetic, with no date availability, reviews or bookings. See [[18 - Phase 4 Catalog Report]]. Stop before Phase 5.
+Phase 4 adds typed provider listings/room descriptors, revision-specific review/publication, owned private uploads and actual stored images/documents, durable local and configurable S3-compatible storage, public search/detail/gallery/provider pages and matching management/review forms. All 43 backend/web/integration tests pass. The S3 adapter is protocol-tested locally; actual cloud bucket/IAM acceptance remains a deployment gate. Clearly labelled fixtures are synthetic, with no date availability, reviews or bookings. See [[18 - Phase 4 Catalog Report]]. This is a historical checkpoint; consult the latest ledger to resume.
 
 ## Latest completed phase
 
