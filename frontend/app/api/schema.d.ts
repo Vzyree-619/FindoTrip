@@ -8073,6 +8073,9 @@ export interface operations {
             query?: {
                 state?: string;
                 before?: string;
+                priority?: string;
+                category?: string;
+                assignment?: string;
             };
             header?: never;
             path?: never;
@@ -8231,6 +8234,8 @@ export interface operations {
             query?: {
                 state?: string;
                 before?: string;
+                priority?: string;
+                category?: string;
             };
             header?: never;
             path?: never;

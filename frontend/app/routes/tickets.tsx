@@ -49,6 +49,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     staff,
     csrf: csrfCookie(request),
     state: q.get("state") ?? "",
+    priority: q.get("priority") ?? "",
+    category: q.get("category") ?? "",
+    assignment: staff ? (q.get("assignment") ?? "") : "",
     booking: q.get("booking") ?? "",
     listing: q.get("listing") ?? "",
     enrollment: q.get("enrollment") ?? "",
@@ -443,6 +446,9 @@ export default function Tickets() {
     csrf,
     list,
     state,
+    priority,
+    category,
+    assignment,
     booking,
     listing,
     enrollment,
@@ -536,6 +542,38 @@ export default function Tickets() {
                   ))}
                 </select>
               </label>
+              <label className="field">
+                Priority
+                <select name="priority" defaultValue={priority}>
+                  <option value="">All priorities</option>
+                  {priorities.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Category
+                <select name="category" defaultValue={category}>
+                  <option value="">All categories</option>
+                  {categories.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {staff && (
+                <label className="field">
+                  Assignment
+                  <select name="assignment" defaultValue={assignment}>
+                    <option value="">All assignments</option>
+                    <option value="mine">Assigned to me</option>
+                    <option value="unassigned">Unassigned</option>
+                  </select>
+                </label>
+              )}
               <button>Filter tickets</button>
             </Form>
             {list.length === 0 ? (
@@ -555,7 +593,7 @@ export default function Tickets() {
             {list.length === 50 && (
               <Link
                 className="underline"
-                to={`?state=${encodeURIComponent(state)}&before=${list.at(-1)?.id}`}
+                to={`?${new URLSearchParams({ state, priority, category, ...(staff ? { assignment } : {}), before: list.at(-1)!.id })}`}
               >
                 Older tickets
               </Link>

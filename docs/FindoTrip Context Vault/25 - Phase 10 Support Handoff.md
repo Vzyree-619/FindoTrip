@@ -39,3 +39,9 @@ Broadcasts stay inside the app. The worker records inbox delivery separately fro
 Continue with P10-05, versioned SLAs and bounded staff automation. Production audience-size load testing and the separate Stripe sandbox check remain open.
 
 Broadcast verification passed 66 local checks and journeys. No test campaign was created in the preview database.
+
+## Queue triage — 28 November 2026
+
+Requester and staff ticket queues now combine state, priority and category filters. Staff can additionally choose Assigned to me or Unassigned. Assignment is derived from the authenticated staff identity and is rejected on requester endpoints; ownership scoping remains mandatory. The web Older tickets link preserves every active filter. Existing shared client query support and generated OpenAPI expose the same API for native callers. No schema migration is needed.
+
+The disposable PostgreSQL ticket test verifies matching and excluded combinations, invalid query values, foreign requester isolation, denied staff access, assignment changes and 50/51-row filtered pagination without duplicate IDs. Both full development and production web acceptance journeys pass, including populated and empty queue views and requester rejection of staff-only filters. Type checking, lint, formatting, contract synchronization, production build, 20 frontend unit tests and Rust Clippy passed. P10-08 advances; SLA, bounded automation, moderation and production-scale queue performance remain open. The existing update-time cursor can move tickets between pages during concurrent changes; this is not snapshot pagination. Phase 7 independent sandbox acceptance remains open.

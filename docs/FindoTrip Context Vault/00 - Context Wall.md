@@ -145,3 +145,5 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 [[32 - Web Workflow Guide]] describes traveler, provider and staff entry points, plus connection and delivery troubleshooting.
 
 Browser response header hardening and verification are recorded in [[11 - Validation and Acceptance]]. This does not close the broader security or hosted deployment gates.
+
+Support queue triage now includes category, priority and authenticated staff assignment filters, with matching web controls and filtered pagination. See [[25 - Phase 10 Support Handoff]] for checks and remaining Phase 10 work.

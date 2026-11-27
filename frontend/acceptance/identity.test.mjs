@@ -1377,6 +1377,31 @@ for (const mode of ["development", "production"]) {
           ticketId,
         );
 
+        r = await fetch(
+          webOrigin +
+            "/staff/tickets?state=open&category=booking&priority=normal&assignment=unassigned",
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(r.status, 200);
+        const queueHtml = await r.text();
+        assert(queueHtml.includes("Question about my tour"));
+        assert(queueHtml.includes('name="assignment"'));
+        assert(queueHtml.includes('value="unassigned" selected=""'));
+        r = await fetch(
+          webOrigin + "/staff/tickets?priority=urgent&category=booking",
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(r.status, 200);
+        assert((await r.text()).includes("No matching tickets."));
+        r = await fetch(webOrigin + "/tickets?assignment=mine", {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 422);
+
         const savedTemplates = await admin.saveSupportTemplate({
           name: "Itinerary acknowledgment",
           body: "Thanks for sending your itinerary question.",

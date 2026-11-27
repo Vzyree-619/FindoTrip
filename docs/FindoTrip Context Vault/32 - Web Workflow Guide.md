@@ -25,7 +25,7 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 - `/admin/accounts` handles account verification, roles and suspension. Review audit history for recorded changes.
 - `/admin/bookings` and `/admin/bookings/calendar` show the booking queue and weekly calendar. Booking actions use the shared domain rules.
 - `/admin/settings` controls new holds and their duration. Include a reason and reload after a revision conflict.
-- `/staff/tickets` and `/staff/support` handle tickets and visitor conversations. Ticket notes stay within the staff workflow.
+- `/staff/tickets` and `/staff/support` handle tickets and visitor conversations. Ticket notes stay within the staff workflow. Filter tickets by status, priority and category; staff can also choose Assigned to me or Unassigned. Older tickets preserves the selected filters.
 - `/admin/inquiries` filters submitted inquiries by status and category. Close or reopen a record there and use its audit link to inspect the actor and outcome. The public contact form also handles feedback, partnerships and site issues. Immediate danger requires local emergency services.
 - `/staff/broadcasts` schedules announcements. `/announcements` lets recipients review their announcements and preferences.
 - `/admin/careers` manages public job postings. `/admin/reports` shows dated aggregates and the CSV export.
