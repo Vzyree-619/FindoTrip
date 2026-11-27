@@ -231,6 +231,12 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(status.status, 200);
         assert.match(status.headers.get("cache-control"), /no-store/);
+        assert.equal(status.headers.get("x-content-type-options"), "nosniff");
+        assert.equal(status.headers.get("x-frame-options"), "DENY");
+        assert.equal(
+          status.headers.get("referrer-policy"),
+          "strict-origin-when-cross-origin",
+        );
         assert.match(await status.text(), /Schema 18 is ready/);
         assert.deepEqual(healthCookies, [undefined, undefined]);
         const headers = await fetch(`${origin}/api/v1/header-probe`, {

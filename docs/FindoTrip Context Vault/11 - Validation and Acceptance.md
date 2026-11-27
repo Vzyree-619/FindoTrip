@@ -150,3 +150,7 @@ Both web acceptance modes scheduled an announcement, confirmed the upcoming deli
 ## Production dependency advisory check
 
 On 22 November 2026, the replacement frontend's locked production dependency tree returned zero known advisories from npm audit. Frontend CI now checks production dependencies and fails on high or critical advisories. This check depends on the registry advisory service. Development tooling and the Rust dependency advisory review remain separate acceptance work.
+
+## Browser response headers — 27 November 2026
+
+The web server now sends `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`. Vite uses early middleware so SSR responses receive the same protection as the production Express server. Embedding FindoTrip in an iframe is intentionally denied. Development and production proxy scenarios verify the headers on the rendered status page alongside the existing session, streaming, outage and recovery checks. Type checking, lint and the production build passed. This is a bounded P13-06 hardening change, not full security acceptance; CSP, hosted edge configuration, real payment sandbox and native device acceptance remain open.

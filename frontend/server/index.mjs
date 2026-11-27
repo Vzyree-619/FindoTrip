@@ -2,7 +2,7 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { writeProxyUnavailable } from "./proxy-error.mjs";
-import { readBackendOrigin } from "./config.mjs";
+import { browserSecurityHeaders, readBackendOrigin } from "./config.mjs";
 
 const target = readBackendOrigin(process.env.API_INTERNAL_ORIGIN);
 const port = Number(process.env.PORT || 3001);
@@ -12,6 +12,10 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 const app = express();
 app.disable("x-powered-by");
+app.use((_request, response, next) => {
+  response.set(browserSecurityHeaders);
+  next();
+});
 const publicOrigin = process.env.WEB_PUBLIC_ORIGIN
   ? new URL(
       readBackendOrigin(process.env.WEB_PUBLIC_ORIGIN, "WEB_PUBLIC_ORIGIN"),

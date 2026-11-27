@@ -23,3 +23,9 @@ export function readBackendOrigin(
   }
   return url.origin;
 }
+
+export const browserSecurityHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};

@@ -2,7 +2,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig, loadEnv } from "vite";
 import { fileURLToPath } from "node:url";
 import { writeProxyUnavailable } from "./server/proxy-error.mjs";
-import { readBackendOrigin } from "./server/config.mjs";
+import { browserSecurityHeaders, readBackendOrigin } from "./server/config.mjs";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -10,7 +10,22 @@ export default defineConfig(({ mode }) => {
   // Vite reads .env separately; align its SSR process with the dev proxy target.
   process.env.API_INTERNAL_ORIGIN = target;
   return {
-    plugins: [reactRouter()],
+    plugins: [
+      {
+        name: "browser-security-headers",
+        configureServer(server) {
+          server.middlewares.use((_request, response, next) => {
+            for (const [name, value] of Object.entries(
+              browserSecurityHeaders,
+            )) {
+              response.setHeader(name, value);
+            }
+            next();
+          });
+        },
+      },
+      reactRouter(),
+    ],
     server: {
       fs: {
         allow: [
