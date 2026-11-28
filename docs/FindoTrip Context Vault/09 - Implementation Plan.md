@@ -245,7 +245,7 @@ The ordering is a default, not a requirement to block independent design. If the
 - [x] P10-02 Store internal notes separately; enforce distinct response DTOs and event visibility. Add ticket/customer/provider/admin access matrix.
 - [x] P10-03 Implement canned/response templates, status/quick actions, additional-document requests and approval-linked support context.
 - [x] P10-04 Implement scheduled broadcasts, recipient targeting, delivery/read tracking and idempotent fanout with preferences.
-- [ ] P10-05 Define versioned SLA policies/business-hours handling and an explicit limited automation rule schema. Implement scheduling/execution logs/retry, loop prevention and dry run; no arbitrary untrusted code execution.
+- [x] P10-05 Define versioned SLA policies/business-hours handling and an explicit limited automation rule schema. Implement scheduling/execution logs/retry, loop prevention and dry run; no arbitrary untrusted code execution.
 - [ ] P10-06 Implement blocking, abuse reports, flags/violations, escalation, temporary suspension, permanent ban and appeals/review records as policy requires.
 - [ ] P10-07 Implement message/review/listing moderation, audit search/export and retention rules; use clear rule-based labels for heuristics.
 - [ ] P10-08 Build support workspace/queues/ticket detail/internal notes/templates/broadcasts/automation/SLA/moderation UI and provider/customer support views.

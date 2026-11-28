@@ -1708,7 +1708,7 @@ for (const mode of ["development", "production"]) {
                   clock_timestamp()+interval '15 minutes',2);
         `);
         const beforeWorker = (await admin.adminOperations()).data;
-        assert.equal(beforeWorker.jobs.length, 6);
+        assert.equal(beforeWorker.jobs.length, 7);
         assert.equal(beforeWorker.mail_delivery_configured, false);
         assert.equal(beforeWorker.mail_pending, 1);
         assert.equal(beforeWorker.mail_due, 0);

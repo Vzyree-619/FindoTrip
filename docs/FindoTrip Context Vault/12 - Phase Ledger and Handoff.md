@@ -158,3 +158,14 @@ remains open.
 The migration chain and SLA regression passed on disposable PostgreSQL 18.
 Frontend type generation, type checking, 20 unit tests, production build and
 both proxy modes passed from a temporary executable copy.
+
+Schema 20 adds the bounded P10-05 first-response escalation rule. A published
+enabled rule raises overdue unanswered normal-priority tickets to high. The
+database dry run previews at most 50 candidates. Worker changes and execution
+records commit together, and a ticket can only be automatically escalated once.
+A database operator publishes or disables rules. No rule is enabled by default.
+See the backend ticket contract for the operational workflow.
+PostgreSQL 18 passed the migration chain, dry run, rollback/retry and repeat
+prevention assertions. The real worker escalated a disposable ticket, recorded
+its rule version and reported a healthy tick. The locked Rust suite passed.
+The next open support work is P10-06 moderation and appeals.
