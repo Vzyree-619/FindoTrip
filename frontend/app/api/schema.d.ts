@@ -2635,8 +2635,13 @@ export interface components {
             assignee_id?: string | null;
             detail: components["schemas"]["TicketDetail"];
             events: components["schemas"]["TicketEvent"][];
+            first_response_due_at?: string | null;
+            first_response_status: string;
+            first_staff_response_at?: string | null;
             notes: components["schemas"]["InternalNote"][];
             requester_id: string;
+            /** Format: int32 */
+            sla_policy_version?: number | null;
         };
         StaffTicketResponse: {
             data: components["schemas"]["StaffTicket"];

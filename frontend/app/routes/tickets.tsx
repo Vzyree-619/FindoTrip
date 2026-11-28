@@ -20,6 +20,21 @@ import {
 } from "../lib/identity.server";
 
 type S = components["schemas"];
+const firstResponseLabels: Record<string, string> = {
+  not_applicable: "No policy applied",
+  met: "Responded on time",
+  late: "Responded after the deadline",
+  resolved_without_reply: "Resolved without a public staff reply",
+  overdue: "Overdue",
+  pending: "Awaiting a public staff reply",
+};
+
+const supportTime = new Intl.DateTimeFormat("en-PK", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Karachi",
+});
+
 export const headers = () => ({ "Cache-Control": "no-store" });
 const statuses = ["open", "waiting", "resolved"];
 const priorities = ["normal", "high", "urgent"];
@@ -786,6 +801,33 @@ export default function Tickets() {
                       </details>
                     ))}
 
+                <h3>First-response SLA</h3>
+                <p>
+                  {firstResponseLabels[privateTicket.first_response_status] ??
+                    "Status unavailable"}
+                </p>
+                {privateTicket.first_response_due_at && (
+                  <p>
+                    Deadline{" "}
+                    <time dateTime={privateTicket.first_response_due_at}>
+                      {supportTime.format(
+                        new Date(privateTicket.first_response_due_at),
+                      )}
+                    </time>{" "}
+                    PKT · Policy {privateTicket.sla_policy_version}
+                  </p>
+                )}
+                {privateTicket.first_staff_response_at && (
+                  <p>
+                    First public staff reply{" "}
+                    <time dateTime={privateTicket.first_staff_response_at}>
+                      {supportTime.format(
+                        new Date(privateTicket.first_staff_response_at),
+                      )}
+                    </time>{" "}
+                    PKT
+                  </p>
+                )}
                 <p>Assigned to {privateTicket.assignee_id ?? "nobody"}</p>
                 {actor && (
                   <Form method="post" className="account-form">

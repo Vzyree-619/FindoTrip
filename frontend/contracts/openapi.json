@@ -12743,6 +12743,7 @@
         "required": [
           "detail",
           "requester_id",
+          "first_response_status",
           "notes",
           "events"
         ],
@@ -12762,6 +12763,21 @@
               "$ref": "#/components/schemas/TicketEvent"
             }
           },
+          "first_response_due_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_response_status": {
+            "type": "string"
+          },
+          "first_staff_response_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "notes": {
             "type": "array",
             "items": {
@@ -12770,6 +12786,13 @@
           },
           "requester_id": {
             "type": "string"
+          },
+          "sla_policy_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },

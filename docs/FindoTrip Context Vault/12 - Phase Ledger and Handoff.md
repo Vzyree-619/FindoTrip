@@ -150,3 +150,11 @@ clock uses Pakistan weekdays and the published daily support window. A policy
 must be published explicitly. Continue P10-05 with the staff workflow and
 bounded automation rule schema, dry run, execution logs, retries and loop
 prevention.
+
+Staff ticket detail now shows the first-response status, policy version, due
+time and first public staff reply in Pakistan time. The staff response contract
+carries these fields. The requester contract is unchanged. Bounded automation
+remains open.
+The migration chain and SLA regression passed on disposable PostgreSQL 18.
+Frontend type generation, type checking, 20 unit tests, production build and
+both proxy modes passed from a temporary executable copy.
