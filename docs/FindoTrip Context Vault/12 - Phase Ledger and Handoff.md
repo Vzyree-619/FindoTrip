@@ -143,3 +143,10 @@ Scheduled continuation reconciled the Context Wall’s obsolete stop-after-phase
 27 November continuation added shared browser response headers to production Express and the development Vite middleware, with SSR regression assertions in both proxy modes. Both proxy journeys, type checking, lint and production build passed. See [[11 - Validation and Acceptance]]. No Rust API change was needed; the backend worktree remains clean. Phase 7 independent sandbox acceptance remains open. Continue the open implementation tasks without treating this bounded hardening change as a completed phase.
 
 28 November continuation advanced P10-08 support queue triage: combined category/priority/state filters, staff-only mine/unassigned filters, preserved pagination queries, regenerated contracts and web controls. The PostgreSQL ticket test including 51-row filtered pagination and both full development/production web journeys passed. Frontend type/lint/format/contract/build/unit checks and Rust Clippy passed. See [[25 - Phase 10 Support Handoff]]. Resume P10-05 versioned SLA and bounded automation, or another independent open task. P10 is not complete and Phase 7 real sandbox acceptance remains open.
+
+P10-05 advances with schema 19 first-response SLA tracking. New tickets retain
+the effective policy version and deadline across policy changes. The business
+clock uses Pakistan weekdays and the published daily support window. A policy
+must be published explicitly. Continue P10-05 with the staff workflow and
+bounded automation rule schema, dry run, execution logs, retries and loop
+prevention.
