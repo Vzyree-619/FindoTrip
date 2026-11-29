@@ -223,3 +223,11 @@ The policy is unset by default. Broader review and listing retention rules
 remain open.
 Both web modes passed on PostgreSQL 18, with dry run, evidence hold, worker
 redaction, replay safety and retained decision metadata verified.
+
+Schema 25 lets administrators dismiss review reports without hiding the
+review. Hiding a review substantiates its pending reports. The moderation
+panel shows unresolved reports first and keeps hidden reviews available for
+restoration. Dismissals appear in the shared moderation audit.
+Both web modes and the PostgreSQL review workflow passed. The latter verifies
+administrator-only dismissal, unchanged public visibility, no duplicate
+decision, and restoration after reports close.

@@ -2726,6 +2726,10 @@ export interface components {
             /** @enum {string} */
             action: "restore";
             reason: string;
+        } | {
+            /** @enum {string} */
+            action: "dismiss_reports";
+            reason: string;
         };
         ReviewList: {
             data: components["schemas"]["Review"][];

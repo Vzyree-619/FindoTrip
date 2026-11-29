@@ -13062,6 +13062,24 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "dismiss_reports"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
           }
         ]
       },

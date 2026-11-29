@@ -123,6 +123,7 @@ export async function action({ request }: ActionFunctionArgs) {
         "report",
         "hide",
         "restore",
+        "dismiss_reports",
       ].includes(intent)
     ) {
       endpoint = `/api/v1/booking-reviews/${encodeURIComponent(f.get("booking") ?? "")}`;
@@ -542,12 +543,14 @@ export default function WorkspacePage() {
           )}
           {workspace.admin && (
             <section className="account-card space-y-4">
-              <h2 className="text-xl font-semibold">Reported reviews</h2>
-              {workspace.flagged.length === 0 && <p>No reports yet.</p>}
+              <h2 className="text-xl font-semibold">Review moderation</h2>
+              {workspace.flagged.length === 0 && (
+                <p>No pending reports or hidden reviews.</p>
+              )}
               {workspace.flagged.map((r) => (
                 <article className="space-y-2 border-t pt-3" key={r.id}>
                   <p>
-                    {r.reports} reports · {r.state}
+                    {r.reports} pending reports · {r.state}
                   </p>
                   <ReviewDetails review={r} />
                   {r.report_reasons.length > 0 && (
@@ -557,13 +560,14 @@ export default function WorkspacePage() {
                       ))}
                     </ul>
                   )}
-                  {r.state !== "withdrawn" && (
+                  {(r.state !== "withdrawn" || r.reports > 0) && (
                     <Form method="post" className="account-form">
-                      <Fields
-                        intent={r.state === "hidden" ? "restore" : "hide"}
-                        booking={r.booking_id ?? undefined}
-                        csrf={csrf}
+                      <input
+                        type="hidden"
+                        name="booking"
+                        value={r.booking_id ?? ""}
                       />
+                      <input type="hidden" name="csrf" value={csrf} />
                       <label className="field">
                         Moderation reason
                         <input
@@ -573,11 +577,23 @@ export default function WorkspacePage() {
                           required
                         />
                       </label>
-                      <button>
-                        {r.state === "hidden"
-                          ? "Restore review"
-                          : "Hide review"}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        {r.reports > 0 && (
+                          <button name="intent" value="dismiss_reports">
+                            Dismiss pending reports
+                          </button>
+                        )}
+                        {r.state !== "withdrawn" && (
+                          <button
+                            name="intent"
+                            value={r.state === "hidden" ? "restore" : "hide"}
+                          >
+                            {r.state === "hidden"
+                              ? "Restore review"
+                              : "Hide review"}
+                          </button>
+                        )}
+                      </div>
                     </Form>
                   )}
                 </article>
