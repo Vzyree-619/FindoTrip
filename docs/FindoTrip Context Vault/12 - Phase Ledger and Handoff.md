@@ -231,3 +231,12 @@ restoration. Dismissals appear in the shared moderation audit.
 Both web modes and the PostgreSQL review workflow passed. The latter verifies
 administrator-only dismissal, unchanged public visibility, no duplicate
 decision, and restoration after reports close.
+
+Schema 26 adds booking-review evidence expiry under a separate opt-in policy.
+Open reports and held cases protect their moderation evidence. The preview
+returns eligible IDs, and the worker preserves decision, actor and public
+review data when it clears finalized reasons. Listing evidence retention
+remains separate.
+The PostgreSQL review test passed for no policy, holds, unresolved reports,
+locked cases, dry runs, redaction and unchanged public review and audit
+metadata. Both web acceptance modes verified healthy worker registration.
