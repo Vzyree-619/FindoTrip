@@ -16,6 +16,10 @@ import {
 } from "../lib/identity.server";
 
 const api = "/api/v1/admin/chat-reports";
+const pakistanDate = new Intl.DateTimeFormat("en-PK", {
+  dateStyle: "medium",
+  timeZone: "Asia/Karachi",
+});
 const states = {
   open: "Open",
   escalated: "Escalated",
@@ -137,11 +141,25 @@ export default function ChatReports() {
             <article className="account-card space-y-2" key={report.id}>
               <h2>Report {report.id}</h2>
               <p className="break-words">Reported account {report.author_id}</p>
-              <p className="whitespace-pre-wrap break-words">{report.reason}</p>
-              <blockquote className="whitespace-pre-wrap break-words">
-                {report.reported_body}
-              </blockquote>
-              {report.current_body == null && (
+              {report.evidence_expired_at ? (
+                <p>
+                  Report evidence expired on{" "}
+                  <time dateTime={report.evidence_expired_at}>
+                    {pakistanDate.format(new Date(report.evidence_expired_at))}
+                  </time>
+                  .
+                </p>
+              ) : (
+                <>
+                  <p className="whitespace-pre-wrap break-words">
+                    {report.reason}
+                  </p>
+                  <blockquote className="whitespace-pre-wrap break-words">
+                    {report.reported_body}
+                  </blockquote>
+                </>
+              )}
+              {!report.evidence_expired_at && report.current_body == null && (
                 <p>The message is no longer visible in the conversation.</p>
               )}
               {report.current_body != null &&

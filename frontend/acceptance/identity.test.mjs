@@ -1986,7 +1986,7 @@ for (const mode of ["development", "production"]) {
                   clock_timestamp()+interval '15 minutes',2);
         `);
         const beforeWorker = (await admin.adminOperations()).data;
-        assert.equal(beforeWorker.jobs.length, 8);
+        assert.equal(beforeWorker.jobs.length, 9);
         assert.equal(beforeWorker.mail_delivery_configured, false);
         assert.equal(beforeWorker.mail_pending, 1);
         assert.equal(beforeWorker.mail_due, 0);
@@ -2008,6 +2008,35 @@ for (const mode of ["development", "production"]) {
         assert.equal(beforeWorker.announcements_due, 1);
         assert.equal(beforeWorker.announcements_scheduled, 0);
         assert.equal(beforeWorker.next_announcement_at, null);
+        outbox(`
+          UPDATE conversation_abuse_reviews SET created_at=clock_timestamp()-interval '2 days'
+          WHERE report_id=${reviewedReport.id};
+          UPDATE conversation_abuse_reports SET evidence_hold=true WHERE id=${reviewedReport.id};
+        `);
+        assert.equal(
+          outbox("SELECT count(*) FROM expire_chat_moderation_evidence(true)"),
+          "0",
+        );
+        outbox(
+          "INSERT INTO chat_evidence_retention_policy(retain_days) VALUES(1)",
+        );
+        assert.equal(
+          outbox("SELECT count(*) FROM expire_chat_moderation_evidence(false)"),
+          "0",
+        );
+        outbox(
+          `UPDATE conversation_abuse_reports SET evidence_hold=false WHERE id=${reviewedReport.id}`,
+        );
+        assert.equal(
+          outbox("SELECT expire_chat_moderation_evidence(true)"),
+          reviewedReport.id,
+        );
+        assert.equal(
+          outbox(
+            `SELECT evidence_expired_at IS NULL FROM conversation_abuse_reports WHERE id=${reviewedReport.id}`,
+          ),
+          "t",
+        );
         outbox(`
           UPDATE users SET status='suspended', suspended_until=clock_timestamp()-interval '1 hour'
           WHERE id='${managedId}';
@@ -2056,6 +2085,41 @@ for (const mode of ["development", "production"]) {
           automaticallyRestored.audit[0].action,
           "suspension_expired",
         );
+        assert.equal(
+          observedJobs.find((job) => job.job === "chat_retention").outcome,
+          "ok",
+        );
+        r = await fetch(reportsApi + "?state=substantiated", {
+          headers: { Cookie: adminCookies },
+        });
+        const expiredReport = (await r.json()).data[0];
+        assert.equal(expiredReport.id, reviewedReport.id);
+        assert.equal(expiredReport.reported_body, null);
+        assert.equal(expiredReport.review_reason, null);
+        assert.equal(expiredReport.reason, null);
+        assert.equal(expiredReport.current_body, null);
+        assert(expiredReport.evidence_expired_at);
+        r = await fetch(webOrigin + "/admin/chat-reports?state=substantiated", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        const expiredHtml = await r.text();
+        assert.match(expiredHtml, /Report evidence expired/);
+        assert.doesNotMatch(
+          expiredHtml,
+          /Where should we meet|Synthetic review reason/,
+        );
+        assert.equal(expiredReport.reviewer_id, reviewedReport.reviewer_id);
+        assert.equal(
+          outbox(`SELECT count(*) FROM identity_audit
+          WHERE action='chat_report_message_removed' AND subject_id='chat-report:${reviewedReport.id}' AND detail=''`),
+          "1",
+        );
+        assert.equal(
+          outbox("SELECT count(*) FROM expire_chat_moderation_evidence(false)"),
+          "0",
+        );
+
         await assert.rejects(managed.me(), (e) => e.status === 401);
         r = await fetch(webOrigin + operationsPath, {
           headers: { Cookie: adminCookies },

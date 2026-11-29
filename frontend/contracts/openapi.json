@@ -8397,8 +8397,6 @@
           "conversation_id",
           "reporter_id",
           "author_id",
-          "reason",
-          "reported_body",
           "state",
           "created_at"
         ],
@@ -8418,6 +8416,12 @@
               "null"
             ]
           },
+          "evidence_expired_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -8428,10 +8432,16 @@
             ]
           },
           "reason": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reported_body": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reporter_id": {
             "type": "string"

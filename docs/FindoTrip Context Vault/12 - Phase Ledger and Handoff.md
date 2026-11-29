@@ -215,3 +215,11 @@ Edits invalidate a stale removal form, and the action preserves the evidence
 snapshot and writes an actor-linked audit event. No schema change is required.
 Both web acceptance modes passed with real PostgreSQL, including stale
 revision rejection, removal, replay rejection, and exactly one audit event.
+
+Schema 24 adds configurable chat-report evidence expiry, an evidence hold
+and a bounded preview. The worker redacts finalized report text and review
+reasons while preserving decisions, actors, timestamps and audit actions.
+The policy is unset by default. Broader review and listing retention rules
+remain open.
+Both web modes passed on PostgreSQL 18, with dry run, evidence hold, worker
+redaction, replay safety and retained decision metadata verified.

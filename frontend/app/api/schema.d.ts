@@ -1565,10 +1565,11 @@ export interface components {
             conversation_id: string;
             created_at: string;
             current_body?: string | null;
+            evidence_expired_at?: string | null;
             id: string;
             message_revision?: string | null;
-            reason: string;
-            reported_body: string;
+            reason?: string | null;
+            reported_body?: string | null;
             reporter_id: string;
             review_reason?: string | null;
             reviewer_id?: string | null;
