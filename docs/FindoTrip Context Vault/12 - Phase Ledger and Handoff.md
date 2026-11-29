@@ -329,3 +329,11 @@ Both web modes on PostgreSQL 18 verified cross-replica lookup, administrator
 access checks, redaction, expiration, and worker pruning. The frontend
 contract, type check, lint, production build, and all 20 unit tests passed.
 Rust formatting and Clippy passed. Backend commit `600c171`.
+
+P11-07 and P14-03 now have an operator CLI for PostgreSQL backup, archive
+inspection, and transactional restore. A local PostgreSQL 18 schema 32
+rehearsal verified private archive permissions, overwrite prevention,
+rollback on a conflicting target, data and migration history, API readiness,
+and exactly-once announcement delivery after worker restart. Backend commit
+`2883da6`. Hosted access, role grants, media recovery, and network controls
+still require evidence from the target environment.
