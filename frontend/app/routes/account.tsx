@@ -464,6 +464,12 @@ export default function Account() {
                   <Link to="/reset" className="mt-4 inline-block underline">
                     Forgot password?
                   </Link>
+                  <Link
+                    to="/account-appeal"
+                    className="mt-4 inline-block underline"
+                  >
+                    Appeal a suspension or ban
+                  </Link>
                   {["/providers", "/admin"].includes(mode) && (
                     <p className="mt-4">
                       Sign in to continue. Access depends on your account

@@ -1751,6 +1751,71 @@ for (const mode of ["development", "production"]) {
           );
         }
 
+        r = await form(
+          accountRoute,
+          {
+            action: "ban",
+            password,
+            reason: "Appeal workflow fixture",
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        const appealPath = "/account-appeal";
+        const appealInput = {
+          intent: "submit",
+          email: managedEmail,
+          password,
+          statement: "Please review this restriction.",
+        };
+        r = await form(appealPath, { ...appealInput, password: "incorrect" });
+        assert.equal(r.status, 401);
+        r = await form(appealPath, appealInput);
+        assert.equal(r.status, 200);
+        assert.equal(r.headers.getSetCookie().length, 0);
+        assert.match(await r.text(), /awaiting review/);
+        r = await form(appealPath, {
+          ...appealInput,
+          statement: "Do not overwrite the original.",
+        });
+        assert.equal(r.status, 200);
+        const pendingAppeal = (await admin.adminAccount(managedId)).data.appeal;
+        assert.equal(pendingAppeal.statement, appealInput.statement);
+        assert.equal(pendingAppeal.reviewable, true);
+        assert(
+          (await admin.adminAccounts("appeal_pending=true")).data.some(
+            (item) => item.id === managedId,
+          ),
+        );
+        r = await form(
+          accountRoute,
+          {
+            action: "review_appeal",
+            appeal: pendingAppeal.id,
+            decision: "approve",
+            reason: "Appeal accepted after checking the evidence.",
+            password,
+            csrf: adminCsrf,
+          },
+          adminCookies,
+        );
+        assert.equal(r.status, 303);
+        const appealAccount = (await admin.adminAccount(managedId)).data;
+        assert.equal(appealAccount.account.status, "active");
+        assert.equal(appealAccount.appeal.decision, "approved");
+        assert.equal(appealAccount.audit[0].action, "appeal_approved");
+        await assert.rejects(managed.me(), (e) => e.status === 401);
+        r = await form(appealPath, {
+          intent: "check",
+          email: managedEmail,
+          password,
+        });
+        assert.equal(r.status, 200);
+        const appealOutcome = await r.text();
+        assert.match(appealOutcome, /Your appeal was approved/);
+        assert.match(appealOutcome, /checking the evidence/);
+
         r = await fetch(
           webOrigin + "/admin/bookings?kind=tour&status=confirmed",
           { headers: { Cookie: adminCookies } },

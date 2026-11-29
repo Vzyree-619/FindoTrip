@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/account-appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/account-appeals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/accounts": {
         parameters: {
             query?: never;
@@ -1539,6 +1571,14 @@ export interface components {
             status: string;
             suspended_until?: string | null;
         };
+        AccountAppeal: {
+            decision?: string | null;
+            id: string;
+            review_reason?: string | null;
+            reviewable: boolean;
+            reviewer_id?: string | null;
+            statement: string;
+        };
         AccountAudit: {
             action: string;
             actor_id?: string | null;
@@ -1587,6 +1627,7 @@ export interface components {
         };
         AccountView: {
             account: components["schemas"]["Account"];
+            appeal?: null | components["schemas"]["AccountAppeal"];
             audit: components["schemas"]["AccountAudit"][];
             caller_id: string;
             enrollments: components["schemas"]["AccountEnrollment"][];
@@ -1622,6 +1663,24 @@ export interface components {
             id: string;
             read_at?: string | null;
             subject: string;
+        };
+        AppealDecision: {
+            approve: boolean;
+            password: string;
+            reason: string;
+        };
+        AppealInput: {
+            email: string;
+            password: string;
+            statement?: string | null;
+        };
+        AppealStatus: {
+            review_reason?: string | null;
+            state: string;
+        };
+        AppealStatusResponse: {
+            data: components["schemas"]["AppealStatus"];
+            request_id: string;
         };
         /** @enum {string} */
         Appearance: "system" | "light" | "dark";
@@ -2987,6 +3046,54 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealStatusResponse"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
     accounts: {
         parameters: {
             query?: {
@@ -2994,6 +3101,7 @@ export interface operations {
                 status?: string;
                 role?: string;
                 verified?: boolean;
+                appeal_pending?: boolean;
                 before?: string;
             };
             header?: never;

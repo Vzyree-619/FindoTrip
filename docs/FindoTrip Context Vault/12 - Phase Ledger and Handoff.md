@@ -194,3 +194,17 @@ Both web acceptance modes passed on PostgreSQL 18, including the worker
 restoring a timed suspension and preserving session revocation. Targeted Rust
 account tests passed for bounds, administrator reauthentication, ban filtering,
 and valid state transitions.
+
+Schema 23 adds one appeal for each suspension or ban and a credential-scoped
+submission and status page that issues no sessions. Administrators find
+pending appeals in Accounts. Approval atomically restores access only for
+the current restriction, and a decline leaves it in force. Both decisions
+require administrator reauthentication and retain the reason and reviewer.
+The targeted PostgreSQL test verifies that an appeal tied to a suspension
+cannot lift a subsequent ban. It also verifies that declining the ban appeal
+preserves the restriction and returns the decision reason to the appellant.
+The next open moderation slice is applying confirmed message decisions and
+defining configurable evidence retention.
+Both web acceptance modes passed on PostgreSQL 18, including password
+verification, duplicate submission, staff review, restoration and status
+retrieval. Frontend checks, both proxy modes and Rust Clippy also passed.

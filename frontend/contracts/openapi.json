@@ -9,6 +9,84 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/account-appeal": {
+      "post": {
+        "tags": [
+          "crate::appeals"
+        ],
+        "operationId": "appeal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/account-appeals/{id}": {
+      "post": {
+        "tags": [
+          "crate::appeals"
+        ],
+        "operationId": "decide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/accounts": {
       "get": {
         "tags": [
@@ -42,6 +120,14 @@
           },
           {
             "name": "verified",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "appeal_pending",
             "in": "query",
             "required": false,
             "schema": {
@@ -8370,6 +8456,43 @@
           }
         }
       },
+      "AccountAppeal": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "reviewable"
+        ],
+        "properties": {
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "review_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewable": {
+            "type": "boolean"
+          },
+          "reviewer_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement": {
+            "type": "string"
+          }
+        }
+      },
       "AccountAudit": {
         "type": "object",
         "required": [
@@ -8579,6 +8702,16 @@
           "account": {
             "$ref": "#/components/schemas/Account"
           },
+          "appeal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountAppeal"
+              }
+            ]
+          },
           "audit": {
             "type": "array",
             "items": {
@@ -8725,6 +8858,80 @@
             ]
           },
           "subject": {
+            "type": "string"
+          }
+        }
+      },
+      "AppealDecision": {
+        "type": "object",
+        "required": [
+          "approve",
+          "reason",
+          "password"
+        ],
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppealInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "statement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppealStatus": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "review_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "AppealStatusResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "request_id": {
             "type": "string"
           }
         }

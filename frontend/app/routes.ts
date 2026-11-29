@@ -77,6 +77,7 @@ export default [
     "manage/:id",
     "listing-review",
   ].map((path) => route(path, "routes/catalog.tsx", { id: path })),
+  route("account-appeal", "routes/account-appeal.tsx"),
   ...["login", "register", "reset", "account", "providers", "admin"].map(
     (path) => route(path, "routes/account.tsx", { id: path }),
   ),

@@ -170,6 +170,30 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const f = await readIdentityForm(request);
     const action = f.get("action") ?? "";
+    if (action === "review_appeal") {
+      const appeal = f.get("appeal") ?? "";
+      const decision = f.get("decision");
+      if (decision !== "approve" && decision !== "decline")
+        return data({ error: errorText(422) }, { status: 422 });
+      const result = await identityRequest(
+        request,
+        `/api/v1/admin/account-appeals/${encodeURIComponent(appeal)}`,
+        "POST",
+        {
+          approve: decision === "approve",
+          reason: f.get("reason"),
+          password: f.get("password"),
+        },
+        false,
+        f.get("csrf") ?? "",
+      );
+      if (!result.response.ok)
+        return data(
+          { error: errorText(result.response.status) },
+          { status: result.response.status },
+        );
+      return redirect(`/admin/accounts/${encodeURIComponent(params.id)}`, 303);
+    }
     if (!Object.hasOwn(actions, action))
       return data({ error: errorText(422) }, { status: 422 });
     const duration = f.get("duration_hours");
@@ -477,6 +501,15 @@ export default function Administration() {
                   values={{ true: "Verified", false: "Unverified" }}
                   value={filters.verified}
                 />
+                <Filter
+                  name="appeal_pending"
+                  label="Account appeals"
+                  values={{
+                    true: "Awaiting review",
+                    false: "No pending appeal",
+                  }}
+                  value={filters.appeal_pending}
+                />
               </>
             )}
             <button>Apply filters</button>
@@ -563,6 +596,61 @@ export default function Administration() {
               </Link>
             )}
           </section>
+          {detail.appeal && (
+            <section className="account-card space-y-3">
+              <h2>Account appeal</h2>
+              <p className="whitespace-pre-wrap break-words">
+                {detail.appeal.statement}
+              </p>
+              {detail.appeal.decision && (
+                <p>
+                  {detail.appeal.decision === "approved"
+                    ? "Approved"
+                    : "Declined"}{" "}
+                  · {detail.appeal.review_reason}
+                </p>
+              )}
+              {!detail.appeal.decision && !detail.appeal.reviewable && (
+                <p>
+                  This appeal is closed because the restriction ended or
+                  changed.
+                </p>
+              )}
+              {detail.appeal.reviewable && (
+                <Form method="post" className="account-form">
+                  <input type="hidden" name="csrf" value={csrf} />
+                  <input type="hidden" name="action" value="review_appeal" />
+                  <input type="hidden" name="appeal" value={detail.appeal.id} />
+                  <label className="field">
+                    Reason shown to the account holder
+                    <textarea
+                      name="reason"
+                      minLength={3}
+                      maxLength={800}
+                      required
+                    />
+                  </label>
+                  <label className="field">
+                    Your current password
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button name="decision" value="decline" disabled={busy}>
+                      Decline appeal
+                    </button>
+                    <button name="decision" value="approve" disabled={busy}>
+                      Approve and restore access
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </section>
+          )}
           {available.length > 0 && (
             <section className="account-card space-y-3">
               <h2>Account actions</h2>
