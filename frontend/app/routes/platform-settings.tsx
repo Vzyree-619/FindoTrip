@@ -51,6 +51,7 @@ const historyLabels: Record<string, string> = {
   listing_submissions_resumed: "Listing submissions resumed",
   inquiry_alerts_paused: "Inquiry alerts paused",
   inquiry_alerts_resumed: "Inquiry alerts resumed",
+  active_session_limit_changed: "Active session limit changed",
 };
 export const headers = () => ({ "Cache-Control": "no-store" });
 
@@ -122,19 +123,29 @@ export async function action({ request }: ActionFunctionArgs) {
     const next = form.get("paused");
     const control = form.get("control") ?? "booking_holds_paused";
     const duration = form.get("duration");
+    const sessionLimit = form.get("session_limit");
     let change;
     if (
       duration === null &&
+      sessionLimit === null &&
       pauseControls.some(({ key }) => key === control) &&
       (next === "true" || next === "false")
     ) {
       change = { [control]: next === "true" };
     } else if (
       next === null &&
+      sessionLimit === null &&
       duration &&
       /^(?:[5-9]|[12][0-9]|30)$/.test(duration)
     ) {
       change = { booking_hold_minutes: Number(duration) };
+    } else if (
+      next === null &&
+      duration === null &&
+      sessionLimit &&
+      /^(?:[1-9]|1[0-9]|20)$/.test(sessionLimit)
+    ) {
+      change = { active_session_limit: Number(sessionLimit) };
     } else {
       return data({ error: message(422) }, { status: 422 });
     }
@@ -279,6 +290,44 @@ export default function PlatformSettings() {
                 />
               </label>
               <button disabled={busy}>Save hold duration</button>
+            </Form>
+          </section>
+          <section className="account-card space-y-4">
+            <h2 className="text-xl font-semibold">Active sign-in sessions</h2>
+            <p>
+              The limit applies across web and mobile. On the next sign-in, the
+              oldest active sessions above the limit are signed out.
+            </p>
+            <Form
+              method="post"
+              className="account-form"
+              key={settings.revision}
+            >
+              <input type="hidden" name="csrf" value={csrf} />
+              <input type="hidden" name="revision" value={settings.revision} />
+              <label className="field">
+                Maximum active sessions per account
+                <input
+                  type="number"
+                  name="session_limit"
+                  min={1}
+                  max={20}
+                  step={1}
+                  defaultValue={settings.active_session_limit}
+                  required
+                />
+              </label>
+              <label className="field">
+                Reason for change
+                <textarea
+                  name="reason"
+                  rows={2}
+                  minLength={3}
+                  maxLength={800}
+                  required
+                />
+              </label>
+              <button disabled={busy}>Save session limit</button>
             </Form>
           </section>
           <section className="account-card space-y-4" id="account-emails">

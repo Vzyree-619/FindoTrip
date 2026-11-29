@@ -12276,10 +12276,15 @@
           "registration_paused",
           "listing_submissions_paused",
           "inquiry_alerts_paused",
+          "active_session_limit",
           "revision",
           "history"
         ],
         "properties": {
+          "active_session_limit": {
+            "type": "integer",
+            "format": "int32"
+          },
           "booking_hold_minutes": {
             "type": "integer",
             "format": "int32"
@@ -12324,6 +12329,15 @@
           "reason"
         ],
         "properties": {
+          "active_session_limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "maximum": 20,
+            "minimum": 1
+          },
           "booking_hold_minutes": {
             "type": [
               "integer",

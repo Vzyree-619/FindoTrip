@@ -1335,6 +1335,111 @@ for (const mode of ["development", "production"]) {
           "inquiry_alerts_resumed",
         );
 
+        const sessionPreference = (await admin.platformSettings()).data;
+        assert.equal(sessionPreference.active_session_limit, 20);
+        const sessionLimit = (limit, revision) =>
+          form(
+            settingsRoute,
+            {
+              session_limit: String(limit),
+              revision: String(revision),
+              reason: "Synthetic platform session policy",
+              csrf: adminCsrf,
+            },
+            adminCookies,
+          );
+        await assert.rejects(
+          guest.changePlatformSettings({
+            active_session_limit: 1,
+            expected_revision: sessionPreference.revision,
+            reason: "Unauthorized setting",
+          }),
+          (e) => e.status === 403,
+        );
+        const sessionCredentials = { email: blockedSignup.email, password };
+        const firstMobile = (await publicApi.mobileLogin(sessionCredentials))
+          .data;
+        const secondMobile = (await publicApi.mobileLogin(sessionCredentials))
+          .data;
+        const asFirstMobile = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => firstMobile.access_token,
+        });
+        const asSecondMobile = createApiClient({
+          origin: apiOrigin,
+          accessToken: () => secondMobile.access_token,
+        });
+        assert.equal(
+          (await sessionLimit(21, sessionPreference.revision)).status,
+          422,
+        );
+        assert.equal(
+          (await sessionLimit(2, sessionPreference.revision)).status,
+          303,
+        );
+        assert.equal(
+          (await sessionLimit(1, sessionPreference.revision)).status,
+          409,
+        );
+        assert.equal(
+          (await asFirstMobile.me()).data.email,
+          sessionCredentials.email,
+        );
+        r = await form("/login", { intent: "login", ...sessionCredentials });
+        assert.equal(r.status, 302);
+        const cappedCookies = r.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; ");
+        assert.equal(
+          (
+            await fetch(webOrigin + "/api/v1/me", {
+              headers: { Cookie: cappedCookies },
+            })
+          ).status,
+          200,
+        );
+        await assert.rejects(asFirstMobile.me(), (e) => e.status === 401);
+        await assert.rejects(
+          publicApi.mobileRefresh(firstMobile.refresh_token),
+          (e) => e.status === 401,
+        );
+        assert.equal(
+          (await asSecondMobile.me()).data.email,
+          sessionCredentials.email,
+        );
+        const enforced = (await admin.platformSettings()).data;
+        assert.equal(
+          enforced.history[0].action,
+          "active_session_limit_changed",
+        );
+        assert.equal((await sessionLimit(1, enforced.revision)).status, 303);
+        const concurrentSignIns = await Promise.all([
+          publicApi.mobileLogin(sessionCredentials),
+          publicApi.mobileLogin(sessionCredentials),
+        ]);
+        const concurrentSessions = await Promise.allSettled(
+          concurrentSignIns.map(({ data }) =>
+            createApiClient({
+              origin: apiOrigin,
+              accessToken: () => data.access_token,
+            }).me(),
+          ),
+        );
+        assert.equal(
+          concurrentSessions.filter((result) => result.status === "fulfilled")
+            .length,
+          1,
+        );
+        const revokedSignIn = concurrentSessions.find(
+          (result) => result.status === "rejected",
+        );
+        assert.equal(revokedSignIn.reason.status, 401);
+        assert.equal(
+          (await sessionLimit(20, enforced.revision + 1)).status,
+          303,
+        );
+
         const diagnosticPath = "/admin/requests";
         assert.equal((await fetch(webOrigin + diagnosticPath)).status, 401);
         const invalidRequest = await fetch(

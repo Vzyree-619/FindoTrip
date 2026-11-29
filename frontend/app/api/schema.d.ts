@@ -2518,6 +2518,8 @@ export interface components {
         };
         PlatformSettings: {
             /** Format: int32 */
+            active_session_limit: number;
+            /** Format: int32 */
             booking_hold_minutes: number;
             booking_holds_paused: boolean;
             email_templates: components["schemas"]["AccountEmailTemplate"][];
@@ -2530,6 +2532,8 @@ export interface components {
             revision: number;
         };
         PlatformSettingsInput: {
+            /** Format: int32 */
+            active_session_limit?: number | null;
             /** Format: int32 */
             booking_hold_minutes?: number | null;
             booking_holds_paused?: boolean | null;

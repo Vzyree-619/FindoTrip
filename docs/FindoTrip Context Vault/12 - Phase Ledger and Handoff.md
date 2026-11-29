@@ -301,3 +301,13 @@ mail fixture verified queued alerts still delivered while paused, new
 inquiries were stored without email, retries did not generate alerts after
 resumption, and a new inquiry queued normally after resumption. Next under
 P11-04 is the existing sign-in session ceiling as a typed security control.
+
+Schema 31 adds a revision-checked active session limit. A new sign-in
+enforces the configured cap across web and mobile, preserving the new
+session and then the newest remaining sessions. Existing sessions are
+left alone until sign-in, and expired sessions do not count. The default
+remains 20.
+Both web modes passed on PostgreSQL 18, including stale and out-of-bounds
+settings, cross-client pruning, refresh rejection after revocation, and
+concurrent sign-ins at a limit of one. All eight PostgreSQL identity tests,
+the SLA report regression, and Rust Clippy passed.
