@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/support-automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["read"];
+        put?: never;
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email/resend": {
         parameters: {
             query?: never;
@@ -1730,6 +1746,24 @@ export interface components {
             data: components["schemas"]["AuditPage"];
             request_id: string;
         };
+        AutomationPublication: {
+            /** @enum {string} */
+            action: "publish_policy";
+            closes_at: string;
+            effective_at?: string | null;
+            /** Format: int32 */
+            first_response_minutes: number;
+            opens_at: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "publish_rule";
+            effective_at?: string | null;
+            enabled: boolean;
+            /** Format: int32 */
+            grace_minutes: number;
+            reason: string;
+        };
         Availability: {
             /** Format: int32 */
             available_units: number;
@@ -2034,6 +2068,28 @@ export interface components {
         };
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        EscalationCandidate: {
+            /** Format: int32 */
+            rule_version: number;
+            ticket_id: string;
+        };
+        EscalationExecution: {
+            /** Format: date-time */
+            executed_at: string;
+            /** Format: int32 */
+            rule_version: number;
+            ticket_id: string;
+        };
+        EscalationRuleVersion: {
+            active: boolean;
+            /** Format: date-time */
+            effective_at: string;
+            enabled: boolean;
+            /** Format: int32 */
+            grace_minutes: number;
+            /** Format: int32 */
+            version: number;
         };
         Event: {
             created_at: string;
@@ -2795,6 +2851,17 @@ export interface components {
             private_profile: boolean;
             review_reminders: boolean;
         };
+        SlaPolicyVersion: {
+            active: boolean;
+            closes_at: string;
+            /** Format: date-time */
+            effective_at: string;
+            /** Format: int32 */
+            first_response_minutes: number;
+            opens_at: string;
+            /** Format: int32 */
+            version: number;
+        };
         StaffTicket: {
             assignee_id?: string | null;
             detail: components["schemas"]["TicketDetail"];
@@ -2824,6 +2891,16 @@ export interface components {
         };
         StatementResponse: {
             data: components["schemas"]["Statement"];
+            request_id: string;
+        };
+        SupportAutomation: {
+            candidates: components["schemas"]["EscalationCandidate"][];
+            executions: components["schemas"]["EscalationExecution"][];
+            policies: components["schemas"]["SlaPolicyVersion"][];
+            rules: components["schemas"]["EscalationRuleVersion"][];
+        };
+        SupportAutomationResponse: {
+            data: components["schemas"]["SupportAutomation"];
             request_id: string;
         };
         TemplateInput: {
@@ -4017,6 +4094,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAutomationResponse"];
+                };
+            };
+        };
+    };
+    publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomationPublication"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
         };

@@ -248,3 +248,16 @@ next batch. The policy is unset by default.
 The PostgreSQL catalog test passed for the default-disabled policy, holds,
 locked listings, dry run, redaction and preservation of the latest decision.
 Both web acceptance modes verified the worker job on schema 27.
+
+P10-08 adds the staff support-automation dashboard. Administrators can publish
+and schedule SLA policy or escalation rule versions with an audit reason,
+preview eligible tickets without changing them, and inspect recent escalation
+executions. P10-07 retention covers chat, review and historical listing
+moderation reasons under independent, optional policies.
+Phase 10 passed local acceptance. Both web modes verified role checks,
+policy publication, immutable scheduled versions, dry-run preview, real
+worker escalation and its execution record. The PostgreSQL inventory
+suite passed all 12 tests, including ticket privacy, moderation, appeals,
+broadcast targeting and audit. The separate SLA SQL regression and a direct
+suspended-user support-write check passed. Continue with P11-04 typed
+operational settings.

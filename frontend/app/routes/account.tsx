@@ -709,6 +709,9 @@ export default function Account() {
                   <Link className="underline" to="/admin/operations">
                     Operations
                   </Link>
+                  <Link className="underline" to="/admin/support-automation">
+                    Support automation
+                  </Link>
                   <Link className="underline" to="/admin/inquiries">
                     Inquiry queue
                   </Link>

@@ -247,9 +247,9 @@ The ordering is a default, not a requirement to block independent design. If the
 - [x] P10-04 Implement scheduled broadcasts, recipient targeting, delivery/read tracking and idempotent fanout with preferences.
 - [x] P10-05 Define versioned SLA policies/business-hours handling and an explicit limited automation rule schema. Implement scheduling/execution logs/retry, loop prevention and dry run; no arbitrary untrusted code execution.
 - [x] P10-06 Implement blocking, abuse reports, flags/violations, escalation, temporary suspension, permanent ban and appeals/review records as policy requires.
-- [ ] P10-07 Implement message/review/listing moderation, audit search/export and retention rules; use clear rule-based labels for heuristics.
-- [ ] P10-08 Build support workspace/queues/ticket detail/internal notes/templates/broadcasts/automation/SLA/moderation UI and provider/customer support views.
-- [ ] P10-09 Test unauthorized notes/attachments, automation duplicates/loops, invalid transitions, suspended-user actions, broadcast targeting and auditable admin overrides.
+- [x] P10-07 Implement message/review/listing moderation, audit search/export and retention rules; use clear rule-based labels for heuristics.
+- [x] P10-08 Build support workspace/queues/ticket detail/internal notes/templates/broadcasts/automation/SLA/moderation UI and provider/customer support views.
+- [x] P10-09 Test unauthorized notes/attachments, automation duplicates/loops, invalid transitions, suspended-user actions, broadcast targeting and auditable admin overrides.
 
 **Acceptance:** ticket lifecycle and escalation work with real persisted state, internal notes never leak, automation shows real execution records, and approval decisions/safety actions have traceable actor/history.
 

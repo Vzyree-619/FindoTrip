@@ -53,6 +53,7 @@ export default [
   route("admin/audit/export", "routes/admin-audit-export.ts"),
   route("admin/requests", "routes/admin-request-diagnostics.tsx"),
   route("admin/operations", "routes/admin-operations.tsx"),
+  route("admin/support-automation", "routes/support-automation.tsx"),
   route("admin/settings", "routes/platform-settings.tsx"),
   route("announcements", "routes/announcements.tsx", { id: "announcements" }),
   route("staff/broadcasts", "routes/announcements.tsx", {

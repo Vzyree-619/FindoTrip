@@ -1985,6 +1985,98 @@ for (const mode of ["development", "production"]) {
                   'Fixture mail','Private fixture body',clock_timestamp()+interval '1 hour',
                   clock_timestamp()+interval '15 minutes',2);
         `);
+        const automationRoute = "/admin/support-automation";
+        const automationApi = webOrigin + "/api/v1/admin/support-automation";
+        assert.equal(
+          (await fetch(automationApi, { headers: { Cookie: guestCookies } }))
+            .status,
+          403,
+        );
+        const policyDraft = {
+          action: "publish_policy",
+          opens_at: "09:00",
+          closes_at: "17:00",
+          first_response_minutes: "60",
+          reason: "Synthetic support policy",
+          csrf: adminCsrf,
+        };
+        assert.equal(
+          (
+            await form(
+              automationRoute,
+              { ...policyDraft, closes_at: "09:30" },
+              adminCookies,
+            )
+          ).status,
+          422,
+        );
+        assert.equal(
+          (await form(automationRoute, policyDraft, adminCookies)).status,
+          200,
+        );
+        const escalatedDraft = await form(
+          "/tickets",
+          {
+            intent: "create",
+            subject: "Synthetic overdue reply",
+            category: "account",
+            body: "A ticket to test the support escalation preview.",
+            csrf: guestCsrf,
+          },
+          guestCookies,
+        );
+        assert.equal(escalatedDraft.status, 303);
+        const escalationTicketId = escalatedDraft.headers
+          .get("location")
+          .split("/")
+          .pop();
+        outbox(`UPDATE support_tickets SET first_response_due_at=clock_timestamp()-interval '1 hour'
+          WHERE id='${escalationTicketId}';`);
+        const automationRule = {
+          action: "publish_rule",
+          enabled: "true",
+          grace_minutes: "0",
+          reason: "Synthetic escalation rule",
+          csrf: adminCsrf,
+        };
+        assert.equal(
+          (await form(automationRoute, automationRule, adminCookies)).status,
+          200,
+        );
+        const scheduledRule = {
+          ...automationRule,
+          enabled: "false",
+          effective_at: "2099-01-01T10:00",
+        };
+        assert.equal(
+          (await form(automationRoute, scheduledRule, adminCookies)).status,
+          200,
+        );
+        assert.equal(
+          (await form(automationRoute, scheduledRule, adminCookies)).status,
+          409,
+        );
+        r = await fetch(automationApi, { headers: { Cookie: adminCookies } });
+        assert.equal(r.status, 200);
+        const automation = (await r.json()).data;
+        assert.equal(automation.policies[0].active, true);
+        assert.equal(automation.rules.filter((rule) => rule.active).length, 1);
+        assert.equal(automation.rules[0].enabled, true);
+        assert.equal(automation.candidates[0].ticket_id, escalationTicketId);
+        assert.equal(
+          (await guest.ticket(escalationTicketId)).data.ticket.priority,
+          "normal",
+        );
+        r = await fetch(webOrigin + automationRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Preview active escalation rule/);
+        const policyAudit = (
+          await admin.adminAudit("category=settings&subject=support-sla")
+        ).data.events;
+        assert.equal(policyAudit[0].action, "support_sla_policy_published");
+
         const beforeWorker = (await admin.adminOperations()).data;
         assert.equal(beforeWorker.jobs.length, 11);
         assert.equal(beforeWorker.mail_delivery_configured, false);
@@ -2067,6 +2159,21 @@ for (const mode of ["development", "production"]) {
           if (observedJobs.every((job) => !job.stale)) break;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
+        assert.equal(
+          observedJobs.find((job) => job.job === "support_sla").outcome,
+          "ok",
+        );
+        r = await fetch(automationApi, { headers: { Cookie: adminCookies } });
+        const automationAfter = (await r.json()).data;
+        assert.equal(automationAfter.candidates.length, 0);
+        assert.equal(
+          automationAfter.executions[0].ticket_id,
+          escalationTicketId,
+        );
+        assert.equal(
+          (await guest.ticket(escalationTicketId)).data.ticket.priority,
+          "high",
+        );
         const broadcastJob = observedJobs.find(
           (job) => job.job === "broadcast",
         );
