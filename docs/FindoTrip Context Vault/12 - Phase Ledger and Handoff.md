@@ -367,3 +367,11 @@ Both web modes on PostgreSQL 18 verified cancellation stays unclassified
 and that recorded completion and no-show outcomes are reported. Contract,
 type check, lint, build, 20 frontend tests, and Rust Clippy passed. Backend
 commit `1d70670`. No schema change is required.
+
+P11-06 historical utilization now uses separate indexed lookups for
+room nights and shared departures. A reproducible PostgreSQL 18
+rehearsal checked exact seven- and 93-day totals against 550,800
+capacity revisions and 39,600 bookings. The 93-day query took about
+1.6 seconds locally, down from 10.3 seconds in the same setup.
+Both web acceptance modes, frontend checks, and Rust Clippy passed.
+Backend commit `1751678`. Hosted timing and query-plan checks remain open.
