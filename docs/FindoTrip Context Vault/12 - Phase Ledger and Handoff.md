@@ -337,3 +337,13 @@ rollback on a conflicting target, data and migration history, API readiness,
 and exactly-once announcement delivery after worker restart. Backend commit
 `2883da6`. Hosted access, role grants, media recovery, and network controls
 still require evidence from the target environment.
+
+P11-05 schema 33 records room-night and shared-tour capacity as revisions
+from the migration baseline onward. Current utilization uses the same
+eligibility and service-time rules through the canonical capacity view.
+A PostgreSQL 18 upgrade fixture verified existing room capacity, timezone
+changes, archival, and deletion. Both web modes verified shared-tour
+capacity edits, blocks, deactivation, and archival. Frontend contracts,
+type checking, lint, build, and 20 unit tests passed. Rust formatting and
+Clippy passed. Backend commit `4f3ab22`. Historical utilization queries
+and physical attendance remain open.

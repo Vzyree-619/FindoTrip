@@ -2699,6 +2699,24 @@ for (const mode of ["development", "production"]) {
         ).data.utilization;
         assert.equal(afterCancellation.shared_seats_capacity, 8);
         assert.equal(afterCancellation.shared_seats_booked, 0);
+        const capacityHistory = outbox(`
+          BEGIN;
+          UPDATE inventory_departures SET capacity=10 WHERE resource_id='${departureId}';
+          UPDATE inventory_departures SET blocked=2 WHERE resource_id='${departureId}';
+          UPDATE inventory_departures SET blocked=2 WHERE resource_id='${departureId}';
+          UPDATE inventory_departures SET active=false WHERE resource_id='${departureId}';
+          UPDATE inventory_departures SET active=true WHERE resource_id='${departureId}';
+          UPDATE listings SET status='archived', published=false WHERE id=(
+            SELECT listing_id FROM inventory_resources WHERE id='${departureId}'
+          );
+          SELECT json_agg(sellable_capacity ORDER BY revision)
+          FROM inventory_capacity_history WHERE resource_id='${departureId}';
+          ROLLBACK;
+        `);
+        assert.deepEqual(
+          JSON.parse(capacityHistory.split("\n").find((line) => line.startsWith("["))),
+          [8, 10, 8, null, 8, null],
+        );
         assert.equal(cancelled.data.refund.status, "pending_offline_review");
         const partial = await admin.requestRefund(bookingId, {
           idempotency_key: randomUUID(),
