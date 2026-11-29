@@ -2522,6 +2522,7 @@ export interface components {
             booking_holds_paused: boolean;
             email_templates: components["schemas"]["AccountEmailTemplate"][];
             history: components["schemas"]["AccountAudit"][];
+            inquiry_alerts_paused: boolean;
             integrations: components["schemas"]["RuntimeIntegrations"];
             listing_submissions_paused: boolean;
             registration_paused: boolean;
@@ -2534,6 +2535,7 @@ export interface components {
             booking_holds_paused?: boolean | null;
             /** Format: int32 */
             expected_revision: number;
+            inquiry_alerts_paused?: boolean | null;
             listing_submissions_paused?: boolean | null;
             reason: string;
             registration_paused?: boolean | null;
@@ -2873,6 +2875,7 @@ export interface components {
         };
         RuntimeIntegrations: {
             email_delivery_configured: boolean;
+            inquiry_alerts_configured: boolean;
             media_object_storage_configured: boolean;
             stripe_test_checkout_configured: boolean;
         };

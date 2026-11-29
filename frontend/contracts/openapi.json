@@ -12275,6 +12275,7 @@
           "booking_hold_minutes",
           "registration_paused",
           "listing_submissions_paused",
+          "inquiry_alerts_paused",
           "revision",
           "history"
         ],
@@ -12297,6 +12298,9 @@
             "items": {
               "$ref": "#/components/schemas/AccountAudit"
             }
+          },
+          "inquiry_alerts_paused": {
+            "type": "boolean"
           },
           "integrations": {
             "$ref": "#/components/schemas/RuntimeIntegrations"
@@ -12338,6 +12342,12 @@
           "expected_revision": {
             "type": "integer",
             "format": "int32"
+          },
+          "inquiry_alerts_paused": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "listing_submissions_paused": {
             "type": [
@@ -13595,10 +13605,14 @@
         "required": [
           "stripe_test_checkout_configured",
           "email_delivery_configured",
+          "inquiry_alerts_configured",
           "media_object_storage_configured"
         ],
         "properties": {
           "email_delivery_configured": {
+            "type": "boolean"
+          },
+          "inquiry_alerts_configured": {
             "type": "boolean"
           },
           "media_object_storage_configured": {

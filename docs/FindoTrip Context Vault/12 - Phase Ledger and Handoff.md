@@ -291,3 +291,13 @@ Both web modes passed against PostgreSQL 18, including template permissions,
 invalid and stale updates, and usable verification and reset messages. A
 local delivery-provider fixture received the configured subject and text
 and verified that retry kept the same payload.
+
+Schema 30 adds the revision-checked inquiry alert preference and its audit
+trail. Pausing it suppresses alerts for new inquiries with a configured
+recipient, while the staff queue and delivery of existing alerts continue.
+The dashboard exposes recipient configuration state without the address.
+Both web modes passed on PostgreSQL 18 for settings and audit. The loopback
+mail fixture verified queued alerts still delivered while paused, new
+inquiries were stored without email, retries did not generate alerts after
+resumption, and a new inquiry queued normally after resumption. Next under
+P11-04 is the existing sign-in session ceiling as a typed security control.

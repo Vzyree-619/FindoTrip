@@ -1017,7 +1017,7 @@ for (const mode of ["development", "production"]) {
           typeof originalSettings.integrations.stripe_test_checkout_configured,
           "boolean",
         );
-        assert.equal(Object.keys(originalSettings.integrations).length, 3);
+        assert.equal(Object.keys(originalSettings.integrations).length, 4);
 
         await assert.rejects(
           admin.changePlatformSettings({
@@ -1292,6 +1292,47 @@ for (const mode of ["development", "production"]) {
         assert.equal(
           (await admin.adminAccounts("q=maintenance-fixture")).data.length,
           1,
+        );
+
+        const preferences = (await admin.platformSettings()).data;
+        assert.equal(preferences.inquiry_alerts_paused, false);
+        assert.equal(preferences.integrations.inquiry_alerts_configured, false);
+        assert.equal(
+          (
+            await pauseControl(
+              "inquiry_alerts_paused",
+              true,
+              preferences.revision,
+            )
+          ).status,
+          303,
+        );
+        assert.equal(
+          (
+            await pauseControl(
+              "inquiry_alerts_paused",
+              false,
+              preferences.revision,
+            )
+          ).status,
+          409,
+        );
+        const pausedAlerts = (await admin.platformSettings()).data;
+        assert.equal(pausedAlerts.inquiry_alerts_paused, true);
+        assert.equal(pausedAlerts.history[0].action, "inquiry_alerts_paused");
+        assert.equal(
+          (
+            await pauseControl(
+              "inquiry_alerts_paused",
+              false,
+              pausedAlerts.revision,
+            )
+          ).status,
+          303,
+        );
+        assert.equal(
+          (await admin.platformSettings()).data.history[0].action,
+          "inquiry_alerts_resumed",
         );
 
         const diagnosticPath = "/admin/requests";

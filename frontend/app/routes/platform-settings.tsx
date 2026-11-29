@@ -34,6 +34,11 @@ const pauseControls = [
     heading: "Listing submissions",
     label: "submissions",
   },
+  {
+    key: "inquiry_alerts_paused",
+    heading: "Inquiry email alerts",
+    label: "inquiry email alerts",
+  },
 ] as const;
 
 const historyLabels: Record<string, string> = {
@@ -44,6 +49,8 @@ const historyLabels: Record<string, string> = {
   registration_resumed: "Registration resumed",
   listing_submissions_paused: "Listing submissions paused",
   listing_submissions_resumed: "Listing submissions resumed",
+  inquiry_alerts_paused: "Inquiry alerts paused",
+  inquiry_alerts_resumed: "Inquiry alerts resumed",
 };
 export const headers = () => ({ "Cache-Control": "no-store" });
 
@@ -177,7 +184,25 @@ export default function PlatformSettings() {
           {pauseControls.map(({ key, heading, label }) => (
             <section className="account-card space-y-4" key={key}>
               <h2 className="text-xl font-semibold">{heading}</h2>
-              <p>Status: {settings[key] ? "Paused" : "Open"}</p>
+              <p>
+                Status:{" "}
+                {settings[key]
+                  ? "Paused"
+                  : key === "inquiry_alerts_paused"
+                    ? "Enabled"
+                    : "Open"}
+              </p>
+              {key === "inquiry_alerts_paused" && (
+                <>
+                  <p>
+                    Inquiries still appear in the staff queue while their email
+                    alerts are paused.
+                  </p>
+                  {!settings.integrations.inquiry_alerts_configured && (
+                    <p>No inquiry alert recipient is configured.</p>
+                  )}
+                </>
+              )}
               {key === "booking_holds_paused" && (
                 <p>
                   Existing bookings can still be managed while new holds are
