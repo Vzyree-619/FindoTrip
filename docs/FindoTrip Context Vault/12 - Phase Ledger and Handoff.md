@@ -184,3 +184,13 @@ PostgreSQL 18. They cover pause/resume, report privacy and duplicate
 submissions, immutable report evidence after edits, decision transitions,
 audit search and restricted CSV export. New booking review hide/restore
 decisions also feed the moderation audit category.
+
+Schema 22 advances P10-06 with time-limited suspension, audited worker expiry,
+and bans with no scheduled expiry. Admins reauthenticate to ban or lift a ban.
+Session revocation remains in force after restoration, and the account status
+filter includes banned accounts. The next moderation dependency is an appeal
+flow that safely authenticates a suspended or banned account holder.
+Both web acceptance modes passed on PostgreSQL 18, including the worker
+restoring a timed suspension and preserving session revocation. Targeted Rust
+account tests passed for bounds, administrator reauthentication, ban filtering,
+and valid state transitions.

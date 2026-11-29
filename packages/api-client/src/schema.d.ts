@@ -1537,6 +1537,7 @@ export interface components {
             id: string;
             is_admin: boolean;
             status: string;
+            suspended_until?: string | null;
         };
         AccountAudit: {
             action: string;
@@ -1547,6 +1548,18 @@ export interface components {
         AccountCommand: {
             /** @enum {string} */
             action: "suspend";
+            /** Format: int32 */
+            duration_hours?: number | null;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "ban";
+            password: string;
+            reason: string;
+        } | {
+            /** @enum {string} */
+            action: "lift_ban";
+            password: string;
             reason: string;
         } | {
             /** @enum {string} */

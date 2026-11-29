@@ -1698,12 +1698,21 @@ for (const mode of ["development", "production"]) {
           {
             action: "suspend",
             reason: "Test account suspension",
+            duration_hours: "24",
             csrf: adminCsrf,
           },
           adminCookies,
         );
         assert.equal(r.status, 303);
         await assert.rejects(managed.me(), (e) => e.status === 401);
+        assert(
+          (await admin.adminAccount(managedId)).data.account.suspended_until,
+        );
+        r = await fetch(webOrigin + accountRoute, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.match(await r.text(), /Suspended until/);
+
         r = await form(
           accountRoute,
           {
@@ -1719,6 +1728,28 @@ for (const mode of ["development", "production"]) {
           (await admin.adminAccount(managedId)).data.audit[0].action,
           "admin_reinstated",
         );
+        for (const action of ["ban", "lift_ban"]) {
+          r = await form(
+            accountRoute,
+            {
+              action,
+              password,
+              reason: "Synthetic account moderation",
+              csrf: adminCsrf,
+            },
+            adminCookies,
+          );
+          assert.equal(r.status, 303);
+          const moderation = (await admin.adminAccount(managedId)).data;
+          assert.equal(
+            moderation.account.status,
+            action === "ban" ? "banned" : "active",
+          );
+          assert.equal(
+            moderation.audit[0].action,
+            action === "ban" ? "admin_banned" : "admin_ban_lifted",
+          );
+        }
 
         r = await fetch(
           webOrigin + "/admin/bookings?kind=tour&status=confirmed",
@@ -1832,7 +1863,7 @@ for (const mode of ["development", "production"]) {
                   clock_timestamp()+interval '15 minutes',2);
         `);
         const beforeWorker = (await admin.adminOperations()).data;
-        assert.equal(beforeWorker.jobs.length, 7);
+        assert.equal(beforeWorker.jobs.length, 8);
         assert.equal(beforeWorker.mail_delivery_configured, false);
         assert.equal(beforeWorker.mail_pending, 1);
         assert.equal(beforeWorker.mail_due, 0);
@@ -1854,6 +1885,10 @@ for (const mode of ["development", "production"]) {
         assert.equal(beforeWorker.announcements_due, 1);
         assert.equal(beforeWorker.announcements_scheduled, 0);
         assert.equal(beforeWorker.next_announcement_at, null);
+        outbox(`
+          UPDATE users SET status='suspended', suspended_until=clock_timestamp()-interval '1 hour'
+          WHERE id='${managedId}';
+        `);
         outbox(`
           INSERT INTO worker_job_health(job,last_finished_at,last_succeeded_at,outcome)
           VALUES ('broadcast',clock_timestamp()-interval '1 minute',
@@ -1886,6 +1921,19 @@ for (const mode of ["development", "production"]) {
         assert.equal(broadcastJob.outcome, "ok");
         assert.equal(broadcastJob.stale, false);
         assert.ok(broadcastJob.last_succeeded_at);
+        assert.equal(
+          observedJobs.find((job) => job.job === "account_enforcement").outcome,
+          "ok",
+        );
+        const automaticallyRestored = (await admin.adminAccount(managedId))
+          .data;
+        assert.equal(automaticallyRestored.account.status, "active");
+        assert.equal(automaticallyRestored.account.suspended_until, null);
+        assert.equal(
+          automaticallyRestored.audit[0].action,
+          "suspension_expired",
+        );
+        await assert.rejects(managed.me(), (e) => e.status === 401);
         r = await fetch(webOrigin + operationsPath, {
           headers: { Cookie: adminCookies },
         });

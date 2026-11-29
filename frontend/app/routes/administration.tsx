@@ -19,7 +19,7 @@ import {
 
 type S = components["schemas"];
 export const headers = () => ({ "Cache-Control": "no-store" });
-const accountStates = ["active", "suspended", "deactivated"];
+const accountStates = ["active", "suspended", "banned", "deactivated"];
 const bookingStates = [
   "held",
   "requested",
@@ -33,10 +33,14 @@ const bookingStates = [
 const actions: Record<string, string> = {
   suspend: "Suspend account",
   reinstate: "Reinstate account",
+  ban: "Ban account",
+  lift_ban: "Lift account ban",
   verify: "Record manual email verification",
   grant_admin: "Grant administrator role",
   remove_admin: "Remove administrator role",
 };
+
+const passwordActions = ["grant_admin", "remove_admin", "ban", "lift_ban"];
 
 function errorText(status: number) {
   return (
@@ -168,11 +172,26 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const action = f.get("action") ?? "";
     if (!Object.hasOwn(actions, action))
       return data({ error: errorText(422) }, { status: 422 });
+    const duration = f.get("duration_hours");
+    if (
+      action === "suspend" &&
+      duration &&
+      (!/^\d+$/.test(duration) ||
+        Number(duration) < 1 ||
+        Number(duration) > 720)
+    )
+      return data(
+        { error: "Enter a suspension duration from 1 to 720 hours." },
+        { status: 422 },
+      );
     const payload = {
       action,
       reason: f.get("reason"),
-      ...(["grant_admin", "remove_admin"].includes(action)
+      ...(passwordActions.includes(action)
         ? { password: f.get("password") }
+        : {}),
+      ...(action === "suspend" && duration
+        ? { duration_hours: Number(duration) }
         : {}),
     };
     const path = `/api/v1/admin/accounts/${encodeURIComponent(params.id)}`;
@@ -325,13 +344,15 @@ export default function Administration() {
   const available =
     record?.id === detail?.caller_id || record?.status === "deactivated"
       ? []
-      : record?.status === "suspended"
-        ? ["reinstate"]
-        : record?.is_admin
-          ? ["remove_admin"]
-          : record?.email_verified
-            ? ["suspend", "grant_admin"]
-            : ["suspend", "verify"];
+      : record?.status === "banned"
+        ? ["lift_ban"]
+        : record?.status === "suspended"
+          ? ["reinstate", "ban"]
+          : record?.is_admin
+            ? ["remove_admin"]
+            : record?.email_verified
+              ? ["suspend", "ban", "grant_admin"]
+              : ["suspend", "ban", "verify"];
   const items = booking ? bookings : accounts;
   const older =
     items.length === 50
@@ -510,6 +531,19 @@ export default function Administration() {
               {record.email_verified ? "Email verified" : "Email unverified"}
             </p>
             <p>{record.is_admin ? "Administrator" : "Standard account"}</p>
+            {record.suspended_until && (
+              <p>
+                Suspended until{" "}
+                <time dateTime={record.suspended_until}>
+                  {new Intl.DateTimeFormat("en-PK", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Karachi",
+                  }).format(new Date(record.suspended_until))}
+                </time>{" "}
+                PKT
+              </p>
+            )}
             <h3 className="font-semibold">Provider enrollments</h3>
             {detail.enrollments.length === 0 ? (
               <p>No provider enrollments.</p>
@@ -546,7 +580,28 @@ export default function Administration() {
                         required
                       />
                     </label>
-                    {["grant_admin", "remove_admin"].includes(action) && (
+                    {action === "suspend" && (
+                      <label className="field">
+                        Duration in hours
+                        <input
+                          name="duration_hours"
+                          type="number"
+                          min={1}
+                          max={720}
+                          step={1}
+                        />
+                        <span>
+                          Leave blank to require manual reinstatement.
+                        </span>
+                      </label>
+                    )}
+                    {action === "ban" && (
+                      <p>
+                        Access stays blocked until an administrator lifts the
+                        ban.
+                      </p>
+                    )}
+                    {passwordActions.includes(action) && (
                       <label className="field">
                         Your current password
                         <input
