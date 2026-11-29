@@ -311,3 +311,11 @@ Both web modes passed on PostgreSQL 18, including stale and out-of-bounds
 settings, cross-client pruning, refresh rejection after revocation, and
 concurrent sign-ins at a limit of one. All eight PostgreSQL identity tests,
 the SLA report regression, and Rust Clippy passed.
+
+P11-05 and P11-06 now include hold-to-submission and submission-to-confirmation
+conversion, plus post-confirmation cancellation rates. The report and CSV
+use the hold cohort and observe events before the report cutoff. The booking
+lifecycle fixture verified six cancellations of which three followed
+confirmation. No schema change is required.
+Both web modes verified the report API and CSV on PostgreSQL 18. Contract
+generation, type checking, lint, frontend unit tests and Rust Clippy passed.

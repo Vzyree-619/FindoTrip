@@ -6,6 +6,7 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import { readAdminReport } from "../lib/admin-report.server";
+import { percentage } from "../lib/report-rate";
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 const decimal = new Intl.NumberFormat("en-PK", {
@@ -22,6 +23,13 @@ function money(minor: string) {
 function utilization(booked: number, capacity: number) {
   if (capacity === 0) return "No configured capacity in this period";
   return `${booked} of ${capacity} booked (${((100 * booked) / capacity).toFixed(1)}%)`;
+}
+
+function conversion(numerator: number, denominator: number) {
+  const rate = percentage(numerator, denominator);
+  return rate !== null
+    ? `${numerator} of ${denominator} (${rate}%)`
+    : "No eligible bookings in this period";
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -144,6 +152,29 @@ export default function AdminReports() {
               {report.bookings.confirmed} ever confirmed ·{" "}
               {report.bookings.cancelled} cancelled by period end
             </p>
+            <dl>
+              <dt>Holds submitted</dt>
+              <dd>
+                {conversion(
+                  report.bookings.submitted,
+                  report.bookings.holds_created,
+                )}
+              </dd>
+              <dt>Submissions confirmed</dt>
+              <dd>
+                {conversion(
+                  report.bookings.confirmed_after_submission,
+                  report.bookings.submitted,
+                )}
+              </dd>
+              <dt>Confirmed bookings later cancelled</dt>
+              <dd>
+                {conversion(
+                  report.bookings.cancelled_after_confirmation,
+                  report.bookings.confirmed,
+                )}
+              </dd>
+            </dl>
           </section>
           <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">Provider responses</h2>

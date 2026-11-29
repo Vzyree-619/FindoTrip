@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { readAdminReport } from "../lib/admin-report.server";
 
+import { percentage } from "../lib/report-rate";
 import { csvDocument } from "../lib/csv.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -54,6 +55,48 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ["bookings", "submitted", "", report.bookings.submitted, "count"],
     ["bookings", "ever_confirmed", "", report.bookings.confirmed, "count"],
     ["bookings", "cancelled", "", report.bookings.cancelled, "count"],
+    [
+      "bookings",
+      "hold_submission_rate",
+      "",
+      percentage(report.bookings.submitted, report.bookings.holds_created),
+      "percent",
+    ],
+    [
+      "bookings",
+      "submission_confirmation_rate",
+      "",
+      percentage(
+        report.bookings.confirmed_after_submission,
+        report.bookings.submitted,
+      ),
+      "percent",
+    ],
+    [
+      "bookings",
+      "post_confirmation_cancellation_rate",
+      "",
+      percentage(
+        report.bookings.cancelled_after_confirmation,
+        report.bookings.confirmed,
+      ),
+      "percent",
+    ],
+
+    [
+      "bookings",
+      "confirmed_after_submission",
+      "",
+      report.bookings.confirmed_after_submission,
+      "count",
+    ],
+    [
+      "bookings",
+      "cancelled_after_confirmation",
+      "",
+      report.bookings.cancelled_after_confirmation,
+      "count",
+    ],
     [
       "provider_response",
       "submitted",

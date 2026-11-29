@@ -12913,14 +12913,24 @@
           "holds_created",
           "submitted",
           "confirmed",
-          "cancelled"
+          "cancelled",
+          "confirmed_after_submission",
+          "cancelled_after_confirmation"
         ],
         "properties": {
           "cancelled": {
             "type": "integer",
             "format": "int64"
           },
+          "cancelled_after_confirmation": {
+            "type": "integer",
+            "format": "int64"
+          },
           "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmed_after_submission": {
             "type": "integer",
             "format": "int64"
           },

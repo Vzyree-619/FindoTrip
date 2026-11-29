@@ -2685,7 +2685,11 @@ export interface components {
             /** Format: int64 */
             cancelled: number;
             /** Format: int64 */
+            cancelled_after_confirmation: number;
+            /** Format: int64 */
             confirmed: number;
+            /** Format: int64 */
+            confirmed_after_submission: number;
             /** Format: int64 */
             holds_created: number;
             /** Format: int64 */

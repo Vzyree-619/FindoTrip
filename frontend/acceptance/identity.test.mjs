@@ -2720,6 +2720,8 @@ for (const mode of ["development", "production"]) {
           submitted: 1,
           confirmed: 1,
           cancelled: 1,
+          confirmed_after_submission: 1,
+          cancelled_after_confirmation: 1,
         });
         assert.equal(report.provider_response.submitted, 1);
         assert.equal(report.provider_response.responded, 1);
@@ -2816,6 +2818,16 @@ for (const mode of ["development", "production"]) {
           csv.includes('"provider_response","responded","","1","count"'),
         );
         assert.ok(csv.includes('"bookings","ever_confirmed","","1","count"'));
+        assert.ok(
+          csv.includes(
+            '"bookings","confirmed_after_submission","","1","count"',
+          ),
+        );
+        assert.match(
+          csv,
+          /"bookings","post_confirmation_cancellation_rate","","100.0","percent"/,
+        );
+
         const emptyExport = await fetch(
           webOrigin + exportPath + "?from=2000-01-01&to=2000-01-02",
           {
