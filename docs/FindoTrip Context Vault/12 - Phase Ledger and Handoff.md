@@ -240,3 +240,11 @@ remains separate.
 The PostgreSQL review test passed for no policy, holds, unresolved reports,
 locked cases, dry runs, redaction and unchanged public review and audit
 metadata. Both web acceptance modes verified healthy worker registration.
+
+Schema 27 adds separately configured listing moderation reason expiry. It
+preserves the latest actionable decision and all decision metadata. Listing
+holds and concurrent edits prevent redaction, and operators can preview the
+next batch. The policy is unset by default.
+The PostgreSQL catalog test passed for the default-disabled policy, holds,
+locked listings, dry run, redaction and preservation of the latest decision.
+Both web acceptance modes verified the worker job on schema 27.
