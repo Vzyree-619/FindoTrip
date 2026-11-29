@@ -220,6 +220,47 @@ export default function AdminReports() {
           </section>
           <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">
+              Historical booked utilization
+            </h2>
+            {report.historical_utilization ? (
+              <>
+                <p>
+                  Covered service dates from{" "}
+                  {report.historical_utilization.from}
+                  {" through "}
+                  {report.historical_utilization.to} (exclusive).
+                </p>
+                <dl>
+                  <dt>Room nights</dt>
+                  <dd>
+                    {utilization(
+                      report.historical_utilization.totals.room_nights_booked,
+                      report.historical_utilization.totals.room_nights_capacity,
+                    )}
+                  </dd>
+                  <dt>Shared tour seats</dt>
+                  <dd>
+                    {utilization(
+                      report.historical_utilization.totals.shared_seats_booked,
+                      report.historical_utilization.totals
+                        .shared_seats_capacity,
+                    )}
+                  </dd>
+                </dl>
+                <p>
+                  Capacity and confirmed bookings at service start. Physical
+                  attendance is unavailable.
+                </p>
+              </>
+            ) : (
+              <p>
+                No covered past service dates in this period. Capacity history
+                begins {report.historical_capacity_since}.
+              </p>
+            )}
+          </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">
               Tickets opened in this period
             </h2>
             <p>

@@ -12863,7 +12863,8 @@
           "support",
           "support_sla",
           "provider_response",
-          "utilization"
+          "utilization",
+          "historical_capacity_since"
         ],
         "properties": {
           "as_of": {
@@ -12880,6 +12881,19 @@
           },
           "gross_confirmed_minor": {
             "type": "string"
+          },
+          "historical_capacity_since": {
+            "type": "string"
+          },
+          "historical_utilization": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReportHistoricalUtilization"
+              }
+            ]
           },
           "payments": {
             "type": "array",
@@ -12951,6 +12965,25 @@
           "dismissed",
           "substantiated"
         ]
+      },
+      "ReportHistoricalUtilization": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "totals"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ReportUtilization"
+          }
+        }
       },
       "ReportMoney": {
         "type": "object",

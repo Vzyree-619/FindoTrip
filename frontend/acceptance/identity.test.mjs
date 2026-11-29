@@ -2714,7 +2714,9 @@ for (const mode of ["development", "production"]) {
           ROLLBACK;
         `);
         assert.deepEqual(
-          JSON.parse(capacityHistory.split("\n").find((line) => line.startsWith("["))),
+          JSON.parse(
+            capacityHistory.split("\n").find((line) => line.startsWith("[")),
+          ),
           [8, 10, 8, null, 8, null],
         );
         assert.equal(cancelled.data.refund.status, "pending_offline_review");
@@ -2831,6 +2833,7 @@ for (const mode of ["development", "production"]) {
             "2000-01-02T00:00:00Z",
           )
         ).data;
+        assert.equal(emptyPeriod.historical_utilization, null);
         assert.equal(emptyPeriod.gross_confirmed_minor, "0");
         assert.equal(emptyPeriod.payments[0].net_minor, "0");
         assert.equal(
@@ -2889,6 +2892,66 @@ for (const mode of ["development", "production"]) {
         assert.match(
           csv,
           /"bookings","post_confirmation_cancellation_rate","","100.0","percent"/,
+        );
+
+        const historicalFrom = "2020-01-01";
+        const historicalTo = "2020-01-03";
+        outbox(`
+          UPDATE application_metadata SET value='2020-01-01T00:00:00Z'
+          WHERE key='inventory_capacity_history_start';
+          UPDATE bookings SET service_start='2020-01-02T12:00:00Z',
+            service_end='2020-01-02T14:00:00Z' WHERE id='${bookingId}';
+          UPDATE booking_events SET created_at=CASE status
+            WHEN 'confirmed' THEN '2020-01-02T10:00:00Z'::timestamptz
+            ELSE '2020-01-02T13:00:00Z'::timestamptz END
+          WHERE booking_id='${bookingId}' AND status IN ('confirmed','cancelled');
+          INSERT INTO inventory_capacity_history(resource_id,room_day,service_at,sellable_capacity,recorded_at)
+          VALUES
+            ('${departureId}',NULL,'2020-01-02T12:00:00Z',8,'2020-01-01T01:00:00Z'),
+            ('${departureId}',NULL,'2020-01-02T12:00:00Z',6,'2020-01-02T09:00:00Z'),
+            ('${departureId}',NULL,'2020-01-02T12:00:00Z',NULL,'2020-01-02T15:00:00Z'),
+            ('rescheduled',NULL,'2020-01-02T12:00:00Z',90,'2020-01-01T01:00:00Z'),
+            ('rescheduled',NULL,'2020-01-03T12:00:00Z',90,'2020-01-02T09:00:00Z'),
+            ('archived',NULL,'2020-01-02T12:00:00Z',90,'2020-01-01T01:00:00Z'),
+            ('archived',NULL,'2020-01-02T12:00:00Z',NULL,'2020-01-02T09:00:00Z'),
+            ('room','2020-01-02','2020-01-01T19:00:00Z',4,'2020-01-01T01:00:00Z');
+        `);
+        const history = (
+          await admin.adminReport(
+            `${historicalFrom}T00:00:00+05:00`,
+            `${historicalTo}T00:00:00+05:00`,
+          )
+        ).data.historical_utilization;
+        assert.equal(
+          Date.parse(history.from),
+          Date.parse("2020-01-01T00:00:00Z"),
+        );
+        assert.deepEqual(history.totals, {
+          room_nights_capacity: 4,
+          room_nights_booked: 0,
+          shared_seats_capacity: 6,
+          shared_seats_booked: 2,
+        });
+        const historicalQuery = `?from=${historicalFrom}&to=${historicalTo}`;
+        const historicalCsv = await fetch(
+          webOrigin + exportPath + historicalQuery,
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(historicalCsv.status, 200);
+        assert.match(
+          await historicalCsv.text(),
+          /"historical_utilization","shared_seats_booked","","2","seats"/,
+        );
+        const historicalPage = await fetch(
+          webOrigin + "/admin/reports" + historicalQuery,
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(historicalPage.status, 200);
+        assert.match(
+          await historicalPage.text(),
+          /Historical booked utilization/,
         );
 
         const emptyExport = await fetch(

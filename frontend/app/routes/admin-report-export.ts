@@ -9,6 +9,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const headers = new Headers({ "Cache-Control": "no-store, private" });
   if (!report) return new Response(error, { status, headers });
 
+  const history = report.historical_utilization;
   const rows = [
     ["section", "metric", "method", "value", "unit"],
     ["period", "from_inclusive", "", report.from, "timestamp"],
@@ -146,6 +147,59 @@ export async function loader({ request }: LoaderFunctionArgs) {
       report.utilization.shared_seats_booked,
       "seats",
     ],
+    [
+      "historical_utilization",
+      "coverage_since",
+      "",
+      report.historical_capacity_since,
+      "timestamp",
+    ],
+    ...(history
+      ? [
+          [
+            "historical_utilization",
+            "from_inclusive",
+            "",
+            history.from,
+            "timestamp",
+          ],
+          [
+            "historical_utilization",
+            "to_exclusive",
+            "",
+            history.to,
+            "timestamp",
+          ],
+          [
+            "historical_utilization",
+            "room_nights_capacity",
+            "",
+            history.totals.room_nights_capacity,
+            "room nights",
+          ],
+          [
+            "historical_utilization",
+            "room_nights_booked",
+            "",
+            history.totals.room_nights_booked,
+            "room nights",
+          ],
+          [
+            "historical_utilization",
+            "shared_seats_capacity",
+            "",
+            history.totals.shared_seats_capacity,
+            "seats",
+          ],
+          [
+            "historical_utilization",
+            "shared_seats_booked",
+            "",
+            history.totals.shared_seats_booked,
+            "seats",
+          ],
+        ]
+      : []),
     ["support", "reply_target", "", report.support.reply_target_hours, "hours"],
     ["support", "within_target", "", report.support.within_target, "count"],
     ["support", "missed_target", "", report.support.missed_target, "count"],

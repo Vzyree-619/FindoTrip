@@ -347,3 +347,14 @@ capacity edits, blocks, deactivation, and archival. Frontend contracts,
 type checking, lint, build, and 20 unit tests passed. Rust formatting and
 Clippy passed. Backend commit `4f3ab22`. Historical utilization queries
 and physical attendance remain open.
+
+P11-05 and P11-06 now report historical booked utilization in the admin
+API, SSR reports, and aggregate CSV. Historical ranges start at the
+recorded capacity baseline and end no later than the report snapshot.
+The totals use capacity revisions and booking events at service start.
+Both web modes on PostgreSQL 18 schema 34 verified coverage clipping,
+room capacity, the effect of departure rescheduling and archival, and
+bookings later cancelled. OpenAPI and generated types, type checking,
+lint, production build, all 20 unit tests, and Rust Clippy passed.
+Backend commit `ab7cb43`. Physical attendance and hosted query-volume
+validation remain open.

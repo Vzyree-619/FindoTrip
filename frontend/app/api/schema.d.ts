@@ -2674,6 +2674,8 @@ export interface components {
             currency: string;
             from: string;
             gross_confirmed_minor: string;
+            historical_capacity_since: string;
+            historical_utilization?: null | components["schemas"]["ReportHistoricalUtilization"];
             payments: components["schemas"]["ReportMoney"][];
             provider_response: components["schemas"]["ReportProviderResponse"];
             support: components["schemas"]["ReportSupport"];
@@ -2697,6 +2699,11 @@ export interface components {
         };
         /** @enum {string} */
         ReportDecision: "escalated" | "dismissed" | "substantiated";
+        ReportHistoricalUtilization: {
+            from: string;
+            to: string;
+            totals: components["schemas"]["ReportUtilization"];
+        };
         ReportMoney: {
             collected_minor: string;
             method: string;
