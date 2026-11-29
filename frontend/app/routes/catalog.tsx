@@ -271,21 +271,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data(
         {
           error:
-            code === "IMAGE_REQUIRED"
-              ? "Upload and select an image before submitting."
-              : code === "INVALID_MEDIA"
-                ? "Select only your completed images and a completed private credential document."
-                : code === "ROOM_HAS_ALLOCATIONS"
-                  ? "This room has inventory allocations and cannot be archived."
-                  : code === "LAST_ACTIVE_ROOM"
-                    ? "Archive the listing to remove its last active room."
-                    : response.status === 409
-                      ? "This listing changed or its status does not allow this action. Reload and try again."
-                      : response.status === 403
-                        ? "Provider approval or administrator permission is required."
-                        : response.status === 404
-                          ? "The listing or room belongs to another account or is unavailable."
-                          : "Check the fields and session, then try again.",
+            code === "LISTING_SUBMISSIONS_PAUSED"
+              ? "New listing submissions are temporarily paused. You can continue editing your draft."
+              : code === "IMAGE_REQUIRED"
+                ? "Upload and select an image before submitting."
+                : code === "INVALID_MEDIA"
+                  ? "Select only your completed images and a completed private credential document."
+                  : code === "ROOM_HAS_ALLOCATIONS"
+                    ? "This room has inventory allocations and cannot be archived."
+                    : code === "LAST_ACTIVE_ROOM"
+                      ? "Archive the listing to remove its last active room."
+                      : response.status === 409
+                        ? "This listing changed or its status does not allow this action. Reload and try again."
+                        : response.status === 403
+                          ? "Provider approval or administrator permission is required."
+                          : response.status === 404
+                            ? "The listing or room belongs to another account or is unavailable."
+                            : "Check the fields and session, then try again.",
         },
         { status: response.status },
       );

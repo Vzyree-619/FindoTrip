@@ -1141,6 +1141,83 @@ for (const mode of ["development", "production"]) {
           originalExpiry,
         );
 
+        const pauseControl = (control, paused, revision) =>
+          form(
+            settingsRoute,
+            {
+              control,
+              paused: String(paused),
+              revision: String(revision),
+              reason: "Test operational maintenance flag",
+              csrf: adminCsrf,
+            },
+            adminCookies,
+          );
+        const gateSettings = (await admin.platformSettings()).data;
+        assert.equal(gateSettings.registration_paused, false);
+        assert.equal(gateSettings.listing_submissions_paused, false);
+        await assert.rejects(
+          admin.changePlatformSettings({
+            registration_paused: true,
+            listing_submissions_paused: true,
+            expected_revision: gateSettings.revision,
+            reason: "Two changes in one revision",
+          }),
+          (e) => e.status === 422,
+        );
+        assert.equal(
+          (
+            await pauseControl(
+              "registration_paused",
+              true,
+              gateSettings.revision,
+            )
+          ).status,
+          303,
+        );
+        assert.equal(
+          (
+            await pauseControl(
+              "listing_submissions_paused",
+              true,
+              gateSettings.revision,
+            )
+          ).status,
+          409,
+        );
+        const blockedSignup = {
+          intent: "register",
+          email: "maintenance-fixture@example.test",
+          password,
+          display_name: "Maintenance Fixture",
+        };
+        r = await form("/register", blockedSignup);
+        assert.equal(r.status, 503);
+        assert.match(
+          await r.text(),
+          /New account registration is temporarily paused/,
+        );
+        assert.equal(
+          (await admin.adminAccounts("q=maintenance-fixture")).data.length,
+          0,
+        );
+        assert.equal((await guest.booking(bookingId)).data.id, bookingId);
+        assert.equal(
+          (
+            await pauseControl(
+              "registration_paused",
+              false,
+              gateSettings.revision + 1,
+            )
+          ).status,
+          303,
+        );
+        assert.equal((await form("/register", blockedSignup)).status, 200);
+        assert.equal(
+          (await admin.adminAccounts("q=maintenance-fixture")).data.length,
+          1,
+        );
+
         const diagnosticPath = "/admin/requests";
         assert.equal((await fetch(webOrigin + diagnosticPath)).status, 401);
         const invalidRequest = await fetch(
@@ -2612,6 +2689,51 @@ for (const mode of ["development", "production"]) {
             action: "publish",
           }),
           (e) => e.status === 409,
+        );
+        const listingGate = (await admin.platformSettings()).data;
+        assert.equal(
+          (
+            await pauseControl(
+              "listing_submissions_paused",
+              true,
+              listingGate.revision,
+            )
+          ).status,
+          303,
+        );
+        const retrySubmission = {
+          intent: "transition",
+          csrf,
+          revision: "1",
+          action: "submit",
+        };
+        r = await form(editRoute, retrySubmission, cookies);
+        assert.equal(r.status, 503);
+        assert.match(
+          await r.text(),
+          /New listing submissions are temporarily paused/,
+        );
+        assert.equal(
+          (await native.ownedListing(listingId)).data.status,
+          "changes_requested",
+        );
+        assert.equal(
+          (
+            await pauseControl(
+              "listing_submissions_paused",
+              false,
+              listingGate.revision + 1,
+            )
+          ).status,
+          303,
+        );
+        assert.equal(
+          (await form(editRoute, retrySubmission, cookies)).status,
+          302,
+        );
+        assert.equal(
+          (await native.ownedListing(listingId)).data.status,
+          "submitted",
         );
         assert.equal((await moderate("archive")).status, 302);
         assert.equal(

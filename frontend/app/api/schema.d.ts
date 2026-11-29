@@ -2491,6 +2491,8 @@ export interface components {
             booking_hold_minutes: number;
             booking_holds_paused: boolean;
             history: components["schemas"]["AccountAudit"][];
+            listing_submissions_paused: boolean;
+            registration_paused: boolean;
             /** Format: int32 */
             revision: number;
         };
@@ -2500,7 +2502,9 @@ export interface components {
             booking_holds_paused?: boolean | null;
             /** Format: int32 */
             expected_revision: number;
+            listing_submissions_paused?: boolean | null;
             reason: string;
+            registration_paused?: boolean | null;
         };
         PlatformSettingsResponse: {
             data: components["schemas"]["PlatformSettings"];

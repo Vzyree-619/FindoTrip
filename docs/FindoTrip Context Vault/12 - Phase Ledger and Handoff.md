@@ -261,3 +261,13 @@ suite passed all 12 tests, including ticket privacy, moderation, appeals,
 broadcast targeting and audit. The separate SLA SQL regression and a direct
 suspended-user support-write check passed. Continue with P11-04 typed
 operational settings.
+
+Schema 28 advances P11-04 with independent, revision-checked registration
+and listing-submission maintenance gates. The API enforces both gates
+transactionally, and new pauses and resumes appear in the settings audit.
+The administrator page shows the current states and records change reasons.
+Other platform settings remain open.
+Both web modes passed on PostgreSQL 18. They verified separate gates,
+invalid combined updates, stale revisions, blocked registration without
+account creation, blocked listing resubmission, and successful resumption.
+The existing account moderation test and Rust Clippy passed.

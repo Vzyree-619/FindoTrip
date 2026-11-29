@@ -12174,6 +12174,8 @@
         "required": [
           "booking_holds_paused",
           "booking_hold_minutes",
+          "registration_paused",
+          "listing_submissions_paused",
           "revision",
           "history"
         ],
@@ -12190,6 +12192,12 @@
             "items": {
               "$ref": "#/components/schemas/AccountAudit"
             }
+          },
+          "listing_submissions_paused": {
+            "type": "boolean"
+          },
+          "registration_paused": {
+            "type": "boolean"
           },
           "revision": {
             "type": "integer",
@@ -12223,8 +12231,20 @@
             "type": "integer",
             "format": "int32"
           },
+          "listing_submissions_paused": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "reason": {
             "type": "string"
+          },
+          "registration_paused": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": false

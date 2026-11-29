@@ -70,6 +70,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   );
 }
 const errors: Record<string, string> = {
+  REGISTRATION_PAUSED: "New account registration is temporarily paused.",
   UNAUTHENTICATED:
     "Your credentials or session are no longer valid. Please sign in again.",
   FORBIDDEN: "This action is not permitted.",

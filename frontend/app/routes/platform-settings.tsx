@@ -18,6 +18,33 @@ import {
 } from "../lib/identity.server";
 
 const endpoint = "/api/v1/admin/settings";
+const pauseControls = [
+  {
+    key: "booking_holds_paused",
+    heading: "New booking holds",
+    label: "new holds",
+  },
+  {
+    key: "registration_paused",
+    heading: "Account registration",
+    label: "registration",
+  },
+  {
+    key: "listing_submissions_paused",
+    heading: "Listing submissions",
+    label: "submissions",
+  },
+] as const;
+
+const historyLabels: Record<string, string> = {
+  booking_holds_paused: "New booking holds paused",
+  booking_holds_resumed: "New booking holds resumed",
+  booking_hold_duration_changed: "Hold duration changed",
+  registration_paused: "Registration paused",
+  registration_resumed: "Registration resumed",
+  listing_submissions_paused: "Listing submissions paused",
+  listing_submissions_resumed: "Listing submissions resumed",
+};
 export const headers = () => ({ "Cache-Control": "no-store" });
 
 function message(status: number) {
@@ -63,10 +90,15 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const form = await readIdentityForm(request);
     const next = form.get("paused");
+    const control = form.get("control") ?? "booking_holds_paused";
     const duration = form.get("duration");
     let change;
-    if (duration === null && (next === "true" || next === "false")) {
-      change = { booking_holds_paused: next === "true" };
+    if (
+      duration === null &&
+      pauseControls.some(({ key }) => key === control) &&
+      (next === "true" || next === "false")
+    ) {
+      change = { [control]: next === "true" };
     } else if (
       next === null &&
       duration &&
@@ -119,41 +151,50 @@ export default function PlatformSettings() {
       )}
       {settings && (
         <>
-          <section className="account-card space-y-4">
-            <h2 className="text-xl font-semibold">New booking holds</h2>
-            <p>Status: {settings.booking_holds_paused ? "Paused" : "Open"}</p>
-            <p>
-              Existing bookings can still be managed while new holds are paused.
-            </p>
-            <Form
-              method="post"
-              className="account-form"
-              key={settings.revision}
-            >
-              <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="revision" value={settings.revision} />
-              <input
-                type="hidden"
-                name="paused"
-                value={String(!settings.booking_holds_paused)}
-              />
-              <label className="field">
-                Reason for change
-                <textarea
-                  name="reason"
-                  required
-                  minLength={3}
-                  maxLength={800}
-                  rows={3}
+          {pauseControls.map(({ key, heading, label }) => (
+            <section className="account-card space-y-4" key={key}>
+              <h2 className="text-xl font-semibold">{heading}</h2>
+              <p>Status: {settings[key] ? "Paused" : "Open"}</p>
+              {key === "booking_holds_paused" && (
+                <p>
+                  Existing bookings can still be managed while new holds are
+                  paused.
+                </p>
+              )}
+
+              <Form
+                method="post"
+                className="account-form"
+                key={settings.revision}
+              >
+                <input type="hidden" name="csrf" value={csrf} />
+                <input
+                  type="hidden"
+                  name="revision"
+                  value={settings.revision}
                 />
-              </label>
-              <button disabled={busy}>
-                {settings.booking_holds_paused
-                  ? "Resume new holds"
-                  : "Pause new holds"}
-              </button>
-            </Form>
-          </section>
+                <input type="hidden" name="control" value={key} />
+                <input
+                  type="hidden"
+                  name="paused"
+                  value={String(!settings[key])}
+                />
+                <label className="field">
+                  Reason for change
+                  <textarea
+                    name="reason"
+                    required
+                    minLength={3}
+                    maxLength={800}
+                    rows={3}
+                  />
+                </label>
+                <button disabled={busy}>
+                  {settings[key] ? "Resume " + label : "Pause " + label}
+                </button>
+              </Form>
+            </section>
+          ))}
           <section className="account-card space-y-4">
             <h2 className="text-xl font-semibold">Booking hold duration</h2>
             <p>
@@ -199,12 +240,7 @@ export default function PlatformSettings() {
               {settings.history.map((event, i) => (
                 <li key={i}>
                   <p>
-                    {event.action === "booking_hold_duration_changed"
-                      ? "Hold duration changed"
-                      : event.action === "booking_holds_paused"
-                        ? "Paused"
-                        : "Resumed"}{" "}
-                    ·{" "}
+                    {historyLabels[event.action] ?? event.action} ·{" "}
                     <time dateTime={event.created_at}>
                       {event.created_at.slice(0, 10)}
                     </time>
