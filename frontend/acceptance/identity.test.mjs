@@ -2932,6 +2932,23 @@ for (const mode of ["development", "production"]) {
           shared_seats_capacity: 6,
           shared_seats_booked: 2,
         });
+        assert.equal(history.outcomes.shared_seats_no_show, 0);
+        assert.equal(history.outcomes.shared_seats_completed, 0);
+        outbox(`
+          INSERT INTO booking_events(booking_id,status)
+          VALUES ('${bookingId}','no_show');
+        `);
+        const noShowHistory = (
+          await admin.adminReport(
+            `${historicalFrom}T00:00:00+05:00`,
+            `${historicalTo}T00:00:00+05:00`,
+          )
+        ).data.historical_utilization;
+        assert.equal(noShowHistory.outcomes.shared_seats_no_show, 2);
+        outbox(`
+          UPDATE booking_events SET status='completed'
+          WHERE booking_id='${bookingId}' AND status='no_show';
+        `);
         const historicalQuery = `?from=${historicalFrom}&to=${historicalTo}`;
         const historicalCsv = await fetch(
           webOrigin + exportPath + historicalQuery,
@@ -2940,9 +2957,14 @@ for (const mode of ["development", "production"]) {
           },
         );
         assert.equal(historicalCsv.status, 200);
+        const historicalCsvBody = await historicalCsv.text();
         assert.match(
-          await historicalCsv.text(),
+          historicalCsvBody,
           /"historical_utilization","shared_seats_booked","","2","seats"/,
+        );
+        assert.match(
+          historicalCsvBody,
+          /"historical_utilization","shared_seats_completed","","2","seats"/,
         );
         const historicalPage = await fetch(
           webOrigin + "/admin/reports" + historicalQuery,

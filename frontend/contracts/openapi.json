@@ -12971,11 +12971,15 @@
         "required": [
           "from",
           "to",
-          "totals"
+          "totals",
+          "outcomes"
         ],
         "properties": {
           "from": {
             "type": "string"
+          },
+          "outcomes": {
+            "$ref": "#/components/schemas/ReportServiceOutcomes"
           },
           "to": {
             "type": "string"
@@ -13067,6 +13071,33 @@
           }
         },
         "additionalProperties": false
+      },
+      "ReportServiceOutcomes": {
+        "type": "object",
+        "required": [
+          "room_nights_completed",
+          "room_nights_no_show",
+          "shared_seats_completed",
+          "shared_seats_no_show"
+        ],
+        "properties": {
+          "room_nights_completed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "room_nights_no_show": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shared_seats_completed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shared_seats_no_show": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "ReportSupport": {
         "type": "object",

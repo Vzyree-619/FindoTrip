@@ -2701,6 +2701,7 @@ export interface components {
         ReportDecision: "escalated" | "dismissed" | "substantiated";
         ReportHistoricalUtilization: {
             from: string;
+            outcomes: components["schemas"]["ReportServiceOutcomes"];
             to: string;
             totals: components["schemas"]["ReportUtilization"];
         };
@@ -2727,6 +2728,16 @@ export interface components {
         ReportReviewInput: {
             decision: components["schemas"]["ReportDecision"];
             reason: string;
+        };
+        ReportServiceOutcomes: {
+            /** Format: int64 */
+            room_nights_completed: number;
+            /** Format: int64 */
+            room_nights_no_show: number;
+            /** Format: int64 */
+            shared_seats_completed: number;
+            /** Format: int64 */
+            shared_seats_no_show: number;
         };
         ReportSupport: {
             /** Format: int64 */

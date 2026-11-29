@@ -358,3 +358,12 @@ bookings later cancelled. OpenAPI and generated types, type checking,
 lint, production build, all 20 unit tests, and Rust Clippy passed.
 Backend commit `ab7cb43`. Physical attendance and hosted query-volume
 validation remain open.
+
+P11-05 and P11-06 now show completed and no-show outcomes for historically
+booked room nights and shared seats in the API, reports, and CSV. Outcomes
+use the latest booking event at the report snapshot. These are whole
+booking allocations. Individual guest check-ins remain open.
+Both web modes on PostgreSQL 18 verified cancellation stays unclassified
+and that recorded completion and no-show outcomes are reported. Contract,
+type check, lint, build, 20 frontend tests, and Rust Clippy passed. Backend
+commit `1d70670`. No schema change is required.

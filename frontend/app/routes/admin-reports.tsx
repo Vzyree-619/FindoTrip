@@ -39,6 +39,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function AdminReports() {
   const { from, to, target, report, error } = useLoaderData<typeof loader>();
+  const history = report?.historical_utilization;
   return (
     <main
       id="main"
@@ -222,34 +223,42 @@ export default function AdminReports() {
             <h2 className="text-xl font-semibold">
               Historical booked utilization
             </h2>
-            {report.historical_utilization ? (
+            {history ? (
               <>
                 <p>
-                  Covered service dates from{" "}
-                  {report.historical_utilization.from}
+                  Covered service dates from {history.from}
                   {" through "}
-                  {report.historical_utilization.to} (exclusive).
+                  {history.to} (exclusive).
                 </p>
                 <dl>
                   <dt>Room nights</dt>
                   <dd>
                     {utilization(
-                      report.historical_utilization.totals.room_nights_booked,
-                      report.historical_utilization.totals.room_nights_capacity,
+                      history.totals.room_nights_booked,
+                      history.totals.room_nights_capacity,
                     )}
                   </dd>
                   <dt>Shared tour seats</dt>
                   <dd>
                     {utilization(
-                      report.historical_utilization.totals.shared_seats_booked,
-                      report.historical_utilization.totals
-                        .shared_seats_capacity,
+                      history.totals.shared_seats_booked,
+                      history.totals.shared_seats_capacity,
                     )}
                   </dd>
                 </dl>
                 <p>
-                  Capacity and confirmed bookings at service start. Physical
-                  attendance is unavailable.
+                  Capacity and confirmed bookings at service start. Outcomes use
+                  booking-level records available when this report ran.
+                </p>
+                <p>
+                  Room nights by outcome:{" "}
+                  {history.outcomes.room_nights_completed} completed ·{" "}
+                  {history.outcomes.room_nights_no_show} no-show
+                </p>
+                <p>
+                  Shared seats by outcome:{" "}
+                  {history.outcomes.shared_seats_completed} completed ·{" "}
+                  {history.outcomes.shared_seats_no_show} no-show
                 </p>
               </>
             ) : (
