@@ -594,6 +594,54 @@
         ]
       }
     },
+    "/api/v1/admin/chat-reports/{id}/remove-message": {
+      "post": {
+        "tags": [
+          "crate::chat"
+        ],
+        "operationId": "remove_reported_message",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveReportedMessageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/enrollments": {
       "get": {
         "tags": [
@@ -8364,8 +8412,20 @@
           "created_at": {
             "type": "string"
           },
+          "current_body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
+          },
+          "message_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reason": {
             "type": "string"
@@ -12379,6 +12439,22 @@
             "type": "string"
           },
           "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RemoveReportedMessageInput": {
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "reason"
+        ],
+        "properties": {
+          "expected_revision": {
+            "type": "string"
+          },
+          "reason": {
             "type": "string"
           }
         },

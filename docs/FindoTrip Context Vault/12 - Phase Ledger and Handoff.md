@@ -208,3 +208,10 @@ defining configurable evidence retention.
 Both web acceptance modes passed on PostgreSQL 18, including password
 verification, duplicate submission, staff review, restoration and status
 retrieval. Frontend checks, both proxy modes and Rust Clippy also passed.
+
+P10-07 now applies confirmed message decisions. A moderator can remove the
+current revision from the conversation after a report is substantiated.
+Edits invalidate a stale removal form, and the action preserves the evidence
+snapshot and writes an actor-linked audit event. No schema change is required.
+Both web acceptance modes passed with real PostgreSQL, including stale
+revision rejection, removal, replay rejection, and exactly one audit event.

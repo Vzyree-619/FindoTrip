@@ -67,11 +67,17 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const form = await readIdentityForm(request, 4096);
     const id = encodeURIComponent(form.get("report") ?? "");
+    const removal = form.get("intent") === "remove_message";
     const result = await identityRequest(
       request,
-      api + "/" + id,
+      api + "/" + id + (removal ? "/remove-message" : ""),
       "POST",
-      { decision: form.get("decision"), reason: form.get("reason") },
+      removal
+        ? {
+            expected_revision: form.get("revision"),
+            reason: form.get("reason"),
+          }
+        : { decision: form.get("decision"), reason: form.get("reason") },
       false,
       form.get("csrf") ?? "",
     );
@@ -80,12 +86,19 @@ export async function action({ request }: ActionFunctionArgs) {
         {
           error:
             result.response.status === 409
-              ? "This report already has a final decision."
+              ? removal
+                ? "The message changed or is no longer available. Reload and review the current report."
+                : "This report already has a final decision."
               : "The decision could not be saved.",
         },
         { status: result.response.status },
       );
-    return data({ error: null, notice: "Decision recorded." });
+    return data({
+      error: null,
+      notice: removal
+        ? "Message removed from the conversation."
+        : "Decision recorded.",
+    });
   } catch {
     return data({ error: "The decision could not be saved." }, { status: 503 });
   }
@@ -128,6 +141,41 @@ export default function ChatReports() {
               <blockquote className="whitespace-pre-wrap break-words">
                 {report.reported_body}
               </blockquote>
+              {report.current_body == null && (
+                <p>The message is no longer visible in the conversation.</p>
+              )}
+              {report.current_body != null &&
+                report.current_body !== report.reported_body && (
+                  <>
+                    <h3>Current message</h3>
+                    <blockquote className="whitespace-pre-wrap break-words">
+                      {report.current_body}
+                    </blockquote>
+                  </>
+                )}
+              {report.message_revision != null && csrf && (
+                <Form method="post" className="account-form">
+                  <input type="hidden" name="csrf" value={csrf} />
+                  <input type="hidden" name="report" value={report.id} />
+                  <input
+                    type="hidden"
+                    name="revision"
+                    value={report.message_revision}
+                  />
+                  <label className="field">
+                    Removal reason
+                    <textarea
+                      name="reason"
+                      required
+                      minLength={3}
+                      maxLength={800}
+                    />
+                  </label>
+                  <button name="intent" value="remove_message">
+                    Remove message from conversation
+                  </button>
+                </Form>
+              )}
               {report.reviewer_id && (
                 <p className="break-words">
                   Reviewed by {report.reviewer_id} ·{" "}

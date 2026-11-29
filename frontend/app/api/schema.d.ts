@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/chat-reports/{id}/remove-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["remove_reported_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/enrollments": {
         parameters: {
             query?: never;
@@ -1548,7 +1564,9 @@ export interface components {
             author_id: string;
             conversation_id: string;
             created_at: string;
+            current_body?: string | null;
             id: string;
+            message_revision?: string | null;
             reason: string;
             reported_body: string;
             reporter_id: string;
@@ -2541,6 +2559,10 @@ export interface components {
             email: string;
             password: string;
         };
+        RemoveReportedMessageInput: {
+            expected_revision: string;
+            reason: string;
+        };
         ReplyTemplate: {
             active: boolean;
             body: string;
@@ -3332,6 +3354,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReportReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    remove_reported_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveReportedMessageInput"];
             };
         };
         responses: {

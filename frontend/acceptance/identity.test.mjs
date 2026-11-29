@@ -1433,6 +1433,64 @@ for (const mode of ["development", "production"]) {
           /Synthetic review reason|Where should we meet/,
         );
 
+        await guest.chatCommand(chatId, {
+          ...editedReportTarget,
+          body: "Changed after moderator review",
+        });
+        const removeMessage = (revision) =>
+          form(
+            "/admin/chat-reports?state=substantiated",
+            {
+              intent: "remove_message",
+              report: reviewedReport.id,
+              revision,
+              reason: "Remove confirmed test content",
+              csrf: adminCsrf,
+            },
+            adminCookies,
+          );
+        assert.equal(
+          (await removeMessage(reviewedReport.message_revision)).status,
+          409,
+        );
+        r = await fetch(reportsApi + "?state=substantiated", {
+          headers: { Cookie: adminCookies },
+        });
+        const currentReport = (await r.json()).data[0];
+        assert.equal(
+          currentReport.current_body,
+          "Changed after moderator review",
+        );
+        assert.notEqual(
+          currentReport.message_revision,
+          reviewedReport.message_revision,
+        );
+        assert.equal(
+          (await removeMessage(currentReport.message_revision)).status,
+          200,
+        );
+        assert.equal(
+          (await removeMessage(currentReport.message_revision)).status,
+          409,
+        );
+        assert.equal(
+          (await guest.messages(chatId)).data.find(
+            (item) => item.id === reportTarget.id,
+          ).body,
+          null,
+        );
+        const removalAudit = (
+          await admin.adminAudit(
+            `category=moderation&subject=chat-report%3A${reviewedReport.id}`,
+          )
+        ).data.events;
+        assert.equal(
+          removalAudit.filter(
+            (event) => event.action === "chat_report_message_removed",
+          ).length,
+          1,
+        );
+
         r = await fetch(webOrigin + "/support");
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Start a visitor conversation/);
