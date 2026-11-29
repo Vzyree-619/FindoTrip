@@ -1466,6 +1466,15 @@ for (const mode of ["development", "production"]) {
           303,
         );
 
+        const outbox = (statement) =>
+          execFileSync(
+            psql,
+            ["-X", "-v", "ON_ERROR_STOP=1", "-Atc", statement],
+            {
+              env: { ...pgEnv, PGDATABASE: name },
+              encoding: "utf8",
+            },
+          ).trim();
         const diagnosticPath = "/admin/requests";
         assert.equal((await fetch(webOrigin + diagnosticPath)).status, 401);
         const invalidRequest = await fetch(
@@ -1501,14 +1510,59 @@ for (const mode of ["development", "production"]) {
           diagnosticReplicaOrigin + "/api/v1/health/live",
           diagnosticReplica,
         );
-        const replicaResponse = await fetch(
-          diagnosticReplicaOrigin + "/api/v1/admin/requests/" + failedRequestId,
+        async function sharedDiagnostic(id) {
+          for (let attempt = 0; attempt < 40; attempt++) {
+            const response = await fetch(
+              diagnosticReplicaOrigin + "/api/v1/admin/requests/" + id,
+              { headers: { Cookie: adminCookies } },
+            );
+            if (response.ok) return (await response.json()).data;
+            assert.equal(response.status, 404);
+            await new Promise((resolve) => setTimeout(resolve, 125));
+          }
+          assert.fail("Diagnostic did not reach the second API replica");
+        }
+        const shared = await sharedDiagnostic(failedRequestId);
+        assert.deepEqual(
+          { ...shared, observed_at: Date.parse(shared.observed_at) },
+          { ...diagnostic, observed_at: Date.parse(diagnostic.observed_at) },
+        );
+
+        outbox(`
+          CREATE SEQUENCE diagnostic_fixture_attempts;
+          CREATE FUNCTION delay_diagnostic_fixture() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            IF NEW.route = '/api/v1/admin/requests/{id}'
+                AND nextval('diagnostic_fixture_attempts') = 1 THEN
+              PERFORM pg_sleep(0.2);
+              RAISE EXCEPTION 'Synthetic first-write failure';
+            END IF;
+            RETURN NEW;
+          END;
+          $$;
+          CREATE TRIGGER delay_diagnostic_fixture BEFORE INSERT ON failed_requests
+          FOR EACH ROW EXECUTE FUNCTION delay_diagnostic_fixture();
+        `);
+        const delayed = await fetch(
+          apiOrigin + "/api/v1/admin/requests/invalid",
           {
             headers: { Cookie: adminCookies },
           },
         );
-        assert.equal(replicaResponse.status, 200);
-        assert.deepEqual((await replicaResponse.json()).data, diagnostic);
+        assert.equal(delayed.status, 422);
+        const delayedId = delayed.headers.get("x-request-id");
+        assert.ok(delayedId);
+        assert.equal((await sharedDiagnostic(delayedId)).status, 422);
+        assert.ok(
+          Number(
+            outbox("SELECT last_value FROM diagnostic_fixture_attempts"),
+          ) >= 2,
+        );
+        outbox(`
+          DROP TRIGGER delay_diagnostic_fixture ON failed_requests;
+          DROP FUNCTION delay_diagnostic_fixture();
+          DROP SEQUENCE diagnostic_fixture_attempts;
+        `);
 
         r = await fetch(webOrigin + diagnosticPath + "?id=" + failedRequestId, {
           headers: { Cookie: adminCookies },
@@ -2303,15 +2357,6 @@ for (const mode of ["development", "production"]) {
         const operationsPath = "/admin/operations";
         assert.equal((await fetch(webOrigin + operationsPath)).status, 401);
         await assert.rejects(guest.adminOperations(), (e) => e.status === 403);
-        const outbox = (statement) =>
-          execFileSync(
-            psql,
-            ["-X", "-v", "ON_ERROR_STOP=1", "-Atc", statement],
-            {
-              env: { ...pgEnv, PGDATABASE: name },
-              encoding: "utf8",
-            },
-          ).trim();
         outbox(`
           UPDATE booking_outbox SET next_attempt_at='2000-01-01T00:00:00Z'
           WHERE delivered_at IS NULL;

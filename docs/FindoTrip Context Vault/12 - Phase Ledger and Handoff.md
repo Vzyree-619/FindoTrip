@@ -397,3 +397,11 @@ Contract, type check, lint, build, and 20 frontend unit tests passed.
 The full development acceptance suite passed. The full production suite
 passed on an isolated retry after a transient cross-replica request lookup
 returned 404 in the first run.
+
+P11-07 now retries failed or timed-out diagnostic writes in the background.
+The API keeps its 100 ms foreground deadline and caps concurrent retry
+tasks per replica. PostgreSQL acceptance forces the first write to exceed
+that deadline and fail, then checks that a second API process can retrieve
+the diagnostic after recovery. Backend commit `a973d9c`. The retry queue
+is process-local and needs no migration.
+Both PostgreSQL-backed web modes, frontend checks, and Rust Clippy passed.
