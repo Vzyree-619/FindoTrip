@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/email-templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update_account_email_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/enrollments": {
         parameters: {
             query?: never;
@@ -1655,6 +1671,20 @@ export interface components {
             password: string;
             reason: string;
         };
+        AccountEmailTemplate: {
+            introduction: string;
+            kind: string;
+            /** Format: int32 */
+            revision: number;
+            subject: string;
+        };
+        AccountEmailTemplateInput: {
+            /** Format: int32 */
+            expected_revision: number;
+            introduction: string;
+            reason: string;
+            subject: string;
+        };
         AccountEnrollment: {
             capability: string;
             id: string;
@@ -2490,6 +2520,7 @@ export interface components {
             /** Format: int32 */
             booking_hold_minutes: number;
             booking_holds_paused: boolean;
+            email_templates: components["schemas"]["AccountEmailTemplate"][];
             history: components["schemas"]["AccountAudit"][];
             integrations: components["schemas"]["RuntimeIntegrations"];
             listing_submissions_paused: boolean;
@@ -3488,6 +3519,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RemoveReportedMessageInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    update_account_email_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountEmailTemplateInput"];
             };
         };
         responses: {

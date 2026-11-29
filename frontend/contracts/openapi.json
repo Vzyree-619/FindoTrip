@@ -642,6 +642,54 @@
         ]
       }
     },
+    "/api/v1/admin/email-templates/{kind}": {
+      "post": {
+        "tags": [
+          "crate::account_email"
+        ],
+        "operationId": "update_account_email_template",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountEmailTemplateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/enrollments": {
       "get": {
         "tags": [
@@ -8805,6 +8853,55 @@
           }
         ]
       },
+      "AccountEmailTemplate": {
+        "type": "object",
+        "required": [
+          "kind",
+          "revision",
+          "subject",
+          "introduction"
+        ],
+        "properties": {
+          "introduction": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "subject": {
+            "type": "string"
+          }
+        }
+      },
+      "AccountEmailTemplateInput": {
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "subject",
+          "introduction",
+          "reason"
+        ],
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "introduction": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "AccountEnrollment": {
         "type": "object",
         "required": [
@@ -12172,6 +12269,7 @@
       "PlatformSettings": {
         "type": "object",
         "required": [
+          "email_templates",
           "integrations",
           "booking_holds_paused",
           "booking_hold_minutes",
@@ -12187,6 +12285,12 @@
           },
           "booking_holds_paused": {
             "type": "boolean"
+          },
+          "email_templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountEmailTemplate"
+            }
           },
           "history": {
             "type": "array",

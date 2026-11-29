@@ -88,7 +88,30 @@ export async function action({ request }: ActionFunctionArgs) {
   if (request.headers.get("Origin") !== publicOrigin())
     return data({ error: "Security check failed." }, { status: 403 });
   try {
-    const form = await readIdentityForm(request);
+    const form = await readIdentityForm(request, 32768);
+    const template = form.get("email_template");
+    if (template !== null) {
+      if (template !== "verify" && template !== "reset")
+        return data({ error: message(422) }, { status: 422 });
+      const { response } = await identityRequest(
+        request,
+        `/api/v1/admin/email-templates/${template}`,
+        "POST",
+        {
+          expected_revision: Number(form.get("revision")),
+          subject: form.get("subject"),
+          introduction: form.get("introduction") ?? "",
+          reason: form.get("reason"),
+        },
+        false,
+        form.get("csrf") ?? "",
+      );
+      if (response.ok) return redirect("/admin/settings#account-emails", 303);
+      return data(
+        { error: message(response.status) },
+        { status: response.status },
+      );
+    }
     const next = form.get("paused");
     const control = form.get("control") ?? "booking_holds_paused";
     const duration = form.get("duration");
@@ -232,6 +255,67 @@ export default function PlatformSettings() {
               </label>
               <button disabled={busy}>Save hold duration</button>
             </Form>
+          </section>
+          <section className="account-card space-y-4" id="account-emails">
+            <h2 className="text-xl font-semibold">Account email templates</h2>
+            <p>
+              Every message includes the account link, single-use token, and
+              expiry instructions.
+            </p>
+            {settings.email_templates.map((template) => (
+              <Form
+                method="post"
+                className="account-form"
+                key={`${template.kind}-${template.revision}`}
+              >
+                <h3>
+                  {template.kind === "verify"
+                    ? "Verify email address"
+                    : "Reset password"}
+                </h3>
+                <input type="hidden" name="csrf" value={csrf} />
+                <input
+                  type="hidden"
+                  name="email_template"
+                  value={template.kind}
+                />
+                <input
+                  type="hidden"
+                  name="revision"
+                  value={template.revision}
+                />
+                <label className="field">
+                  Subject
+                  <input
+                    name="subject"
+                    defaultValue={template.subject}
+                    minLength={3}
+                    maxLength={120}
+                    required
+                  />
+                </label>
+                <label className="field">
+                  Additional instructions
+                  <textarea
+                    name="introduction"
+                    rows={3}
+                    maxLength={1000}
+                    defaultValue={template.introduction}
+                  />
+                </label>
+                <label className="field">
+                  Reason for change
+                  <textarea
+                    name="reason"
+                    rows={2}
+                    minLength={3}
+                    maxLength={800}
+                    required
+                  />
+                </label>
+                <button disabled={busy}>Save email template</button>
+              </Form>
+            ))}
           </section>
           <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">Runtime integrations</h2>

@@ -282,3 +282,12 @@ Both web modes passed on PostgreSQL 18, including the HTML and CSV output.
 The historical fixture passed for boundary replies, reopening, separate
 policy versions and tickets without a policy. Rust Clippy passed. No
 migration is required for these additions.
+
+Schema 29 advances P11-04 with administrator-only, revisioned verification
+and password-reset email templates. Editable subject and plain-text
+instructions leave the generated token, origin and expiry instructions in
+place. New messages use the saved template for either delivery path.
+Both web modes passed against PostgreSQL 18, including template permissions,
+invalid and stale updates, and usable verification and reset messages. A
+local delivery-provider fixture received the configured subject and text
+and verified that retry kept the same payload.

@@ -1226,7 +1226,69 @@ for (const mode of ["development", "production"]) {
           ).status,
           303,
         );
+        const templateDraft = {
+          email_template: "verify",
+          revision: "1",
+          subject: "Confirm your FindoTrip email",
+          introduction: "Use the account page to finish setup.",
+          reason: "Synthetic template revision",
+          csrf: adminCsrf,
+        };
+        assert.equal(
+          (
+            await form(
+              settingsRoute,
+              { ...templateDraft, subject: "Invalid\r\nheader" },
+              adminCookies,
+            )
+          ).status,
+          422,
+        );
+        assert.equal(
+          (await form(settingsRoute, templateDraft, adminCookies)).status,
+          303,
+        );
+        assert.equal(
+          (
+            await form(
+              settingsRoute,
+              { ...templateDraft, subject: "Stale template" },
+              adminCookies,
+            )
+          ).status,
+          409,
+        );
         assert.equal((await form("/register", blockedSignup)).status, 200);
+        const templatedMail = JSON.parse(op("mailbox", blockedSignup.email))[0];
+        assert.equal(templatedMail.subject, templateDraft.subject);
+        assert.match(templatedMail.body, /single-use token within 30 minutes/);
+        assert.match(
+          templatedMail.body,
+          /Use the account page to finish setup/,
+        );
+        await publicApi.verifyEmail(templatedMail.body.split(/\s+/)[3]);
+        const templateAudit = (
+          await admin.adminAudit(
+            "category=settings&subject=account-email%3Averify",
+          )
+        ).data.events;
+        assert.equal(templateAudit[0].action, "account_email_template_updated");
+        assert.equal(
+          (
+            await form(
+              settingsRoute,
+              {
+                ...templateDraft,
+                revision: "2",
+                subject: "FindoTrip verify",
+                introduction: "",
+              },
+              adminCookies,
+            )
+          ).status,
+          303,
+        );
+
         assert.equal(
           (await admin.adminAccounts("q=maintenance-fixture")).data.length,
           1,
@@ -2854,10 +2916,43 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(unknown.status, 200);
         assert.match(await unknown.text(), requestMessage);
+        const resetTemplate = {
+          email_template: "reset",
+          revision: "1",
+          subject: "Reset your FindoTrip password",
+          introduction: "Contact support if you need help.",
+          reason: "Synthetic reset template",
+        };
+        assert.equal(
+          (
+            await form(
+              settingsRoute,
+              { ...resetTemplate, csrf: guestCsrf },
+              guestCookies,
+            )
+          ).status,
+          403,
+        );
+        assert.equal(
+          (
+            await form(
+              settingsRoute,
+              { ...resetTemplate, csrf: adminCsrf },
+              adminCookies,
+            )
+          ).status,
+          303,
+        );
         r = await form("/reset", { intent: "forgot", email });
         assert.equal(r.status, 200);
         assert.match(await r.text(), requestMessage);
-        const reset = mail(email, "reset");
+        const resetMail = JSON.parse(op("mailbox", email)).find(
+          (message) => message.subject === resetTemplate.subject,
+        );
+        assert(resetMail);
+        assert.match(resetMail.body, /Contact support if you need help/);
+        assert.match(resetMail.body, /single-use token within 30 minutes/);
+        const reset = resetMail.body.split(/\s+/)[3];
         r = await form("/reset", {
           intent: "reset",
           token: ` ${reset} `,

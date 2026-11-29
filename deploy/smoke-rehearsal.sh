@@ -32,7 +32,7 @@ ready=false
 for ((attempt=0; attempt<45; attempt++)); do
   if "${compose[@]}" cp edge:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null 2>&1 &&
     curl --max-time 3 --cacert "$ca" -fsS "$origin/api/v1/health/ready" >"$scratch/ready.json" &&
-    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "28") process.exit(1)' "$scratch/ready.json"; then
+    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "29") process.exit(1)' "$scratch/ready.json"; then
     ready=true
     break
   fi
