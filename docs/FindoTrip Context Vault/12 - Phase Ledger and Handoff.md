@@ -411,3 +411,11 @@ alert integrations return status flags without exposing synthetic runtime
 values. Audit CSV requests require administrator access and denied responses
 carry no download header. Both PostgreSQL-backed web modes and the frontend
 checks passed. Broader metric reconciliation remains open.
+
+P11-09 now reconciles Stripe capture, dated and undated refunds, net
+collection, and the exclusive refund cutoff against an isolated ledger
+fixture. The fixture also verifies the exact provider decision time and
+elapsed support reply totals, including replies at the target and after
+it. Both PostgreSQL-backed web modes and frontend checks passed. The
+Stripe evidence here is synthetic ledger data. Live sandbox evidence
+remains tracked separately in Phase 7.

@@ -3100,6 +3100,88 @@ for (const mode of ["development", "production"]) {
         );
         assert.equal(invalidExport.status, 422);
         assert.equal(invalidExport.headers.get("Content-Disposition"), null);
+        outbox(`
+          INSERT INTO price_quotes(id,user_id,listing_id,configuration_version,snapshot)
+          SELECT 'report-ledger',customer_id,b.listing_id,q.configuration_version,q.snapshot
+          FROM bookings b JOIN price_quotes q ON q.id=b.quote_id
+          WHERE b.id='${bookingId}';
+
+          INSERT INTO bookings(id,quote_id,customer_id,provider_id,listing_id,kind,
+            title,details,snapshot,policy,status,service_start,service_end,
+            hold_expires_at,idempotency_key,created_at,submitted_at)
+          SELECT 'report-ledger','report-ledger',customer_id,provider_id,listing_id,kind,
+            title,details,snapshot || '{"total_minor":"120000"}',policy,'confirmed',
+            '2021-01-03T10:00Z','2021-01-03T12:00Z','2021-01-01T10:10Z',
+            'report-ledger','2021-01-01T09:59Z','2021-01-01T10:00Z'
+          FROM bookings WHERE id='${bookingId}';
+          INSERT INTO booking_events(booking_id,actor_id,status,created_at)
+          SELECT id,provider_id,'confirmed','2021-01-01T10:02Z'
+          FROM bookings WHERE id='report-ledger';
+
+          INSERT INTO booking_payments(booking_id,method,state,gross_minor,currency,
+            commission_bps,captured_at)
+          VALUES ('report-ledger','stripe','captured',120000,'PKR',0,'2021-01-01T11:00Z');
+          INSERT INTO finance_refunds(id,booking_id,amount_minor,state,reason)
+          VALUES ('report-dated','report-ledger',10000,'succeeded','Synthetic report refund'),
+                 ('report-undated','report-ledger',4000,'succeeded','Synthetic report refund'),
+                 ('report-boundary','report-ledger',7000,'succeeded','Synthetic report refund'),
+                 ('report-failed','report-ledger',3000,'failed','Synthetic report refund');
+          INSERT INTO finance_transfers(id,provider_id,currency,debit,credit,amount_minor,created_at)
+          SELECT 'refund:' || fixture.id,b.provider_id,'PKR','held_funds','gateway_clearing',
+                 fixture.amount,fixture.recorded
+          FROM bookings b CROSS JOIN (
+              VALUES ('report-dated',10000,'2021-01-01T12:00Z'::timestamptz),
+                     ('report-boundary',7000,'2021-01-02T00:00Z'::timestamptz)
+          ) fixture(id,amount,recorded)
+          WHERE b.id='report-ledger';
+
+          INSERT INTO support_tickets(id,requester_id,category,subject,created_at)
+          SELECT fixture.id,b.customer_id,'booking','Synthetic report ticket','2021-01-01T10:00Z'
+          FROM bookings b CROSS JOIN (VALUES ('report-met'),('report-late'),('report-unanswered')) fixture(id)
+          WHERE b.id='report-ledger';
+          INSERT INTO support_replies(ticket_id,author_id,staff,body,created_at)
+          SELECT fixture.id,b.provider_id,fixture.staff,'Synthetic report reply',fixture.recorded
+          FROM bookings b CROSS JOIN (
+              VALUES ('report-met',false,'2021-01-01T10:05Z'::timestamptz),
+                     ('report-met',true,'2021-01-01T11:00Z'::timestamptz),
+                     ('report-met',true,'2021-01-01T13:00Z'::timestamptz),
+                     ('report-late',true,'2021-01-01T12:00Z'::timestamptz)
+          ) fixture(id,staff,recorded)
+          WHERE b.id='report-ledger';
+        `);
+        const ledgerReport = (
+          await admin.adminReport(
+            "2021-01-01T00:00:00Z",
+            "2021-01-02T00:00:00Z",
+            1,
+          )
+        ).data;
+        assert.equal(ledgerReport.gross_confirmed_minor, "120000");
+        assert.deepEqual(
+          ledgerReport.payments.find((row) => row.method === "stripe"),
+          {
+            method: "stripe",
+            collected_minor: "120000",
+            refunded_minor: "10000",
+            net_minor: "110000",
+            undated_refunds: 1,
+          },
+        );
+        assert.deepEqual(ledgerReport.provider_response, {
+          submitted: 1,
+          responded: 1,
+          mean_response_seconds: 120,
+        });
+        assert.deepEqual(ledgerReport.support, {
+          opened: 3,
+          replied: 2,
+          mean_first_reply_seconds: 5400,
+          reply_target_hours: 1,
+          within_target: 1,
+          missed_target: 2,
+          awaiting_deadline: 0,
+        });
+
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,
