@@ -1465,6 +1465,25 @@ for (const mode of ["development", "production"]) {
         assert.equal(diagnostic.status, 422);
         assert.equal(diagnostic.method, "GET");
         assert(!JSON.stringify(diagnostic).includes("private-"));
+        const diagnosticReplicaPort = await port();
+        const diagnosticReplicaOrigin = `http://127.0.0.1:${diagnosticReplicaPort}`;
+        const diagnosticReplica = start(path.join(bins, "api"), [], {
+          cwd: backend,
+          env: { ...env, PORT: String(diagnosticReplicaPort) },
+        });
+        await wait(
+          diagnosticReplicaOrigin + "/api/v1/health/live",
+          diagnosticReplica,
+        );
+        const replicaResponse = await fetch(
+          diagnosticReplicaOrigin + "/api/v1/admin/requests/" + failedRequestId,
+          {
+            headers: { Cookie: adminCookies },
+          },
+        );
+        assert.equal(replicaResponse.status, 200);
+        assert.deepEqual((await replicaResponse.json()).data, diagnostic);
+
         r = await fetch(webOrigin + diagnosticPath + "?id=" + failedRequestId, {
           headers: { Cookie: adminCookies },
         });
@@ -2376,8 +2395,24 @@ for (const mode of ["development", "production"]) {
         ).data.events;
         assert.equal(policyAudit[0].action, "support_sla_policy_published");
 
+        outbox(`UPDATE failed_requests SET observed_at=now()-interval '25 hours'
+          WHERE request_id='${failedRequestId}';`);
+        assert.equal(
+          (
+            await fetch(
+              diagnosticReplicaOrigin +
+                "/api/v1/admin/requests/" +
+                failedRequestId,
+              {
+                headers: { Cookie: adminCookies },
+              },
+            )
+          ).status,
+          404,
+        );
+        await stop(diagnosticReplica);
         const beforeWorker = (await admin.adminOperations()).data;
-        assert.equal(beforeWorker.jobs.length, 11);
+        assert.equal(beforeWorker.jobs.length, 12);
         assert.equal(beforeWorker.mail_delivery_configured, false);
         assert.equal(beforeWorker.mail_pending, 1);
         assert.equal(beforeWorker.mail_due, 0);
@@ -2472,6 +2507,16 @@ for (const mode of ["development", "production"]) {
         assert.equal(
           (await guest.ticket(escalationTicketId)).data.ticket.priority,
           "high",
+        );
+        assert.equal(
+          observedJobs.find((job) => job.job === "request_diagnostics").outcome,
+          "ok",
+        );
+        assert.equal(
+          outbox(
+            `SELECT count(*) FROM failed_requests WHERE request_id='${failedRequestId}'`,
+          ),
+          "0",
         );
         const broadcastJob = observedJobs.find(
           (job) => job.job === "broadcast",

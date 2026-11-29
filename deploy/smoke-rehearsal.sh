@@ -32,7 +32,7 @@ ready=false
 for ((attempt=0; attempt<45; attempt++)); do
   if "${compose[@]}" cp edge:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null 2>&1 &&
     curl --max-time 3 --cacert "$ca" -fsS "$origin/api/v1/health/ready" >"$scratch/ready.json" &&
-    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "31") process.exit(1)' "$scratch/ready.json"; then
+    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "32") process.exit(1)' "$scratch/ready.json"; then
     ready=true
     break
   fi
@@ -87,14 +87,14 @@ for ((attempt=0; attempt<20; attempt++)); do
     SELECT count(*) FROM worker_job_health
     WHERE outcome='ok' AND last_finished_at > now()-interval '45 seconds'
   ")
-  if [[ "$jobs" == 11 ]]; then
+  if [[ "$jobs" == 12 ]]; then
     healthy=true
     break
   fi
   sleep 1
 done
 if ! "$healthy"; then
-  printf '%s\n' 'Eleven fresh worker jobs were not observed.' >&2
+  printf '%s\n' 'Twelve fresh worker jobs were not observed.' >&2
   exit 1
 fi
 worker_checkpoint=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -Atqc "SELECT clock_timestamp()::text")
@@ -121,14 +121,14 @@ WHERE outcome='ok'
   AND last_finished_at > clock_timestamp()-interval '45 seconds';
 SQL
   )
-  if [[ "$jobs" == 11 ]]; then
+  if [[ "$jobs" == 12 ]]; then
     worker_recovered=true
     break
   fi
   sleep 1
 done
 if ! "$worker_recovered"; then
-  printf '%s\n' 'Eleven successful worker jobs were not observed after the restart checkpoint.' >&2
+  printf '%s\n' 'Twelve successful worker jobs were not observed after the restart checkpoint.' >&2
   exit 1
 fi
 csrf=$(node - "$scratch/cookies" <<'JS'

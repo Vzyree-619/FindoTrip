@@ -28,7 +28,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const messages: Record<number, string> = {
       401: "Sign in to look up requests.",
       403: "Administrator access is required.",
-      404: "This API instance has no recent record for that request ID.",
+      404: "No recent record was found for that request ID.",
       422: "Enter a valid request ID.",
     };
     return data(
@@ -70,8 +70,8 @@ export default function RequestDiagnostics() {
           </label>
           <button>Look up request</button>
           <p>
-            Lookups cover recent server errors and validation failures on this
-            API instance.
+            Lookups cover server errors and validation failures from the past 24
+            hours.
           </p>
         </Form>
       )}

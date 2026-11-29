@@ -319,3 +319,13 @@ lifecycle fixture verified six cancellations of which three followed
 confirmation. No schema change is required.
 Both web modes verified the report API and CSV on PostgreSQL 18. Contract
 generation, type checking, lint, frontend unit tests and Rust Clippy passed.
+
+Schema 32 advances P11-07 with PostgreSQL-backed request lookup across API
+replicas. It stores only redacted failure metadata and bounds writes so a
+database failure does not delay error responses beyond the write timeout.
+The admin lookup excludes records older than 24 hours, and the worker
+prunes expired records in bounded batches.
+Both web modes on PostgreSQL 18 verified cross-replica lookup, administrator
+access checks, redaction, expiration, and worker pruning. The frontend
+contract, type check, lint, production build, and all 20 unit tests passed.
+Rust formatting and Clippy passed. Backend commit `600c171`.
