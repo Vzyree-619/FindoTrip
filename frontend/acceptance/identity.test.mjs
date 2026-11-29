@@ -1005,6 +1005,20 @@ for (const mode of ["development", "production"]) {
           );
         const originalSettings = (await admin.platformSettings()).data;
         assert.equal(originalSettings.booking_hold_minutes, 15);
+        assert.equal(
+          originalSettings.integrations.email_delivery_configured,
+          false,
+        );
+        assert.equal(
+          originalSettings.integrations.media_object_storage_configured,
+          false,
+        );
+        assert.equal(
+          typeof originalSettings.integrations.stripe_test_checkout_configured,
+          "boolean",
+        );
+        assert.equal(Object.keys(originalSettings.integrations).length, 3);
+
         await assert.rejects(
           admin.changePlatformSettings({
             booking_hold_minutes: 31,
@@ -2468,6 +2482,15 @@ for (const mode of ["development", "production"]) {
           (e) => e.status === 422,
         );
         const report = (await admin.adminReport(reportStart, reportEnd)).data;
+        assert.equal(
+          report.support_sla.find((row) => row.policy_version === 1).overdue,
+          1,
+        );
+        assert(
+          report.support_sla.find((row) => row.policy_version === null).opened >
+            0,
+        );
+
         assert.equal(report.gross_confirmed_minor, "316050");
         assert.deepEqual(
           report.payments.find((row) => row.method === "offline"),
@@ -2546,6 +2569,7 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         const reportHtml = await r.text();
+        assert.match(reportHtml, /Business-hours support SLA/);
         assert.match(
           reportHtml,
           /role="region" aria-labelledby="payment-totals" tabindex="0"/,
@@ -2573,6 +2597,7 @@ for (const mode of ["development", "production"]) {
         );
         assert.match(exported.headers.get("Cache-Control"), /no-store/);
         const csv = await exported.text();
+        assert.ok(csv.includes('"support_sla","overdue","1","1","count"'));
         assert.ok(csv.includes('"support","reply_target","","1","hours"'));
         assert.ok(
           csv.includes(

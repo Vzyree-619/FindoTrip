@@ -2491,6 +2491,7 @@ export interface components {
             booking_hold_minutes: number;
             booking_holds_paused: boolean;
             history: components["schemas"]["AccountAudit"][];
+            integrations: components["schemas"]["RuntimeIntegrations"];
             listing_submissions_paused: boolean;
             registration_paused: boolean;
             /** Format: int32 */
@@ -2639,6 +2640,7 @@ export interface components {
             payments: components["schemas"]["ReportMoney"][];
             provider_response: components["schemas"]["ReportProviderResponse"];
             support: components["schemas"]["ReportSupport"];
+            support_sla: components["schemas"]["ReportSupportSla"][];
             to: string;
             utilization: components["schemas"]["ReportUtilization"];
         };
@@ -2693,6 +2695,22 @@ export interface components {
             reply_target_hours: number;
             /** Format: int64 */
             within_target: number;
+        };
+        ReportSupportSla: {
+            /** Format: int64 */
+            awaiting: number;
+            /** Format: int64 */
+            late: number;
+            /** Format: int64 */
+            met: number;
+            /** Format: int64 */
+            opened: number;
+            /** Format: int64 */
+            overdue: number;
+            /** Format: int32 */
+            policy_version?: number | null;
+            /** Format: int64 */
+            resolved_without_reply: number;
         };
         ReportUtilization: {
             /** Format: int64 */
@@ -2821,6 +2839,11 @@ export interface components {
             resource_id: string;
             start: string;
             weekdays: number[];
+        };
+        RuntimeIntegrations: {
+            email_delivery_configured: boolean;
+            media_object_storage_configured: boolean;
+            stripe_test_checkout_configured: boolean;
         };
         SearchInput: {
             end: string;

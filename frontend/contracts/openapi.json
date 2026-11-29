@@ -12172,6 +12172,7 @@
       "PlatformSettings": {
         "type": "object",
         "required": [
+          "integrations",
           "booking_holds_paused",
           "booking_hold_minutes",
           "registration_paused",
@@ -12192,6 +12193,9 @@
             "items": {
               "$ref": "#/components/schemas/AccountAudit"
             }
+          },
+          "integrations": {
+            "$ref": "#/components/schemas/RuntimeIntegrations"
           },
           "listing_submissions_paused": {
             "type": "boolean"
@@ -12729,6 +12733,7 @@
           "payments",
           "bookings",
           "support",
+          "support_sla",
           "provider_response",
           "utilization"
         ],
@@ -12759,6 +12764,12 @@
           },
           "support": {
             "$ref": "#/components/schemas/ReportSupport"
+          },
+          "support_sla": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSupportSla"
+            }
           },
           "to": {
             "type": "string"
@@ -12925,6 +12936,50 @@
             "format": "int32"
           },
           "within_target": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportSupportSla": {
+        "type": "object",
+        "required": [
+          "opened",
+          "met",
+          "late",
+          "overdue",
+          "awaiting",
+          "resolved_without_reply"
+        ],
+        "properties": {
+          "awaiting": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "late": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "met": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "opened": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "policy_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "resolved_without_reply": {
             "type": "integer",
             "format": "int64"
           }
@@ -13430,6 +13485,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "RuntimeIntegrations": {
+        "type": "object",
+        "required": [
+          "stripe_test_checkout_configured",
+          "email_delivery_configured",
+          "media_object_storage_configured"
+        ],
+        "properties": {
+          "email_delivery_configured": {
+            "type": "boolean"
+          },
+          "media_object_storage_configured": {
+            "type": "boolean"
+          },
+          "stripe_test_checkout_configured": {
+            "type": "boolean"
+          }
+        }
       },
       "SearchInput": {
         "type": "object",

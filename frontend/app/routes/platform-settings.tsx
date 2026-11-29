@@ -234,6 +234,29 @@ export default function PlatformSettings() {
             </Form>
           </section>
           <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">Runtime integrations</h2>
+            <dl>
+              <dt>Stripe test checkout</dt>
+              <dd>
+                {settings.integrations.stripe_test_checkout_configured
+                  ? "Configured"
+                  : "Unavailable"}
+              </dd>
+              <dt>Account email</dt>
+              <dd>
+                {settings.integrations.email_delivery_configured
+                  ? "Delivery provider configured"
+                  : "Development mailbox"}
+              </dd>
+              <dt>Media storage</dt>
+              <dd>
+                {settings.integrations.media_object_storage_configured
+                  ? "Private object storage"
+                  : "Local filesystem"}
+              </dd>
+            </dl>
+          </section>
+          <section className="account-card space-y-3">
             <h2 className="text-xl font-semibold">Recent changes</h2>
             {settings.history.length === 0 && <p>No changes recorded.</p>}
             <ol className="space-y-3">

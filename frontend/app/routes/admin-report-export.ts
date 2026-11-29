@@ -114,6 +114,27 @@ export async function loader({ request }: LoaderFunctionArgs) {
       "count",
     ],
     ["support", "opened", "", report.support.opened, "count"],
+    ...report.support_sla.flatMap((row) => {
+      const version =
+        row.policy_version == null ? "untracked" : String(row.policy_version);
+      const opened = ["support_sla", "opened", version, row.opened, "count"];
+      if (row.policy_version == null) return [opened];
+      return [
+        opened,
+        ["support_sla", "met", version, row.met, "count"],
+        ["support_sla", "late", version, row.late, "count"],
+        ["support_sla", "overdue", version, row.overdue, "count"],
+        ["support_sla", "awaiting", version, row.awaiting, "count"],
+        [
+          "support_sla",
+          "resolved_without_reply",
+          version,
+          row.resolved_without_reply,
+          "count",
+        ],
+      ];
+    }),
+
     ["support", "replied", "", report.support.replied, "count"],
     [
       "support",

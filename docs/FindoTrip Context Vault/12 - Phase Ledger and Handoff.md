@@ -271,3 +271,14 @@ Both web modes passed on PostgreSQL 18. They verified separate gates,
 invalid combined updates, stale revisions, blocked registration without
 account creation, blocked listing resubmission, and successful resumption.
 The existing account moderation test and Rust Clippy passed.
+
+Phase 11 now exposes read-only runtime indicators for Stripe test checkout,
+account email delivery and object storage in Platform Settings. This uses
+the running services and returns no credentials or service addresses. Reports
+and CSV now include first-response SLA outcomes grouped by the policy
+version pinned to each ticket, with separate counts for tickets without a
+policy. Historical reports use the period cutoff for replies and resolution.
+Both web modes passed on PostgreSQL 18, including the HTML and CSV output.
+The historical fixture passed for boundary replies, reopening, separate
+policy versions and tickets without a policy. Rust Clippy passed. No
+migration is required for these additions.

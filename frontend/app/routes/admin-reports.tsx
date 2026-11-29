@@ -208,6 +208,36 @@ export default function AdminReports() {
                 : `${report.support.mean_first_reply_seconds} seconds`}
             </p>
           </section>
+          <section className="account-card space-y-3">
+            <h2 className="text-xl font-semibold">
+              Business-hours support SLA
+            </h2>
+            {report.support_sla.length === 0 && (
+              <p>No tickets opened in this period.</p>
+            )}
+            <ul className="space-y-2">
+              {report.support_sla.map((row) => (
+                <li key={row.policy_version ?? "untracked"}>
+                  {row.policy_version == null ? (
+                    <p>No policy applied · {row.opened} opened</p>
+                  ) : (
+                    <>
+                      <h3>
+                        Policy version {row.policy_version} · {row.opened}{" "}
+                        opened
+                      </h3>
+                      <p>
+                        {row.met} on time · {row.late} late · {row.overdue}{" "}
+                        overdue · {row.awaiting} awaiting deadline ·{" "}
+                        {row.resolved_without_reply} resolved without a public
+                        reply
+                      </p>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       )}
       {!report && error === "Choose a date range of 1 to 93 days." && (
