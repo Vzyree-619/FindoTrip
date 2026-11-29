@@ -3182,6 +3182,68 @@ for (const mode of ["development", "production"]) {
           awaiting_deadline: 0,
         });
 
+        outbox(`
+          INSERT INTO support_tickets(id,requester_id,category,subject,created_at,
+            sla_policy_version,first_response_due_at,first_staff_response_at)
+          SELECT fixture.id,b.customer_id,'booking','Synthetic SLA ticket','2021-01-01T10:00Z',
+                1,'2021-01-01T19:00Z'::timestamptz + fixture.due,
+                '2021-01-01T19:00Z'::timestamptz + fixture.reply
+          FROM bookings b CROSS JOIN (VALUES
+            ('sla-met',interval '-3 hours',interval '-3 hours'),
+            ('sla-late',interval '-3 hours',interval '-2 hours'),
+            ('sla-overdue',interval '-1 hour',NULL),
+            ('sla-reopened',interval '-1 hour',NULL),
+            ('sla-boundary',interval '0',interval '0'),
+            ('sla-resolved',interval '-1 hour',NULL)
+          ) fixture(id,due,reply)
+          WHERE b.id='report-ledger';
+          INSERT INTO support_events(ticket_id,actor_id,action,created_at)
+          SELECT fixture.id,b.provider_id,fixture.action,fixture.recorded
+          FROM bookings b CROSS JOIN (VALUES
+            ('sla-reopened','resolved','2021-01-01T15:00Z'::timestamptz),
+            ('sla-reopened','reopened','2021-01-01T16:00Z'),
+            ('sla-resolved','resolved','2021-01-01T16:00Z'),
+            ('sla-resolved','reopened','2021-01-01T19:00Z')
+          ) fixture(id,action,recorded)
+          WHERE b.id='report-ledger';
+        `);
+        const slaReport = (
+          await admin.adminReport(
+            "2021-01-01T00:00:00+05:00",
+            "2021-01-02T00:00:00+05:00",
+          )
+        ).data.support_sla;
+        assert.deepEqual(
+          slaReport.find((row) => row.policy_version === 1),
+          {
+            policy_version: 1,
+            opened: 6,
+            met: 1,
+            late: 1,
+            overdue: 2,
+            awaiting: 1,
+            resolved_without_reply: 1,
+          },
+        );
+        const slaCsvResponse = await fetch(
+          webOrigin + exportPath + "?from=2021-01-01&to=2021-01-02",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(slaCsvResponse.status, 200);
+        const slaCsv = await slaCsvResponse.text();
+        for (const [metric, value] of Object.entries({
+          opened: 6,
+          met: 1,
+          late: 1,
+          overdue: 2,
+          awaiting: 1,
+          resolved_without_reply: 1,
+        })) {
+          assert.ok(
+            slaCsv.includes(`"support_sla","${metric}","1","${value}","count"`),
+          );
+        }
+
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

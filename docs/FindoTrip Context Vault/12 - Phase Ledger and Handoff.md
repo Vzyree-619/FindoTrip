@@ -419,3 +419,9 @@ elapsed support reply totals, including replies at the target and after
 it. Both PostgreSQL-backed web modes and frontend checks passed. The
 Stripe evidence here is synthetic ledger data. Live sandbox evidence
 remains tracked separately in Phase 7.
+
+P11-09 now verifies all versioned business-hours SLA outcomes in the admin
+API and CSV. The fixture checks a reply exactly at its deadline, a late
+reply, overdue and reopened tickets, a reply at the exclusive report
+cutoff, and resolution without a reply. Both PostgreSQL-backed web modes
+and frontend checks passed.
