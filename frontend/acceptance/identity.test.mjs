@@ -1502,14 +1502,43 @@ for (const mode of ["development", "production"]) {
         assert(!JSON.stringify(diagnostic).includes("private-"));
         const diagnosticReplicaPort = await port();
         const diagnosticReplicaOrigin = `http://127.0.0.1:${diagnosticReplicaPort}`;
+        const syntheticIntegrations = {
+          STRIPE_SECRET_KEY: "sk_test_fixture_never_send",
+          STRIPE_WEBHOOK_SECRET: "whsec_fixture_never_send",
+          RESEND_API_KEY: "fixture_mail_key_never_send",
+          MAIL_FROM: "fixture-sender@example.test",
+          INQUIRY_NOTIFY_TO: "fixture-recipient@example.test",
+        };
         const diagnosticReplica = start(path.join(bins, "api"), [], {
           cwd: backend,
-          env: { ...env, PORT: String(diagnosticReplicaPort) },
+          env: {
+            ...env,
+            ...syntheticIntegrations,
+            PORT: String(diagnosticReplicaPort),
+          },
         });
         await wait(
           diagnosticReplicaOrigin + "/api/v1/health/live",
           diagnosticReplica,
         );
+        const configuredResponse = await fetch(
+          diagnosticReplicaOrigin + "/api/v1/admin/settings",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(configuredResponse.status, 200);
+        const configuredBody = await configuredResponse.text();
+        assert.deepEqual(JSON.parse(configuredBody).data.integrations, {
+          stripe_test_checkout_configured: true,
+          email_delivery_configured: true,
+          inquiry_alerts_configured: true,
+          media_object_storage_configured: false,
+        });
+        for (const value of Object.values(syntheticIntegrations)) {
+          assert.ok(
+            !configuredBody.includes(value),
+            "Settings exposed runtime configuration",
+          );
+        }
         async function sharedDiagnostic(id) {
           for (let attempt = 0; attempt < 40; attempt++) {
             const response = await fetch(
@@ -1813,10 +1842,14 @@ for (const mode of ["development", "production"]) {
         );
         assert(reportAudit.every((event) => event.actor_id));
         const auditExportPath = `/admin/audit/export?category=moderation&subject=chat-report%3A${reviewedReport.id}`;
+        const anonymousAudit = await fetch(webOrigin + auditExportPath);
+        assert.equal(anonymousAudit.status, 401);
+        assert.equal(anonymousAudit.headers.get("content-disposition"), null);
         r = await fetch(webOrigin + auditExportPath, {
           headers: { Cookie: guestCookies },
         });
         assert.equal(r.status, 403);
+        assert.equal(r.headers.get("content-disposition"), null);
         r = await fetch(webOrigin + auditExportPath, {
           headers: { Cookie: adminCookies },
         });

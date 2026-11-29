@@ -405,3 +405,9 @@ that deadline and fail, then checks that a second API process can retrieve
 the diagnostic after recovery. Backend commit `a973d9c`. The retry queue
 is process-local and needs no migration.
 Both PostgreSQL-backed web modes, frontend checks, and Rust Clippy passed.
+
+P11-09 acceptance now verifies that configured Stripe, email, and inquiry
+alert integrations return status flags without exposing synthetic runtime
+values. Audit CSV requests require administrator access and denied responses
+carry no download header. Both PostgreSQL-backed web modes and the frontend
+checks passed. Broader metric reconciliation remains open.
