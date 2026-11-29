@@ -386,3 +386,14 @@ remains open.
 Both PostgreSQL-backed web modes verified the landing-page state, denied
 navigation, and administrator finance. Contract, type check, lint, build,
 and 20 frontend unit tests passed.
+
+P11-08 viewport verification is complete locally. The administration menu
+starts collapsed below 640 pixels and shows all groups on wider screens.
+Production Chromium covered 12 administrator routes at widths of 320,
+390, 768, and 1280 pixels. The checks verified page width, the desktop
+active link, and keyboard operation of the compact menu. Report and booking
+calendar screenshots were reviewed at 320 pixels.
+Contract, type check, lint, build, and 20 frontend unit tests passed.
+The full development acceptance suite passed. The full production suite
+passed on an isolated retry after a transient cross-replica request lookup
+returned 404 in the first run.

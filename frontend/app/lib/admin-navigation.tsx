@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 const sections = [
   {
@@ -34,12 +34,9 @@ const sections = [
   },
 ];
 
-export function AdminNavigation() {
+function AdminSections({ className }: { className: string }) {
   return (
-    <nav
-      aria-label="Administration"
-      className="account-card my-4 grid gap-4 sm:grid-cols-3"
-    >
+    <div className={className}>
       {sections.map(({ label, links }) => (
         <div key={label}>
           <p className="font-semibold">{label}</p>
@@ -60,6 +57,21 @@ export function AdminNavigation() {
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+export function AdminNavigation() {
+  const { pathname } = useLocation();
+  return (
+    <nav aria-label="Administration" className="account-card my-4 max-sm:p-3">
+      <details className="sm:hidden" key={pathname}>
+        <summary className="min-h-10 cursor-pointer rounded px-2 py-2 font-semibold">
+          Administration menu
+        </summary>
+        <AdminSections className="mt-3 grid gap-3 px-2" />
+      </details>
+      <AdminSections className="hidden gap-4 sm:grid sm:grid-cols-3" />
     </nav>
   );
 }
