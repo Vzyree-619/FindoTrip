@@ -45,6 +45,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     error: null as string | null,
     conversations: [] as S["Conversation"][],
     messages: [] as S["Message"][],
+    messagingBlocked: false,
   };
   try {
     const cursor = q.get("inbox_before");
@@ -78,6 +79,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         me.response.ok &&
         !!(me.body as S["MeResponse"]).data.preferences.chat_notifications,
       messages: (history.body as S["MessagesResponse"]).data,
+      messagingBlocked:
+        (history.body as S["MessagesResponse"]).messaging_blocked ?? false,
     });
   } catch {
     return data({ ...base, error: message(503) }, { status: 503 });
@@ -129,20 +132,36 @@ export async function action({ request, params }: ActionFunctionArgs) {
               : intent === "archive"
                 ? { action: intent, archived: f.get("archived") === "true" }
                 : null;
-    if (!command) return data({ error: message(422) }, { status: 422 });
+    const moderation =
+      intent === "block_messaging"
+        ? { action: intent, blocked: f.get("blocked") === "true" }
+        : intent === "report_message"
+          ? { action: intent, id: f.get("message"), reason: f.get("reason") }
+          : null;
+    if (!command && !moderation)
+      return data({ error: message(422) }, { status: 422 });
     const r = await identityRequest(
       request,
       `/api/v1/conversations/${encodeURIComponent(params.id)}`,
       "POST",
-      command,
+      command ?? moderation,
       false,
       f.get("csrf") ?? "",
     );
-    if (!r.response.ok)
+    if (!r.response.ok) {
+      const failure = r.body as S["IdentityErrorResponse"] | null;
       return data(
-        { error: message(r.response.status) },
+        {
+          error:
+            failure?.error?.code === "CHAT_MESSAGING_PAUSED"
+              ? "Messaging is paused in this conversation."
+              : message(r.response.status),
+        },
         { status: r.response.status },
       );
+    }
+    if (intent === "report_message")
+      return data({ error: null, notice: "Message reported for review." });
     return redirect(`/chat/${encodeURIComponent(params.id)}`, 303);
   } catch {
     return data({ error: message(503) }, { status: 503 });
@@ -161,6 +180,7 @@ export default function Chat() {
     error,
     conversations,
     messages,
+    messagingBlocked,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const { revalidate } = useRevalidator();
@@ -316,7 +336,7 @@ export default function Chat() {
       sending.current = true;
       try {
         setQueued(pending(localStorage, prefix).length);
-        if (!navigator.onLine) return;
+        if (messagingBlocked || !navigator.onLine) return;
         const count = await deliver(localStorage, prefix, async (draft) => {
           const response = await fetch(
             `/api/v1/conversations/${encodeURIComponent(id)}`,
@@ -330,10 +350,17 @@ export default function Chat() {
               signal: AbortSignal.timeout(8000),
             },
           );
-          if (!response.ok && response.status < 500)
+          if (!response.ok && response.status < 500) {
+            const failure = (await response
+              .clone()
+              .json()
+              .catch(() => null)) as S["IdentityErrorResponse"] | null;
             setQueueMessage(
-              "A queued message could not send. Review it or discard the queue.",
+              failure?.error?.code === "CHAT_MESSAGING_PAUSED"
+                ? "Messaging is paused. Queued messages will wait."
+                : "A queued message could not send. Review it or discard the queue.",
             );
+          }
           return response;
         });
         if (count > 0) {
@@ -363,7 +390,7 @@ export default function Chat() {
       window.removeEventListener("online", online);
       flush.current = async () => {};
     };
-  }, [id, prefix, csrf, error]);
+  }, [id, prefix, csrf, error, messagingBlocked]);
 
   function queueSend(event: FormEvent<HTMLFormElement>) {
     if (!prefix || !draft.trim()) return;
@@ -415,6 +442,7 @@ export default function Chat() {
           {error ?? result?.error}
         </p>
       )}
+      {result && "notice" in result && <p role="status">{result.notice}</p>}
       {error && !csrf && (
         <Link className="underline" to="/login">
           Sign in
@@ -487,6 +515,20 @@ export default function Chat() {
                 {chosen?.archived ? "Unarchive" : "Archive for me"}
               </button>
             </Form>
+            <Form method="post" className="account-form">
+              {token}
+              <input
+                type="hidden"
+                name="blocked"
+                value={String(!messagingBlocked)}
+              />
+              <button name="intent" value="block_messaging">
+                {messagingBlocked ? "Resume messaging" : "Pause messaging"}
+              </button>
+            </Form>
+            {messagingBlocked && (
+              <p>New messages are paused for both participants.</p>
+            )}
             {!search && !before && latest && (chosen?.unread ?? 0) > 0 && (
               <Form method="post" className="account-form">
                 {token}
@@ -537,6 +579,27 @@ export default function Chat() {
                       </button>
                     </Form>
                   )}
+                  {!m.mine && m.body && (
+                    <details>
+                      <summary>Report message</summary>
+                      <Form method="post" className="account-form">
+                        {token}
+                        <input type="hidden" name="message" value={m.id} />
+                        <label className="field">
+                          Reason for reporting
+                          <textarea
+                            name="reason"
+                            minLength={3}
+                            maxLength={800}
+                            required
+                          />
+                        </label>
+                        <button name="intent" value="report_message">
+                          Submit report
+                        </button>
+                      </Form>
+                    </details>
+                  )}
                   {m.mine && m.body && (
                     <details>
                       <summary>Edit or delete</summary>
@@ -552,7 +615,11 @@ export default function Chat() {
                             required
                           />
                         </label>
-                        <button name="intent" value="edit">
+                        <button
+                          name="intent"
+                          value="edit"
+                          disabled={messagingBlocked}
+                        >
                           Save edit
                         </button>
                       </Form>
@@ -661,7 +728,11 @@ export default function Chat() {
               )}
               {uploading && <p role="status">Uploading photo…</p>}
               {uploadError && <p role="alert">{uploadError}</p>}
-              <button name="intent" value="send" disabled={uploading}>
+              <button
+                name="intent"
+                value="send"
+                disabled={uploading || messagingBlocked}
+              >
                 Send message
               </button>
             </Form>

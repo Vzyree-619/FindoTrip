@@ -414,6 +414,100 @@
         ]
       }
     },
+    "/api/v1/admin/chat-reports": {
+      "get": {
+        "tags": [
+          "crate::chat"
+        ],
+        "operationId": "report_queue",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbuseReportQueue"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/chat-reports/{id}": {
+      "post": {
+        "tags": [
+          "crate::chat"
+        ],
+        "operationId": "review_report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/enrollments": {
       "get": {
         "tags": [
@@ -8162,6 +8256,79 @@
   },
   "components": {
     "schemas": {
+      "AbuseReport": {
+        "type": "object",
+        "required": [
+          "id",
+          "conversation_id",
+          "reporter_id",
+          "author_id",
+          "reason",
+          "reported_body",
+          "state",
+          "created_at"
+        ],
+        "properties": {
+          "author_id": {
+            "type": "string"
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reported_body": {
+            "type": "string"
+          },
+          "reporter_id": {
+            "type": "string"
+          },
+          "review_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewer_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "AbuseReportQueue": {
+        "type": "object",
+        "required": [
+          "data",
+          "has_more",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbuseReport"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "Account": {
         "type": "object",
         "required": [
@@ -9275,6 +9442,46 @@
                 ]
               },
               "id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "blocked",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "block_messaging"
+                ]
+              },
+              "blocked": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "reason",
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "report_message"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "reason": {
                 "type": "string"
               }
             }
@@ -11064,6 +11271,7 @@
         "type": "object",
         "required": [
           "data",
+          "messaging_blocked",
           "request_id"
         ],
         "properties": {
@@ -11072,6 +11280,9 @@
             "items": {
               "$ref": "#/components/schemas/Message"
             }
+          },
+          "messaging_blocked": {
+            "type": "boolean"
           },
           "request_id": {
             "type": "string"
@@ -12009,6 +12220,14 @@
           }
         }
       },
+      "ReportDecision": {
+        "type": "string",
+        "enum": [
+          "escalated",
+          "dismissed",
+          "substantiated"
+        ]
+      },
       "ReportMoney": {
         "type": "object",
         "required": [
@@ -12075,6 +12294,22 @@
             "type": "string"
           }
         }
+      },
+      "ReportReviewInput": {
+        "type": "object",
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/ReportDecision"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "ReportSupport": {
         "type": "object",
@@ -12787,6 +13022,16 @@
           "requester_id": {
             "type": "string"
           },
+          "sla_escalation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TicketSlaEscalation"
+              }
+            ]
+          },
           "sla_policy_version": {
             "type": [
               "integer",
@@ -13284,6 +13529,22 @@
           },
           "request_id": {
             "type": "string"
+          }
+        }
+      },
+      "TicketSlaEscalation": {
+        "type": "object",
+        "required": [
+          "rule_version",
+          "executed_at"
+        ],
+        "properties": {
+          "executed_at": {
+            "type": "string"
+          },
+          "rule_version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

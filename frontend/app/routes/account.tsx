@@ -706,6 +706,9 @@ export default function Account() {
                   <Link className="underline" to="/admin/inquiries">
                     Inquiry queue
                   </Link>
+                  <Link className="underline" to="/admin/chat-reports">
+                    Chat moderation
+                  </Link>
                   <Link className="underline" to="/admin/careers">
                     Job postings
                   </Link>

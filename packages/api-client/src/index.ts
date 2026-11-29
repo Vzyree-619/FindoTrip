@@ -372,7 +372,12 @@ function chatMessage(v: Record<string, unknown>) {
   );
 }
 function isMessages(v: unknown): v is Schemas["MessagesResponse"] {
-  return list(v) && v.data.every(chatMessage);
+  return (
+    object(v) &&
+    typeof v.messaging_blocked === "boolean" &&
+    list(v) &&
+    v.data.every(chatMessage)
+  );
 }
 function isChatCommand(v: unknown): v is Schemas["MessageResponse"] {
   return (

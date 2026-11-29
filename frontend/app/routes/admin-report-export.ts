@@ -1,15 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { readAdminReport } from "../lib/admin-report.server";
 
-function csvCell(value: string | number | null | undefined) {
-  const cell = String(value ?? "");
-  // Keep signed numeric totals numeric while treating formula-like text as text.
-  const safe =
-    /^[\s\uFEFF]*[=+@-]/.test(cell) && !/^-?\d+$/.test(cell)
-      ? "'" + cell
-      : cell;
-  return '"' + safe.replaceAll('"', '""') + '"';
-}
+import { csvDocument } from "../lib/csv.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { report, error, status, from, to } = await readAdminReport(request);
@@ -136,8 +128,5 @@ export async function loader({ request }: LoaderFunctionArgs) {
     "Content-Disposition",
     `attachment; filename="findotrip-report-${from}-to-${to}.csv"`,
   );
-  return new Response(
-    rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n",
-    { headers },
-  );
+  return new Response(csvDocument(rows), { headers });
 }

@@ -828,6 +828,17 @@ export default function Tickets() {
                     PKT
                   </p>
                 )}
+                {privateTicket.sla_escalation && (
+                  <p>
+                    Automatically escalated to high{" "}
+                    <time dateTime={privateTicket.sla_escalation.executed_at}>
+                      {supportTime.format(
+                        new Date(privateTicket.sla_escalation.executed_at),
+                      )}
+                    </time>{" "}
+                    PKT · Rule {privateTicket.sla_escalation.rule_version}
+                  </p>
+                )}
                 <p>Assigned to {privateTicket.assignee_id ?? "nobody"}</p>
                 {actor && (
                   <Form method="post" className="account-form">

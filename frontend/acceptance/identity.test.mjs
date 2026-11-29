@@ -1309,6 +1309,130 @@ for (const mode of ["development", "production"]) {
         } finally {
           await replicaReader.cancel();
         }
+        const reportTarget = (await native.messages(chatId)).data.find(
+          (m) => m.body === "Where should we meet for the tour?",
+        );
+        assert(reportTarget);
+        r = await form(
+          chatRoute,
+          {
+            intent: "report_message",
+            message: reportTarget.id,
+            reason: "Synthetic moderation acceptance",
+            csrf,
+          },
+          cookies,
+        );
+        assert.equal(r.status, 200);
+        await native.chatCommand(chatId, {
+          action: "report_message",
+          id: reportTarget.id,
+          reason: "Duplicate submission",
+        });
+        await assert.rejects(
+          guest.chatCommand(chatId, {
+            action: "report_message",
+            id: reportTarget.id,
+            reason: "Own message",
+          }),
+          (e) => e.status === 404,
+        );
+        await native.chatCommand(chatId, {
+          action: "block_messaging",
+          blocked: true,
+        });
+        assert.equal((await native.messages(chatId)).messaging_blocked, true);
+        assert.equal((await guest.messages(chatId)).messaging_blocked, false);
+        const pausedDraft = {
+          action: "send",
+          client_message_id: randomUUID(),
+          body: "Paused conversation acceptance",
+        };
+        await assert.rejects(
+          guest.chatCommand(chatId, pausedDraft),
+          (e) => e.status === 409,
+        );
+        await assert.rejects(
+          native.chatCommand(chatId, pausedDraft),
+          (e) => e.status === 409,
+        );
+        const editedReportTarget = {
+          action: "edit",
+          id: reportTarget.id,
+          body: "Updated meeting question",
+        };
+        await assert.rejects(
+          guest.chatCommand(chatId, editedReportTarget),
+          (e) => e.status === 409,
+        );
+        await native.chatCommand(chatId, {
+          action: "block_messaging",
+          blocked: false,
+        });
+        await guest.chatCommand(chatId, pausedDraft);
+        await guest.chatCommand(chatId, editedReportTarget);
+
+        const reportsApi = webOrigin + "/api/v1/admin/chat-reports";
+        r = await fetch(reportsApi, { headers: { Cookie: guestCookies } });
+        assert.equal(r.status, 403);
+        r = await fetch(reportsApi, { headers: { Cookie: adminCookies } });
+        assert.equal(r.status, 200);
+        const { data: abuseReports } = await r.json();
+        assert.equal(abuseReports.length, 1);
+        assert.match(abuseReports[0].reported_body, /Where should we meet/);
+        r = await fetch(webOrigin + "/admin/chat-reports", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(await r.text(), /Synthetic moderation acceptance/);
+        for (const decision of ["escalated", "substantiated", "dismissed"]) {
+          r = await form(
+            "/admin/chat-reports",
+            {
+              report: abuseReports[0].id,
+              decision,
+              reason: "Synthetic review reason",
+              csrf: adminCsrf,
+            },
+            adminCookies,
+          );
+          assert.equal(r.status, decision === "dismissed" ? 409 : 200);
+        }
+        r = await fetch(reportsApi + "?state=substantiated", {
+          headers: { Cookie: adminCookies },
+        });
+        const reviewedReport = (await r.json()).data[0];
+        assert.equal(reviewedReport.id, abuseReports[0].id);
+        assert.equal(reviewedReport.review_reason, "Synthetic review reason");
+        const reportAudit = (
+          await admin.adminAudit(
+            `category=moderation&subject=chat-report%3A${reviewedReport.id}`,
+          )
+        ).data.events;
+        assert.deepEqual(
+          reportAudit.map((event) => event.action),
+          ["chat_report_substantiated", "chat_report_escalated"],
+        );
+        assert(reportAudit.every((event) => event.actor_id));
+        const auditExportPath = `/admin/audit/export?category=moderation&subject=chat-report%3A${reviewedReport.id}`;
+        r = await fetch(webOrigin + auditExportPath, {
+          headers: { Cookie: guestCookies },
+        });
+        assert.equal(r.status, 403);
+        r = await fetch(webOrigin + auditExportPath, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.match(r.headers.get("content-type"), /^text\/csv/);
+        const auditCsv = await r.text();
+        assert.match(auditCsv, /chat_report_substantiated/);
+        assert.match(auditCsv, /chat_report_escalated/);
+        assert.equal(auditCsv.trim().split("\r\n").length, 3);
+        assert.doesNotMatch(
+          auditCsv,
+          /Synthetic review reason|Where should we meet/,
+        );
+
         r = await fetch(webOrigin + "/support");
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Start a visitor conversation/);

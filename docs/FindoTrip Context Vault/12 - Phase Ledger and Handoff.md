@@ -169,3 +169,18 @@ PostgreSQL 18 passed the migration chain, dry run, rollback/retry and repeat
 prevention assertions. The real worker escalated a disposable ticket, recorded
 its rule version and reported a healthy tick. The locked Rust suite passed.
 The next open support work is P10-06 moderation and appeals.
+
+Schema 21 advances P10-06 through P10-09 with conversation-scoped pauses,
+private peer-message reports, a paginated administrator moderation queue,
+escalation, violation decisions and reviewer history. The audit page can
+search moderation actions by report ID and export filtered page metadata as
+CSV. Existing account suspension remains available through account
+administration. Account sanctions with appeal access, evidence retention and
+the remaining moderation coverage are still open.
+Staff ticket detail also shows the actual SLA automation execution time and
+rule version next to its first-response deadline.
+The development and production web journeys passed against disposable
+PostgreSQL 18. They cover pause/resume, report privacy and duplicate
+submissions, immutable report evidence after edits, decision transitions,
+audit search and restricted CSV export. New booking review hide/restore
+decisions also feed the moderation audit category.

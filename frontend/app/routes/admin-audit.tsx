@@ -5,31 +5,24 @@ import {
   useLoaderData,
   type LoaderFunctionArgs,
 } from "react-router";
-import { createApiClient, ApiResponseError } from "../lib/api-client";
-import { readBackendOrigin } from "../../server/config.mjs";
+import { ApiResponseError } from "../lib/api-client";
+import { auditFilters, readAuditPage } from "../lib/admin-audit.server";
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 export async function loader({ request }: LoaderFunctionArgs) {
-  const query = new URL(request.url).searchParams;
-  const filters = new URLSearchParams();
-  for (const key of ["category", "subject", "before"]) {
-    const value = query.get(key)?.trim();
-    if (value) filters.set(key, value);
-  }
+  const filters = auditFilters(request);
+  const exportUrl = `/admin/audit/export?${filters}`;
   const category = filters.get("category") ?? "";
   const subject = filters.get("subject") ?? "";
   try {
-    const client = createApiClient({
-      origin: readBackendOrigin(process.env.API_INTERNAL_ORIGIN),
-      cookie: request.headers.get("Cookie"),
-    });
-    const page = (await client.adminAudit(filters.toString())).data;
+    const page = await readAuditPage(request, filters);
     const older = page.next_before;
     if (older) filters.set("before", older);
     return data({
       category,
       subject,
       page,
+      exportUrl,
       older: older ? `?${filters}` : null,
       error: null,
     });
@@ -44,14 +37,21 @@ export async function loader({ request }: LoaderFunctionArgs) {
             ? "Check the audit filters."
             : "Audit history is temporarily unavailable.";
     return data(
-      { category, subject, page: null, older: null, error: message },
+      {
+        category,
+        subject,
+        page: null,
+        exportUrl: null,
+        older: null,
+        error: message,
+      },
       { status },
     );
   }
 }
 
 export default function AdminAudit() {
-  const { category, subject, page, older, error } =
+  const { category, subject, page, exportUrl, older, error } =
     useLoaderData<typeof loader>();
   return (
     <main
@@ -79,6 +79,7 @@ export default function AdminAudit() {
                 <option value="listing">Listings</option>
                 <option value="settings">Platform settings</option>
                 <option value="inquiry">Inquiries</option>
+                <option value="moderation">Moderation</option>
               </select>
             </label>
             <label className="field">
@@ -87,6 +88,11 @@ export default function AdminAudit() {
             </label>
             <button>Filter history</button>
           </Form>
+          {exportUrl && page.events.length > 0 && (
+            <a className="underline" href={exportUrl}>
+              Export this page as CSV
+            </a>
+          )}
           {page.events.length === 0 ? (
             <p>No matching events.</p>
           ) : (

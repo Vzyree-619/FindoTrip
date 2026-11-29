@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/chat-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/chat-reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["review_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/enrollments": {
         parameters: {
             query?: never;
@@ -1480,6 +1512,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbuseReport: {
+            author_id: string;
+            conversation_id: string;
+            created_at: string;
+            id: string;
+            reason: string;
+            reported_body: string;
+            reporter_id: string;
+            review_reason?: string | null;
+            reviewer_id?: string | null;
+            state: string;
+        };
+        AbuseReportQueue: {
+            data: components["schemas"]["AbuseReport"][];
+            has_more: boolean;
+            request_id: string;
+        };
         Account: {
             created_at: string;
             display_name: string;
@@ -1743,6 +1792,15 @@ export interface components {
             /** @enum {string} */
             action: "hide";
             id: string;
+        } | {
+            /** @enum {string} */
+            action: "block_messaging";
+            blocked: boolean;
+        } | {
+            /** @enum {string} */
+            action: "report_message";
+            id: string;
+            reason: string;
         };
         ConfigInput: {
             /** Format: int32 */
@@ -2184,6 +2242,7 @@ export interface components {
         };
         MessagesResponse: {
             data: components["schemas"]["Message"][];
+            messaging_blocked: boolean;
             request_id: string;
         };
         NativeTokens: {
@@ -2438,6 +2497,8 @@ export interface components {
             /** Format: int64 */
             submitted: number;
         };
+        /** @enum {string} */
+        ReportDecision: "escalated" | "dismissed" | "substantiated";
         ReportMoney: {
             collected_minor: string;
             method: string;
@@ -2457,6 +2518,10 @@ export interface components {
         ReportResponse: {
             data: components["schemas"]["Report"];
             request_id: string;
+        };
+        ReportReviewInput: {
+            decision: components["schemas"]["ReportDecision"];
+            reason: string;
         };
         ReportSupport: {
             /** Format: int64 */
@@ -2640,6 +2705,7 @@ export interface components {
             first_staff_response_at?: string | null;
             notes: components["schemas"]["InternalNote"][];
             requester_id: string;
+            sla_escalation?: null | components["schemas"]["TicketSlaEscalation"];
             /** Format: int32 */
             sla_policy_version?: number | null;
         };
@@ -2751,6 +2817,11 @@ export interface components {
         TicketResponse: {
             data: components["schemas"]["TicketDetail"];
             request_id: string;
+        };
+        TicketSlaEscalation: {
+            executed_at: string;
+            /** Format: int32 */
+            rule_version: number;
         };
         TicketSummaries: {
             data: components["schemas"]["TicketSummary"][];
@@ -3102,6 +3173,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    report_queue: {
+        parameters: {
+            query?: {
+                after?: string;
+                state?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbuseReportQueue"];
+                };
+            };
+        };
+    };
+    review_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
         };
