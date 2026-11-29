@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -114,7 +115,8 @@ export default function ChatReports() {
   const result = useActionData<typeof action>();
   const next = hasMore ? reports.at(-1)?.id : null;
   return (
-    <main className="account-shell">
+    <main className="account-shell" id="main" tabIndex={-1}>
+      {!error && <AdminNavigation />}
       <Link className="underline" to="/account">
         Account
       </Link>

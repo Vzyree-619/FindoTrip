@@ -375,3 +375,14 @@ capacity revisions and 39,600 bookings. The 93-day query took about
 1.6 seconds locally, down from 10.3 seconds in the same setup.
 Both web acceptance modes, frontend checks, and Rust Clippy passed.
 Backend commit `1751678`. Hosted timing and query-plan checks remain open.
+
+P11-08 now has shared administration navigation across the dashboard,
+accounts, bookings, listing review, finance, reports, settings, operations,
+and associated administration screens. The active destination uses
+aria-current. The admin landing page distinguishes anonymous requests
+from signed-in users without administrator access. Finance takes its
+administrator view from the backend statement. Device viewport review
+remains open.
+Both PostgreSQL-backed web modes verified the landing-page state, denied
+navigation, and administrator finance. Contract, type check, lint, build,
+and 20 frontend unit tests passed.

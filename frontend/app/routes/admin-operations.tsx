@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Link,
   data,
@@ -44,18 +45,7 @@ export default function AdminOperations() {
       tabIndex={-1}
       className="mx-auto max-w-5xl space-y-5 px-6 py-8"
     >
-      <Link className="underline" to="/admin">
-        Administration
-      </Link>
-      <Link className="ml-4 underline" to="/admin/audit">
-        Audit history
-      </Link>
-      <Link className="ml-4 underline" to="/admin/requests">
-        Request diagnostics
-      </Link>
-      <Link className="ml-4 underline" to="/admin/support-automation">
-        Support automation
-      </Link>
+      {operations && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Operations</h1>
       {error && (
         <p className="notice" role="alert">

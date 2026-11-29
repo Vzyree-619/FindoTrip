@@ -665,7 +665,33 @@ for (const mode of ["development", "production"]) {
           headers: { Cookie: adminCookies },
         });
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /Acceptance Tours/);
+        const adminDashboard = await r.text();
+        assert.match(adminDashboard, /Acceptance Tours/);
+        assert.match(adminDashboard, /aria-label="Administration"/);
+        assert.match(adminDashboard, /aria-current="page"[^>]*href="\/admin"/);
+        for (const path of ["/admin", "/admin/accounts", "/admin/operations"]) {
+          const denied = await fetch(webOrigin + path, {
+            headers: { Cookie: cookies },
+          });
+          assert.equal(denied.status, 403);
+          assert.doesNotMatch(
+            await denied.text(),
+            /aria-label="Administration"/,
+          );
+        }
+        const signedOutAdmin = await fetch(webOrigin + "/admin");
+        assert.equal(signedOutAdmin.status, 401);
+        assert.doesNotMatch(
+          await signedOutAdmin.text(),
+          /aria-label="Administration"/,
+        );
+        const adminFinance = await fetch(webOrigin + "/finance", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(adminFinance.status, 200);
+        const adminFinancePage = await adminFinance.text();
+        assert.match(adminFinancePage, /Platform finance/);
+        assert.match(adminFinancePage, /aria-label="Administration"/);
         r = await form(
           "/admin",
           {

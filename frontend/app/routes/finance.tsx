@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -230,6 +231,7 @@ export default function FinancePage() {
       tabIndex={-1}
       className="mx-auto max-w-4xl space-y-5 px-6 py-10"
     >
+      {statement?.admin && <AdminNavigation />}
       <nav className="flex flex-wrap gap-4">
         <Link className="underline" to={id ? `/bookings/${id}` : "/bookings"}>
           {id ? "Booking" : "Bookings"}
@@ -239,7 +241,11 @@ export default function FinancePage() {
         </Link>
       </nav>
       <h1 className="text-3xl font-semibold">
-        {id ? "Payment and refunds" : "Provider finance"}
+        {id
+          ? "Payment and refunds"
+          : statement?.admin
+            ? "Platform finance"
+            : "Provider finance"}
       </h1>
       {(error || result?.error) && (
         <p role="alert" className="notice">

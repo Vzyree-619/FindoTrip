@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   data,
   redirect,
@@ -65,7 +66,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     },
     {
       headers: { "Cache-Control": "no-store" },
-      status: unavailable ? 503 : 200,
+      status: unavailable
+        ? 503
+        : mode === "/admin"
+          ? user?.is_admin
+            ? 200
+            : user
+              ? 403
+              : 401
+          : 200,
     },
   );
 }
@@ -688,47 +697,7 @@ export default function Account() {
             (user.is_admin ? (
               <>
                 {queue.length === 0 && <p>No provider applications yet.</p>}
-                <nav
-                  className="mb-5 flex flex-wrap gap-4"
-                  aria-label="Administration"
-                >
-                  <Link className="underline" to="/admin/accounts">
-                    Accounts
-                  </Link>
-                  <Link className="underline" to="/admin/bookings">
-                    Booking queue
-                  </Link>
-                  <Link className="underline" to="/listing-review">
-                    Listing review
-                  </Link>
-                  <Link className="underline" to="/finance">
-                    Finance
-                  </Link>
-                  <Link className="underline" to="/admin/reports">
-                    Reports
-                  </Link>
-                  <Link className="underline" to="/admin/operations">
-                    Operations
-                  </Link>
-                  <Link className="underline" to="/admin/support-automation">
-                    Support automation
-                  </Link>
-                  <Link className="underline" to="/admin/inquiries">
-                    Inquiry queue
-                  </Link>
-                  <Link className="underline" to="/admin/chat-reports">
-                    Chat moderation
-                  </Link>
-                  <Link className="underline" to="/admin/careers">
-                    Job postings
-                  </Link>
-                  <Link className="underline" to="/admin/settings">
-                    Platform settings
-                  </Link>
-                  <Link className="underline" to="/staff/tickets">
-                    Support
-                  </Link>
-                </nav>
+                <AdminNavigation />
                 {queue.map((e) => (
                   <section className="account-card" key={e.id}>
                     <h2>{e.business_name || "Draft application"}</h2>

@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -181,9 +182,7 @@ export default function PlatformSettings() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-5 px-6 py-8"
     >
-      <Link className="underline" to="/admin">
-        Administration
-      </Link>
+      {settings && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Platform settings</h1>
       {(error ?? result?.error) && (
         <p className="notice" role="alert">

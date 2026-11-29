@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -392,35 +393,7 @@ export default function Administration() {
       tabIndex={-1}
       className="mx-auto max-w-5xl space-y-5 px-6 py-8"
     >
-      <nav aria-label="Administration" className="flex flex-wrap gap-4">
-        <Link className="underline" to="/admin/accounts">
-          Accounts
-        </Link>
-        <Link className="underline" to="/admin/bookings">
-          Booking queue
-        </Link>
-        <Link className="underline" to="/admin/bookings/calendar">
-          Booking calendar
-        </Link>
-        <Link className="underline" to="/admin">
-          Provider approvals
-        </Link>
-        <Link className="underline" to="/listing-review">
-          Listing review
-        </Link>
-        <Link className="underline" to="/finance">
-          Finance
-        </Link>
-        <Link className="underline" to="/admin/reports">
-          Reports
-        </Link>
-        <Link className="underline" to="/admin/settings">
-          Platform settings
-        </Link>
-        <Link className="underline" to="/staff/tickets">
-          Support
-        </Link>
-      </nav>
+      {!error && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">
         {record?.display_name ??
           (week

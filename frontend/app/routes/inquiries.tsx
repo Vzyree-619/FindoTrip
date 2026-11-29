@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import { randomUUID } from "node:crypto";
 import {
   Form,
@@ -165,9 +166,13 @@ export default function Inquiries() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-6 px-6 py-10"
     >
-      <Link className="underline" to={staff ? "/admin" : "/"}>
-        {staff ? "Administration" : "FindoTrip home"}
-      </Link>
+      {staff ? (
+        !error && <AdminNavigation />
+      ) : (
+        <Link className="underline" to="/">
+          FindoTrip home
+        </Link>
+      )}
       <h1 className="text-3xl font-semibold">
         {staff ? "Inquiry queue" : "Contact FindoTrip"}
       </h1>

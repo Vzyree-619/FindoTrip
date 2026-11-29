@@ -1,3 +1,4 @@
+import { AdminNavigation } from "../lib/admin-navigation";
 import {
   data,
   redirect,
@@ -1066,6 +1067,7 @@ export default function Catalog() {
         <Nav admin={user?.is_admin ?? false} />
       </header>
       <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12">
+        {review && user?.is_admin && !error && <AdminNavigation />}
         {error ? (
           <div role="alert" className="notice">
             {error}
