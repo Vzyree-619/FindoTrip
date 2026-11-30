@@ -6,6 +6,7 @@ export async function checkBrowserPersonas({
   guide,
   administrator,
   applicants,
+  tour,
 }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
   const browser = await chromium.launch({
@@ -14,6 +15,7 @@ export async function checkBrowserPersonas({
   const signIn = async (identity) => {
     const context = await browser.newContext();
     const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
     await page.goto(origin + "/login");
     await page.getByLabel("Email", { exact: true }).fill(identity.email);
     await page.getByLabel("Password", { exact: true }).fill(identity.password);
@@ -89,6 +91,54 @@ export async function checkBrowserPersonas({
         200,
       );
     }
+
+    await customerPage.goto(origin + "/availability/" + tour.listingId);
+    const quoteButton = customerPage.getByRole("button", {
+      name: /Create five-minute quote/,
+    });
+    const quoteForm = customerPage.locator("form").filter({ has: quoteButton });
+    await customerPage
+      .getByLabel("Choose resource")
+      .selectOption(tour.resource_id);
+    assert.equal(
+      await quoteForm.locator('[name="resource_id"]').inputValue(),
+      tour.resource_id,
+    );
+    await quoteForm.locator('[name="start"]').fill(tour.start);
+    await quoteForm.locator('[name="end"]').fill(tour.end);
+    await quoteForm.locator('[name="quantity"]').fill(String(tour.quantity));
+    await quoteButton.click();
+    await customerPage.waitForURL("**/quotes/*");
+    await customerPage
+      .getByRole("link", { name: "Continue to checkout" })
+      .click();
+    await customerPage.getByLabel("Group leader name").fill(customer.name);
+    await customerPage
+      .getByRole("button", { name: "Hold availability" })
+      .click();
+    await customerPage.waitForURL("**/bookings/*");
+    const bookingUrl = customerPage.url();
+
+    const apply = async (page, command, status) => {
+      await page.locator('select[name="action"]').selectOption(command);
+      await page.getByRole("button", { name: "Apply action" }).click();
+      await page
+        .locator("strong")
+        .filter({ hasText: new RegExp(`^${status}$`) })
+        .waitFor();
+    };
+    await apply(customerPage, "submit", "requested");
+    assert.equal((await guidePage.goto(bookingUrl)).status(), 200);
+    await apply(guidePage, "accept", "confirmed");
+    await customerPage.reload();
+    await customerPage.getByRole("link", { name: "Booking voucher" }).click();
+    await customerPage
+      .getByText("Confirmation reference", { exact: false })
+      .first()
+      .waitFor();
+    await customerPage.goto(bookingUrl);
+    await apply(customerPage, "cancel", "cancelled");
+    await customerPage.getByText(/Refund entitlement/).waitFor();
 
     assert.equal((await account(customerPage)).email, customer.email);
     assert.equal((await account(guidePage)).email, guide.email);

@@ -168,4 +168,4 @@ Chrome 158 and Playwright Core 1.56.1 verified isolated sign-ins for a customer,
 guide, property owner, vehicle owner, and administrator. The customer was denied
 the administrator page. Property and vehicle applicants submitted applications,
 the administrator approved them, and each approved account opened listing
-management. Complete browser booking and listing journeys remain open.
+management. The Chrome suite also verifies a tour booking from resource selection and quote through hold, submission, guide acceptance, voucher, and cancellation with refund entitlement. Property and vehicle booking and provider listing journeys remain open.
