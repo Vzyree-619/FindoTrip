@@ -1663,6 +1663,25 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 200);
         assert.match(await r.text(), /Confirmation reference/);
+        const unrelatedLogin = await form("/login", {
+          intent: "login",
+          ...sessionCredentials,
+        });
+        assert.equal(unrelatedLogin.status, 302);
+        const unrelatedCookies = unrelatedLogin.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; ");
+        assert.ok(unrelatedCookies);
+        const deniedCalendar = await fetch(webOrigin + calendarExport, {
+          headers: { Cookie: unrelatedCookies },
+        });
+        assert.equal(deniedCalendar.status, 404);
+        assert.equal(deniedCalendar.headers.get("content-disposition"), null);
+        assert.equal(
+          deniedCalendar.headers.get("cache-control"),
+          "private, no-store",
+        );
         const ics = await fetch(webOrigin + calendarExport, {
           headers: { Cookie: guestCookies },
         });
@@ -1671,6 +1690,12 @@ for (const mode of ["development", "production"]) {
         assert.match(ics.headers.get("content-disposition"), /attachment/);
         assert.match(ics.headers.get("cache-control"), /no-store/);
         const calendar = await ics.text();
+        const providerCalendar = await fetch(webOrigin + calendarExport, {
+          headers: { Cookie: cookies },
+        });
+        assert.equal(providerCalendar.status, 200);
+        assert.equal(await providerCalendar.text(), calendar);
+
         const utcCalendarTime = (instant) =>
           new Date(instant).toISOString().replace(/[-:]|\.\d{3}/g, "");
         assert.ok(

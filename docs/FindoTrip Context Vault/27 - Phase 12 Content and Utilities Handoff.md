@@ -5,7 +5,7 @@
 - Open an authorized confirmed or completed booking and select **Download calendar event**. The route is `/bookings/:id/calendar.ics`.
 - The web resource reads the real booking using the existing Rust authorization check. It returns an attachment with a stable event ID and the stored service start and end converted to UTC. Only the booking title and schedule are included.
 - The generated event uses iCalendar text escaping, CRLF line endings, and UTF-8 line folding. See [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
-- Downloaded files are snapshots. A later cancellation blocks a fresh download. Calendar sync and cancellation updates inside imported calendars remain open.
+- Downloaded files are snapshots. A later cancellation blocks a fresh download. Google and Outlook synchronization is deferred. Synchronization would require OAuth-scoped adapters and a conflict policy covering booking changes and cancellations.
 
 ## Public information pages
 
@@ -100,3 +100,7 @@ Team, Investor Inquiries, and Cookies and Browser Storage passed the
 frontend contract, type, lint, production build, and 20 unit checks.
 Both PostgreSQL-backed web journeys verified signed-out rendering,
 metadata, workflow links, and inclusion in the public sitemap.
+
+Both PostgreSQL-backed web modes verified that the traveler and assigned
+provider receive the same calendar snapshot. An unrelated signed-in
+account receives 404 with private caching headers and no attachment.
