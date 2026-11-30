@@ -171,3 +171,13 @@ the administrator approved them, and each approved account opened listing
 management. The Chrome suite also verifies a tour booking from resource selection and quote through hold, submission, guide acceptance, voucher, and cancellation with refund entitlement. The property journey verifies browser photo upload, listing review and publication, room-night inventory, quote, hold, provider acceptance, voucher, and cancellation. The vehicle journey verifies browser upload of a photo and a private PDF, listing review and publication, rental inventory, quote, hold, provider acceptance, voucher, and cancellation. Administrator credential access succeeds and the customer receives 404.
 
 The production Chrome run also verified guide listing creation, administrator approval, publication, departure scheduling, and booking against the new departure. The property and vehicle journeys ran in the same suite.
+
+## Local catalog load target
+
+Set `FINDOTRIP_CATALOG_LOAD=1` for the production identity acceptance test.
+The test adds 2,400 synthetic published properties across three cities in its
+disposable PostgreSQL database. The workload runs 120 filtered, sorted, paged
+catalog requests through 12 concurrent clients, following three warmup reads.
+The local target is p95 at or below 500 ms with zero errors and exact
+filtering, pagination, and price ordering. This is a local acceptance budget.
+Hosted traffic and capacity targets remain open.

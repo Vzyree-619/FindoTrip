@@ -3780,6 +3780,72 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 302);
         assert.equal(r.headers.get("location"), "/account");
+        if (
+          mode === "production" &&
+          process.env.FINDOTRIP_CATALOG_LOAD === "1"
+        ) {
+          sql(
+            `
+            INSERT INTO listings(id,owner_id,kind,title,description,city,country,amenities,currency,
+                rate_minor,status,published,approved_revision)
+            SELECT 'catalog-load-'||n,l.owner_id,'property','Scale fixture '||n,l.description,
+                (ARRAY['Gilgit','Hunza','Islamabad'])[1+n%3],l.country,l.amenities,'PKR',
+                100000+n,'approved',true,1
+            FROM listings l CROSS JOIN generate_series(1,2400) n WHERE l.id='${property.id}';
+            INSERT INTO property_details(listing_id,details)
+            SELECT 'catalog-load-'||n,p.details FROM property_details p
+              CROSS JOIN generate_series(1,2400) n WHERE p.listing_id='${property.id}';
+            ANALYZE listings;
+          `,
+            name,
+          );
+          const latencies = [];
+          const search = async (index) => {
+            const city = ["Gilgit", "Hunza", "Islamabad"][index % 3];
+            const page = (index % 5) + 1;
+            const sort = index % 2 ? "price_asc" : "price_desc";
+            const query = new URLSearchParams({
+              q: "Scale fixture",
+              kind: "property",
+              city,
+              page: String(page),
+              per_page: "12",
+              sort,
+            });
+            const start = performance.now();
+            const result = (await publicApi.catalog(query.toString())).data;
+            const elapsed = performance.now() - start;
+            assert.equal(result.total, 800);
+            assert.equal(result.page, page);
+            assert.equal(result.items.length, 12);
+            assert(
+              result.items.every(
+                (item) => item.city === city && item.kind === "property",
+              ),
+            );
+            const rates = result.items.map((item) => Number(item.rate_minor));
+            assert.deepEqual(
+              rates,
+              rates.toSorted((a, b) => (sort === "price_asc" ? a - b : b - a)),
+            );
+            return elapsed;
+          };
+          await Promise.all([search(0), search(1), search(2)]);
+          await Promise.all(
+            Array.from({ length: 12 }, (_, worker) =>
+              (async () => {
+                for (let repeat = 0; repeat < 10; repeat++)
+                  latencies.push(await search(worker * 10 + repeat));
+              })(),
+            ),
+          );
+          const sorted = latencies.toSorted((a, b) => a - b);
+          const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
+          console.log(
+            `Catalog load: ${sorted.length} requests, p95 ${p95.toFixed(1)} ms`,
+          );
+          assert(p95 <= 500, `Catalog p95 ${p95.toFixed(1)} ms exceeds 500 ms`);
+        }
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);
