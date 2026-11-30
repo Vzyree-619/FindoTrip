@@ -9,6 +9,7 @@ export async function checkBrowserPersonas({
   applicants,
   tour,
   endService,
+  reconcileOffline,
 }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
   const browser = await chromium.launch({
@@ -393,6 +394,11 @@ export async function checkBrowserPersonas({
       assert.equal(refunded.data.refunds.length, 1);
       assert.equal(refunded.data.refunds[0].state, "succeeded");
       assert.equal(refunded.data.refunds[0].amount_minor, total);
+      reconcileOffline(
+        new URL(bookingUrl).pathname.split("/").pop(),
+        total,
+        refundReference,
+      );
       const completedUrl = await book(scenario);
       const completedId = new URL(completedUrl).pathname.split("/").pop();
       endService(completedId);

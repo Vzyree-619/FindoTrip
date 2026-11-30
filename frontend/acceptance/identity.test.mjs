@@ -3444,6 +3444,36 @@ for (const mode of ["development", "production"]) {
             },
             applicants,
             tour: { listingId, ...input },
+            reconcileOffline: (id, total, evidence) => {
+              assert.match(id, /^[0-9a-f-]{36}$/);
+              const record = JSON.parse(
+                sql(
+                  `SELECT json_build_object(
+                    'state',b.status,'quoted',b.snapshot->>'total_minor',
+                    'method',p.method,'payment',p.state,'gross',p.gross_minor::text,
+                    'refund_count',count(r.id),'refunded',sum(r.amount_minor)::text,
+                    'net',(p.gross_minor-sum(r.amount_minor))::text,
+                    'evidence',max(r.offline_evidence),
+                    'settled',EXISTS(SELECT 1 FROM finance_settlements s WHERE s.booking_id=b.id)
+                  ) FROM bookings b JOIN booking_payments p ON p.booking_id=b.id
+                  LEFT JOIN finance_refunds r ON r.booking_id=b.id AND r.state='succeeded'
+                  WHERE b.id='${id}' GROUP BY b.id,p.booking_id`,
+                  name,
+                ),
+              );
+              assert.deepEqual(record, {
+                state: "cancelled",
+                quoted: total,
+                method: "offline",
+                payment: "offline_confirmed",
+                gross: total,
+                refund_count: 1,
+                refunded: total,
+                net: "0",
+                evidence,
+                settled: false,
+              });
+            },
             endService: (id) => {
               assert.match(id, /^[0-9a-f-]{36}$/);
               sql(
