@@ -243,6 +243,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
         start: v("start"),
         end: v("end"),
         quantity: Number(v("quantity")),
+        ...(intent === "quote" && v("promotion_code").trim()
+          ? { promotion_code: v("promotion_code").trim() }
+          : {}),
       };
       path = `/listings/${encodeURIComponent(params.id!)}/${intent === "quote" ? "quotes" : intent}`;
     }
@@ -262,15 +265,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data(
         {
           error:
-            response.status === 409
-              ? "Capacity or configuration changed, or another interval conflicts. Reload and check again."
-              : response.status === 401
-                ? "Sign in again to request a quote."
-                : response.status === 403
-                  ? "Permission or security check failed."
-                  : result.error?.code === "STAY_RESTRICTION"
-                    ? "This stay does not meet the configured minimum or maximum nights."
-                    : "Check resource ownership, dates, amounts and capacity. The complete update was rejected.",
+            result.error?.code === "PROMOTION_UNAVAILABLE"
+              ? "This promotion is unavailable for these dates, prices, or redemption limits."
+              : response.status === 409
+                ? "Capacity or configuration changed, or another interval conflicts. Reload and check again."
+                : response.status === 401
+                  ? "Sign in again to request a quote."
+                  : response.status === 403
+                    ? "Permission or security check failed."
+                    : result.error?.code === "STAY_RESTRICTION"
+                      ? "This stay does not meet the configured minimum or maximum nights."
+                      : "Check resource ownership, dates, amounts and capacity. The complete update was rejected.",
           availability: null,
           alternatives: null,
         },
@@ -360,6 +365,13 @@ function Breakdown({ item }: { item: S["Availability"] }) {
       {item.total_minor && (
         <p className="my-3 text-xl font-semibold">
           PKR {rupees(item.total_minor)}
+        </p>
+      )}
+      {item.promotion && (
+        <p>
+          Promotion {item.promotion.code} saves PKR{" "}
+          {rupees(item.promotion.discount_minor)} on PKR{" "}
+          {rupees(item.promotion.original_total_minor)}.
         </p>
       )}
       {item.lines.map((line, i) => {
@@ -949,6 +961,14 @@ export default function Inventory() {
                         type="number"
                         value={1}
                       />
+                      <label className="field">
+                        Promotion code (optional for quotes)
+                        <input
+                          name="promotion_code"
+                          maxLength={32}
+                          autoComplete="off"
+                        />
+                      </label>
                       <button name="intent" value="availability">
                         Check availability and price
                       </button>

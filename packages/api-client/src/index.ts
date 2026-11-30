@@ -792,7 +792,7 @@ export function createApiClient(options: {
         "POST",
         input,
       ),
-    createQuote: (id: string, input: Schemas["AvailabilityInput"]) =>
+    createQuote: (id: string, input: Schemas["QuoteInput"]) =>
       request(
         `/api/v1/listings/${encodeURIComponent(id)}/quotes`,
         isQuote,

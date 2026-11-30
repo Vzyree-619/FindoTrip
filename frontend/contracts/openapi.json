@@ -4678,7 +4678,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AvailabilityInput"
+                "$ref": "#/components/schemas/QuoteInput"
               }
             }
           },
@@ -9404,6 +9404,16 @@
             "type": "integer",
             "format": "int32"
           },
+          "promotion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromotionDiscount"
+              }
+            ]
+          },
           "quantity": {
             "type": "integer",
             "format": "int32",
@@ -12586,6 +12596,25 @@
         },
         "additionalProperties": false
       },
+      "PromotionDiscount": {
+        "type": "object",
+        "required": [
+          "code",
+          "original_total_minor",
+          "discount_minor"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "discount_minor": {
+            "type": "string"
+          },
+          "original_total_minor": {
+            "type": "string"
+          }
+        }
+      },
       "Property": {
         "type": "object",
         "required": [
@@ -12694,6 +12723,38 @@
             "$ref": "#/components/schemas/Availability"
           }
         }
+      },
+      "QuoteInput": {
+        "type": "object",
+        "required": [
+          "resource_id",
+          "start",
+          "end",
+          "quantity"
+        ],
+        "properties": {
+          "end": {
+            "type": "string"
+          },
+          "promotion_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "resource_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "QuoteResponse": {
         "type": "object",

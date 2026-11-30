@@ -1805,6 +1805,7 @@ export interface components {
             listing_id: string;
             /** Format: int32 */
             listing_revision: number;
+            promotion?: null | components["schemas"]["PromotionDiscount"];
             /** Format: int32 */
             quantity: number;
             resource_id: string;
@@ -2599,6 +2600,11 @@ export interface components {
             language: string;
             marketing: boolean;
         };
+        PromotionDiscount: {
+            code: string;
+            discount_minor: string;
+            original_total_minor: string;
+        };
         Property: {
             address: string;
             cancellation_policy: string;
@@ -2626,6 +2632,14 @@ export interface components {
             expires_at: string;
             id: string;
             snapshot: components["schemas"]["Availability"];
+        };
+        QuoteInput: {
+            end: string;
+            promotion_code?: string | null;
+            /** Format: int32 */
+            quantity: number;
+            resource_id: string;
+            start: string;
         };
         QuoteResponse: {
             data: components["schemas"]["QuoteDto"];
@@ -6283,7 +6297,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AvailabilityInput"];
+                "application/json": components["schemas"]["QuoteInput"];
             };
         };
         responses: {

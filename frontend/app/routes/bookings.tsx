@@ -25,6 +25,8 @@ export const meta = () => [{ title: "Bookings · FindoTrip" }];
 const errorMessages: Record<string, string> = {
   BOOKING_HOLDS_PAUSED:
     "New booking holds are temporarily paused. Please try again later.",
+  PROMOTION_UNAVAILABLE:
+    "This promotion is no longer available. Request a new quote.",
   QUOTE_CHANGED:
     "The quote has changed. Check availability and request a new quote.",
   QUOTE_EXPIRED: "This quote has expired. Request a new quote.",
@@ -259,6 +261,12 @@ export default function Bookings() {
               {booking.snapshot.start} to {booking.snapshot.end} ·{" "}
               {booking.snapshot.timezone}
             </p>
+            {booking.snapshot.promotion && (
+              <p>
+                Promotion {booking.snapshot.promotion.code} saved{" "}
+                {amount(booking.snapshot.promotion.discount_minor)}.
+              </p>
+            )}
             <p>{contact}</p>
             <p>Booking total {amount(booking.snapshot.total_minor)}</p>
             <Link
@@ -325,6 +333,12 @@ export default function Bookings() {
             {quote.snapshot.start} to {quote.snapshot.end} ·{" "}
             {amount(quote.snapshot.total_minor)}
           </p>
+          {quote.snapshot.promotion && (
+            <p>
+              Promotion {quote.snapshot.promotion.code} saves{" "}
+              {amount(quote.snapshot.promotion.discount_minor)}.
+            </p>
+          )}
           <p>Payment options open after provider acceptance.</p>
           {quote.configuration_changed ? (
             <p role="alert">
