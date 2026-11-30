@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 
 export async function checkBrowserPersonas({
   origin,
@@ -41,6 +42,9 @@ export async function checkBrowserPersonas({
     assert.equal((await customerPage.goto(origin + "/admin")).status(), 403);
     assert.equal((await guidePage.goto(origin + "/manage")).status(), 200);
 
+    const cases = [
+      { ...tour, providerPage: guidePage, contactLabel: "Group leader name" },
+    ];
     for (const applicant of applicants) {
       const applicantPage = await signIn(applicant);
       await applicantPage
@@ -90,34 +94,97 @@ export async function checkBrowserPersonas({
         (await applicantPage.goto(origin + "/manage")).status(),
         200,
       );
-    }
+      if (applicant.capability === "property_owner") {
+        const title = "Browser guest house";
+        await applicantPage.getByRole("link", { name: "New property" }).click();
+        await applicantPage
+          .getByLabel("Upload file")
+          .setInputFiles(
+            fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
+          );
+        const editor = applicantPage.locator("form").filter({
+          has: applicantPage.getByRole("button", {
+            name: "Save listing draft",
+          }),
+        });
+        for (const [field, value] of Object.entries({
+          title,
+          description: "A guest house for browser acceptance.",
+          city: "Gilgit",
+          rate: "1500",
+          property_type: "Guest house",
+          address: "Fixture address in Gilgit",
+          cancellation_policy: "Cancel before the stay begins.",
+          house_rules: "Quiet after ten.",
+          room_0_name: "Double room",
+          room_0_beds: "One double bed",
+          room_0_rate: "1500",
+        })) {
+          await editor.locator(`[name="${field}"]`).fill(value);
+        }
+        await editor.getByRole("checkbox", { name: "Include photo" }).check();
+        await editor
+          .getByRole("button", { name: "Save listing draft" })
+          .click();
+        await applicantPage.waitForURL(/\/manage\/[^/]+$/);
+        const editUrl = applicantPage.url();
+        const listingId = new URL(editUrl).pathname.split("/").pop();
+        await applicantPage
+          .getByRole("button", { name: "submit", exact: true })
+          .click();
+        await applicantPage.getByText(/Status: submitted/).waitFor();
 
-    await customerPage.goto(origin + "/availability/" + tour.listingId);
-    const quoteButton = customerPage.getByRole("button", {
-      name: /Create five-minute quote/,
-    });
-    const quoteForm = customerPage.locator("form").filter({ has: quoteButton });
-    await customerPage
-      .getByLabel("Choose resource")
-      .selectOption(tour.resource_id);
-    assert.equal(
-      await quoteForm.locator('[name="resource_id"]').inputValue(),
-      tour.resource_id,
-    );
-    await quoteForm.locator('[name="start"]').fill(tour.start);
-    await quoteForm.locator('[name="end"]').fill(tour.end);
-    await quoteForm.locator('[name="quantity"]').fill(String(tour.quantity));
-    await quoteButton.click();
-    await customerPage.waitForURL("**/quotes/*");
-    await customerPage
-      .getByRole("link", { name: "Continue to checkout" })
-      .click();
-    await customerPage.getByLabel("Group leader name").fill(customer.name);
-    await customerPage
-      .getByRole("button", { name: "Hold availability" })
-      .click();
-    await customerPage.waitForURL("**/bookings/*");
-    const bookingUrl = customerPage.url();
+        await adminPage.goto(origin + "/listing-review");
+        const listingReview = adminPage.locator("section").filter({
+          has: adminPage
+            .getByRole("heading", { name: title, exact: true })
+            .first(),
+        });
+        await listingReview
+          .getByLabel("Reason for change")
+          .fill("Browser listing approved");
+        await listingReview
+          .getByRole("button", { name: "approved", exact: true })
+          .click();
+        await listingReview
+          .getByText(/property.*approved.*Revision/)
+          .first()
+          .waitFor();
+        await applicantPage.goto(editUrl);
+        await applicantPage
+          .getByRole("button", { name: "publish", exact: true })
+          .click();
+        await applicantPage.getByText(/Status: approved.*Published/).waitFor();
+
+        await applicantPage.goto(origin + "/inventory/" + listingId);
+        const start = tour.start.slice(0, 10);
+        const end = new Date(Date.parse(start) + 2 * 86400000)
+          .toISOString()
+          .slice(0, 10);
+        const resourceId = await applicantPage
+          .locator('select[name="day_resource"]')
+          .inputValue();
+        await applicantPage.getByLabel("First night").fill(start);
+        await applicantPage.getByLabel("End date (excluded)").fill(end);
+        await applicantPage.getByLabel("Total rooms for each night").fill("2");
+        await applicantPage
+          .getByRole("button", { name: "Save inventory and pricing" })
+          .click();
+        await applicantPage
+          .getByText(/Version 1\. Changes are atomic/)
+          .waitFor();
+        cases.push({
+          listingId,
+          resource_id: resourceId,
+          start,
+          end,
+          quantity: 1,
+          providerPage: applicantPage,
+          contactLabel: "Lead guest name",
+          editUrl,
+        });
+      }
+    }
 
     const apply = async (page, command, status) => {
       await page.locator('select[name="action"]').selectOption(command);
@@ -127,18 +194,63 @@ export async function checkBrowserPersonas({
         .filter({ hasText: new RegExp(`^${status}$`) })
         .waitFor();
     };
-    await apply(customerPage, "submit", "requested");
-    assert.equal((await guidePage.goto(bookingUrl)).status(), 200);
-    await apply(guidePage, "accept", "confirmed");
-    await customerPage.reload();
-    await customerPage.getByRole("link", { name: "Booking voucher" }).click();
-    await customerPage
-      .getByText("Confirmation reference", { exact: false })
-      .first()
-      .waitFor();
-    await customerPage.goto(bookingUrl);
-    await apply(customerPage, "cancel", "cancelled");
-    await customerPage.getByText(/Refund entitlement/).waitFor();
+    for (const scenario of cases) {
+      await customerPage.goto(origin + "/availability/" + scenario.listingId);
+      const quoteButton = customerPage.getByRole("button", {
+        name: /Create five-minute quote/,
+      });
+      const quoteForm = customerPage
+        .locator("form")
+        .filter({ has: quoteButton });
+      await customerPage
+        .getByLabel("Choose resource")
+        .selectOption(scenario.resource_id);
+      assert.equal(
+        await quoteForm.locator('[name="resource_id"]').inputValue(),
+        scenario.resource_id,
+      );
+      await quoteForm.locator('[name="start"]').fill(scenario.start);
+      await quoteForm.locator('[name="end"]').fill(scenario.end);
+      await quoteForm
+        .locator('[name="quantity"]')
+        .fill(String(scenario.quantity));
+      await quoteButton.click();
+      await customerPage.waitForURL("**/quotes/*");
+      await customerPage
+        .getByRole("link", { name: "Continue to checkout" })
+        .click();
+      await customerPage.getByLabel(scenario.contactLabel).fill(customer.name);
+      await customerPage
+        .getByRole("button", { name: "Hold availability" })
+        .click();
+      await customerPage.waitForURL("**/bookings/*");
+      const bookingUrl = customerPage.url();
+
+      await apply(customerPage, "submit", "requested");
+      assert.equal(
+        (await scenario.providerPage.goto(bookingUrl)).status(),
+        200,
+      );
+      await apply(scenario.providerPage, "accept", "confirmed");
+      await customerPage.reload();
+      await customerPage.getByRole("link", { name: "Booking voucher" }).click();
+      await customerPage
+        .getByText("Confirmation reference", { exact: false })
+        .first()
+        .waitFor();
+      await customerPage.goto(bookingUrl);
+      await apply(customerPage, "cancel", "cancelled");
+      await customerPage.getByText(/Refund entitlement/).waitFor();
+      if (scenario.editUrl) {
+        await scenario.providerPage.goto(scenario.editUrl);
+        await scenario.providerPage
+          .getByRole("button", { name: "unpublish", exact: true })
+          .click();
+        await scenario.providerPage
+          .getByText(/Status: approved.*Not public/)
+          .waitFor();
+      }
+    }
 
     assert.equal((await account(customerPage)).email, customer.email);
     assert.equal((await account(guidePage)).email, guide.email);
