@@ -3444,6 +3444,14 @@ for (const mode of ["development", "production"]) {
             },
             applicants,
             tour: { listingId, ...input },
+            endService: (id) => {
+              assert.match(id, /^[0-9a-f-]{36}$/);
+              sql(
+                `UPDATE bookings SET service_start=now()-interval '2 days',
+                   service_end=now()-interval '1 day' WHERE id='${id}' AND status='confirmed'`,
+                name,
+              );
+            },
           });
         }
 

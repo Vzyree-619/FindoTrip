@@ -8,6 +8,7 @@ export async function checkBrowserPersonas({
   administrator,
   applicants,
   tour,
+  endService,
 }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
   const browser = await chromium.launch({
@@ -282,7 +283,7 @@ export async function checkBrowserPersonas({
         .filter({ hasText: new RegExp(`^${status}$`) })
         .waitFor();
     };
-    for (const scenario of cases) {
+    const book = async (scenario) => {
       await customerPage.goto(origin + "/availability/" + scenario.listingId);
       const quoteButton = customerPage.getByRole("button", {
         name: /Create five-minute quote/,
@@ -320,6 +321,10 @@ export async function checkBrowserPersonas({
         200,
       );
       await apply(scenario.providerPage, "accept", "confirmed");
+      return bookingUrl;
+    };
+    for (const scenario of cases) {
+      const bookingUrl = await book(scenario);
       await customerPage.reload();
       await customerPage.getByRole("link", { name: "Booking voucher" }).click();
       await customerPage
@@ -388,6 +393,32 @@ export async function checkBrowserPersonas({
       assert.equal(refunded.data.refunds.length, 1);
       assert.equal(refunded.data.refunds[0].state, "succeeded");
       assert.equal(refunded.data.refunds[0].amount_minor, total);
+      const completedUrl = await book(scenario);
+      const completedId = new URL(completedUrl).pathname.split("/").pop();
+      endService(completedId);
+      await scenario.providerPage.reload();
+      await apply(scenario.providerPage, "complete", "completed");
+      await customerPage.goto(origin + "/workspace");
+      const review = customerPage.locator("details").filter({
+        has: customerPage.locator(
+          `input[name="booking"][value="${completedId}"]`,
+        ),
+      });
+      await review.locator("summary").click();
+      for (const name of ["quality", "communication", "value_score"])
+        await review.locator(`select[name="${name}"]`).selectOption("5");
+      const reviewBody =
+        "Great service from the browser fixture " + completedId;
+      await review.getByLabel("Review", { exact: true }).fill(reviewBody);
+      await review.getByRole("button", { name: "Publish review" }).click();
+      await customerPage
+        .getByText(reviewBody, { exact: true })
+        .first()
+        .waitFor();
+      await customerPage.goto(
+        origin + "/listings/" + scenario.listingId + "/reviews",
+      );
+      await customerPage.getByText(reviewBody, { exact: true }).waitFor();
       if (scenario.editUrl) {
         await scenario.providerPage.goto(scenario.editUrl);
         await scenario.providerPage
