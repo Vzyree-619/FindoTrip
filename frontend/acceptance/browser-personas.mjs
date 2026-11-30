@@ -326,9 +326,68 @@ export async function checkBrowserPersonas({
         .getByText("Confirmation reference", { exact: false })
         .first()
         .waitFor();
+      const paymentUrl = bookingUrl + "/payment";
+      const bookingApi = bookingUrl.replace(origin, origin + "/api/v1");
+      const booking = await (await customerPage.request.get(bookingApi)).json();
+      const total = booking.data.snapshot.total_minor;
+      await customerPage.goto(paymentUrl);
+      await customerPage
+        .getByLabel("Offline payment reference")
+        .fill("Browser receipt");
+      await customerPage
+        .getByRole("button", { name: "Submit offline reference" })
+        .click();
+      await customerPage
+        .getByText("Reference Browser receipt", { exact: true })
+        .waitFor();
+      await scenario.providerPage.goto(bookingUrl);
+      await scenario.providerPage
+        .locator('select[name="action"]')
+        .selectOption("report_offline_payment");
+      await scenario.providerPage
+        .locator('input[name="reason"]')
+        .fill("Browser receipt verified");
+      await scenario.providerPage
+        .getByRole("button", { name: "Apply action" })
+        .click();
+      await scenario.providerPage
+        .getByText("Provider reported receiving payment offline")
+        .waitFor();
+      const paid = await (
+        await customerPage.request.get(bookingApi + "/payment")
+      ).json();
+      assert.equal(paid.data.payment.state, "offline_confirmed");
+      assert.equal(paid.data.payment.gross_minor, total);
+
       await customerPage.goto(bookingUrl);
       await apply(customerPage, "cancel", "cancelled");
       await customerPage.getByText(/Refund entitlement/).waitFor();
+      await adminPage.goto(paymentUrl);
+      const minor = BigInt(total);
+      await adminPage
+        .getByLabel("Amount in PKR")
+        .fill(`${minor / 100n}.${(minor % 100n).toString().padStart(2, "0")}`);
+      await adminPage
+        .getByLabel("Reason", { exact: true })
+        .fill("Browser cancellation refund");
+      await adminPage.getByRole("button", { name: "Request refund" }).click();
+      const refundReference =
+        "Browser refund " + new URL(bookingUrl).pathname.split("/").pop();
+      await adminPage
+        .getByLabel("External refund reference")
+        .fill(refundReference);
+      await adminPage
+        .getByRole("button", { name: "Record offline refund" })
+        .click();
+      await adminPage
+        .getByText("Reference " + refundReference, { exact: true })
+        .waitFor();
+      const refunded = await (
+        await customerPage.request.get(bookingApi + "/payment")
+      ).json();
+      assert.equal(refunded.data.refunds.length, 1);
+      assert.equal(refunded.data.refunds[0].state, "succeeded");
+      assert.equal(refunded.data.refunds[0].amount_minor, total);
       if (scenario.editUrl) {
         await scenario.providerPage.goto(scenario.editUrl);
         await scenario.providerPage
