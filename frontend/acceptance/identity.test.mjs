@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:net";
+import { createServer as createHttpServer } from "node:http";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
@@ -79,6 +80,34 @@ for (const mode of ["development", "production"]) {
       const mediaRoot = mkdtempSync(
         path.join(tmpdir(), "findotrip-acceptance-media-"),
       );
+      const geocoderRequests = [];
+      const geocoder = createHttpServer((request, response) => {
+        geocoderRequests.push(request.url);
+        response.setHeader("Content-Type", "application/json");
+        response.end(
+          JSON.stringify([
+            {
+              display_name: "Islamabad, Pakistan",
+              lat: "33.6905",
+              lon: "73.0505",
+              address: { country_code: "pk" },
+            },
+            {
+              display_name: "Foreign result",
+              lat: "28",
+              lon: "77",
+              address: { country_code: "in" },
+            },
+            {
+              display_name: "Outside weather bounds",
+              lat: "38.0004",
+              lon: "73",
+              address: { country_code: "pk" },
+            },
+          ]),
+        );
+      }).listen(0, "127.0.0.1");
+      await once(geocoder, "listening");
       const env = {
         ...process.env,
         MEDIA_ROOT: mediaRoot,
@@ -93,6 +122,7 @@ for (const mode of ["development", "production"]) {
         PORT: new URL(apiOrigin).port,
         BIND_HOST: "127.0.0.1",
         API_INTERNAL_ORIGIN: apiOrigin,
+        GEOCODER_ORIGIN: "http://127.0.0.1:" + geocoder.address().port,
       };
       const bins = path.join(backend, "target/debug");
       const children = [];
@@ -194,6 +224,21 @@ for (const mode of ["development", "production"]) {
           (await fetch(webOrigin + "/currency?amount=100&currency=XXX")).status,
           422,
         );
+        const invalidDestination = await fetch(webOrigin + "/weather?q=%3C");
+        assert.equal(invalidDestination.status, 422);
+        assert.equal(geocoderRequests.length, 0);
+        for (const query of ["Islamabad", "islamabad"]) {
+          const destinations = await fetch(webOrigin + "/weather?q=" + query);
+          assert.equal(destinations.status, 200);
+          assert.equal(destinations.headers.get("cache-control"), "no-store");
+          const html = await destinations.text();
+          assert.match(html, /href="\/weather\?point=33\.691%2C73\.050"/);
+          assert.match(html, /Islamabad, Pakistan/);
+          assert.doesNotMatch(html, /Foreign result|Outside weather bounds/);
+        }
+        assert.deepEqual(geocoderRequests, [
+          "/search?q=Islamabad&format=jsonv2&countrycodes=pk&limit=5&addressdetails=1",
+        ]);
         assert.equal(
           (await fetch(webOrigin + "/weather?city=unknown")).status,
           422,
@@ -3608,6 +3653,7 @@ for (const mode of ["development", "production"]) {
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);
+        await new Promise((resolve) => geocoder.close(resolve));
         rmSync(mediaRoot, { recursive: true, force: true });
       }
     },

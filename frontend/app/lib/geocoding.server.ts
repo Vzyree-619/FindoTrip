@@ -3,10 +3,14 @@ import { readProviderJson } from "./provider-json.server.ts";
 
 type Place = { label: string; point: string };
 
+function insideWeatherBounds(lat: number, lon: number) {
+  return lat >= 23 && lat <= 38 && lon >= 60 && lon <= 79;
+}
+
 export function pakistanPoint(value: string) {
   if (!/^\d{2}(?:\.\d{1,4})?,\d{2}(?:\.\d{1,4})?$/.test(value)) return null;
   const [lat, lon] = value.split(",").map(Number);
-  if (lat < 23 || lat > 38 || lon < 60 || lon > 79) return null;
+  if (!insideWeatherBounds(lat, lon)) return null;
   return `${lat.toFixed(3)},${lon.toFixed(3)}` as `${number},${number}`;
 }
 
@@ -55,6 +59,7 @@ export function createPlaceSearch(
           continue;
         const lat = Number(row.lat),
           lon = Number(row.lon);
+        if (!insideWeatherBounds(lat, lon)) continue;
         const point = pakistanPoint(lat.toFixed(3) + "," + lon.toFixed(3));
         if (point) places.push({ label: row.display_name, point });
       }
