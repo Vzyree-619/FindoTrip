@@ -3244,6 +3244,66 @@ for (const mode of ["development", "production"]) {
           );
         }
 
+        outbox(`
+          WITH cases(id,held_at,submitted_at,status) AS (VALUES
+            ('conversion-unsubmitted','2021-01-01T10:00Z'::timestamptz,NULL::timestamptz,'expired'),
+            ('conversion-early-cancel','2021-01-01T10:00Z','2021-01-01T10:01Z','cancelled'),
+            ('conversion-late-cancel','2021-01-01T10:00Z','2021-01-01T10:01Z','cancelled'),
+            ('conversion-submit-cutoff','2021-01-01T10:00Z','2021-01-01T19:00Z','requested'),
+            ('conversion-confirm-cutoff','2021-01-01T10:00Z','2021-01-01T10:01Z','confirmed'),
+            ('conversion-prior-hold','2020-12-31T18:59Z','2021-01-01T10:01Z','requested'),
+            ('conversion-hold-cutoff','2021-01-01T19:00Z',NULL,'held')
+          ), quotes AS (
+            INSERT INTO price_quotes(id,user_id,listing_id,configuration_version,snapshot)
+            SELECT cases.id,b.customer_id,b.listing_id,q.configuration_version,q.snapshot
+            FROM bookings b JOIN price_quotes q ON q.id=b.quote_id CROSS JOIN cases
+            WHERE b.id='report-ledger' RETURNING id
+          )
+          INSERT INTO bookings(id,quote_id,customer_id,provider_id,listing_id,kind,title,details,
+            snapshot,policy,status,service_start,service_end,hold_expires_at,idempotency_key,
+            created_at,submitted_at)
+          SELECT cases.id,quotes.id,b.customer_id,b.provider_id,b.listing_id,b.kind,b.title,b.details,
+            b.snapshot,b.policy,cases.status,b.service_start,b.service_end,b.hold_expires_at,cases.id,
+            cases.held_at,cases.submitted_at
+          FROM quotes JOIN cases USING(id) CROSS JOIN bookings b WHERE b.id='report-ledger';
+          INSERT INTO booking_events(booking_id,status,created_at)
+          VALUES ('conversion-early-cancel','cancelled','2021-01-01T10:02Z'),
+                 ('conversion-late-cancel','confirmed','2021-01-01T10:02Z'),
+                 ('conversion-late-cancel','cancelled','2021-01-01T10:03Z'),
+                 ('conversion-confirm-cutoff','confirmed','2021-01-01T19:00Z');
+        `);
+        const conversion = (
+          await admin.adminReport(
+            "2021-01-01T00:00:00+05:00",
+            "2021-01-02T00:00:00+05:00",
+          )
+        ).data.bookings;
+        assert.deepEqual(conversion, {
+          holds_created: 6,
+          submitted: 4,
+          confirmed: 2,
+          cancelled: 2,
+          confirmed_after_submission: 2,
+          cancelled_after_confirmation: 1,
+        });
+        const conversionExport = await fetch(
+          webOrigin + exportPath + "?from=2021-01-01&to=2021-01-02",
+          { headers: { Cookie: adminCookies } },
+        );
+        assert.equal(conversionExport.status, 200);
+        const conversionCsv = await conversionExport.text();
+        for (const [metric, rate] of Object.entries({
+          hold_submission_rate: "66.7",
+          submission_confirmation_rate: "50.0",
+          post_confirmation_cancellation_rate: "50.0",
+        })) {
+          assert.ok(
+            conversionCsv.includes(
+              `"bookings","${metric}","","${rate}","percent"`,
+            ),
+          );
+        }
+
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

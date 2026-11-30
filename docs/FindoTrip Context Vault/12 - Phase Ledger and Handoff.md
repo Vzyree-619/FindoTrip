@@ -425,3 +425,9 @@ API and CSV. The fixture checks a reply exactly at its deadline, a late
 reply, overdue and reopened tickets, a reply at the exclusive report
 cutoff, and resolution without a reply. Both PostgreSQL-backed web modes
 and frontend checks passed.
+
+P11-09 now reconciles a mixed booking cohort against the admin API and
+CSV. The fixture covers abandoned holds, cancellation before and after
+confirmation, and events at the exclusive cutoff. It checks exact counts
+and all three conversion rates. Both PostgreSQL-backed web modes and
+frontend checks passed.
