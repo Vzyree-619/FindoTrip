@@ -9,6 +9,7 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 import { AdminNavigation } from "../lib/admin-navigation";
 import {
   csrfCookie,
@@ -165,6 +166,7 @@ const local = new Intl.DateTimeFormat("en-PK", {
 export default function AdminPromotions() {
   const { list, csrf, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
   return (
     <main
@@ -182,7 +184,7 @@ export default function AdminPromotions() {
         <>
           <AdminNavigation />
           {result?.message && (
-            <p role="alert" className="notice">
+            <p ref={feedback} tabIndex={-1} role="alert" className="notice">
               {result.message}
             </p>
           )}

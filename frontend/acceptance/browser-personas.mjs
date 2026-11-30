@@ -44,6 +44,53 @@ export async function checkBrowserPersonas({
     assert.equal((await customerPage.goto(origin + "/admin")).status(), 403);
     assert.equal((await guidePage.goto(origin + "/manage")).status(), 200);
 
+    const originalViewport = adminPage.viewportSize();
+    await adminPage.setViewportSize({ width: 320, height: 720 });
+    assert.equal(
+      (await adminPage.goto(origin + "/admin/promotions")).status(),
+      200,
+    );
+    await adminPage.keyboard.press("Tab");
+    assert.equal(
+      await adminPage.locator(":focus").textContent(),
+      "Skip to content",
+    );
+    await adminPage.keyboard.press("Enter");
+    assert.equal(await adminPage.locator(":focus").getAttribute("id"), "main");
+    await adminPage.keyboard.press("Tab");
+    assert.match(
+      await adminPage.locator(":focus").textContent(),
+      /Administration menu/,
+    );
+    await adminPage.keyboard.press("Enter");
+    await adminPage.keyboard.press("Tab");
+    assert.equal(
+      await adminPage.locator(":focus").getAttribute("href"),
+      "/admin",
+    );
+    assert(
+      await adminPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    const create = adminPage.locator("form").filter({
+      has: adminPage.getByRole("button", { name: "Create promotion" }),
+    });
+    for (const [name, value] of Object.entries({
+      code: "BAD_CODE",
+      discount: "10",
+      starts_at: "2030-01-01T09:00",
+      ends_at: "2030-01-02T09:00",
+      total_limit: "5",
+    }))
+      await create.locator(`[name="${name}"]`).fill(value);
+    await create.getByRole("button", { name: "Create promotion" }).click();
+    await adminPage
+      .locator('[role="alert"]:focus')
+      .filter({ hasText: /Enter a code with 3–32/ })
+      .waitFor();
+    await adminPage.setViewportSize(originalViewport);
+
     const cases = [];
     const providers = [
       { page: guidePage, kind: "tour", title: "Browser valley tour" },
