@@ -15,9 +15,20 @@ export async function checkBrowserPersonas({
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome-stable",
   });
+  const browserErrors = [];
   const signIn = async (identity) => {
     const context = await browser.newContext();
     const page = await context.newPage();
+    page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        /hydrat|server html|did not match|minified react error/i.test(
+          message.text(),
+        )
+      )
+        browserErrors.push(message.text());
+    });
     page.setDefaultTimeout(10_000);
     await page.goto(origin + "/login");
     await page.getByLabel("Email", { exact: true }).fill(identity.email);
@@ -509,6 +520,22 @@ export async function checkBrowserPersonas({
       }
     }
 
+    await customerPage.goto(origin + "/account", { waitUntil: "networkidle" });
+    const documentEpoch = await customerPage.evaluate(
+      () => performance.timeOrigin,
+    );
+    for (const [text, path] of [
+      ["Favorites, reviews, and privacy settings", "/workspace"],
+      ["Bookings and vouchers", "/bookings"],
+    ]) {
+      await customerPage.getByRole("link", { name: text }).click();
+      await customerPage.waitForURL(origin + path);
+      assert.equal(
+        await customerPage.evaluate(() => performance.timeOrigin),
+        documentEpoch,
+      );
+    }
+    assert.deepEqual(browserErrors, []);
     assert.equal((await account(customerPage)).email, customer.email);
     assert.equal((await account(guidePage)).email, guide.email);
     assert.equal((await account(adminPage)).email, administrator.email);
