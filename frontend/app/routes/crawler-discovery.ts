@@ -15,6 +15,9 @@ const publicPages = [
   "/currency",
   "/privacy",
   "/press",
+  "/team",
+  "/investors",
+  "/cookies",
 ];
 const disallowedPaths = [
   "/account",

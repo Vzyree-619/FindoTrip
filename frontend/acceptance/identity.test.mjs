@@ -175,6 +175,9 @@ for (const mode of ["development", "production"]) {
           ["/weather", "Travel weather", "/tips"],
           ["/tips", "Travel tips", "/date-search"],
           ["/press", "Press and media", "/contact"],
+          ["/team", "The FindoTrip team", "/partners"],
+          ["/investors", "Investor inquiries", "/contact"],
+          ["/cookies", "Cookies and browser storage", "/account"],
           ["/privacy", "Privacy and account data", "/workspace#privacy"],
         ]) {
           const response = await fetch(webOrigin + path);
@@ -231,6 +234,9 @@ for (const mode of ["development", "production"]) {
             "/currency",
             "/privacy",
             "/press",
+            "/team",
+            "/investors",
+            "/cookies",
           ].map((path) => "<loc>" + webOrigin + path + "</loc>"),
         );
         const robots = await fetch(webOrigin + "/robots.txt");

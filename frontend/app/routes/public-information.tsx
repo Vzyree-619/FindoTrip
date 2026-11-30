@@ -39,6 +39,63 @@ const pages = {
       },
     ],
   },
+  "/team": {
+    title: "The FindoTrip team",
+    description:
+      "Find the right FindoTrip contact for support, partnerships, and careers.",
+    sections: [
+      {
+        title: "Get help with a trip",
+        text: "Contact support for help with a booking, listing, or account.",
+        href: "/support",
+        link: "Contact support",
+      },
+      {
+        title: "Work with the team",
+        text: "Tell us about a proposed collaboration or browse open roles.",
+        href: "/partners",
+        link: "Send a partnership inquiry",
+        extra: { href: "/careers", link: "See open roles" },
+      },
+    ],
+  },
+  "/investors": {
+    title: "Investor inquiries",
+    description: "Contact FindoTrip about investment and due diligence.",
+    sections: [
+      {
+        title: "Contact FindoTrip",
+        text: "Include your organization, the nature of your inquiry, and the best way to reach you. Use the initial inquiry to request a follow-up before sharing confidential material.",
+        href: "/contact",
+        link: "Send an investor inquiry",
+      },
+      {
+        title: "Learn about the marketplace",
+        text: "Explore how travelers and providers use FindoTrip to book and offer travel services in Pakistan.",
+        href: "/about",
+        link: "About FindoTrip",
+      },
+    ],
+  },
+  "/cookies": {
+    title: "Cookies and browser storage",
+    description:
+      "Learn how FindoTrip uses browser storage for account sessions and chat drafts.",
+    sections: [
+      {
+        title: "Account sessions",
+        text: "FindoTrip uses a session cookie to keep you signed in. You can sign out this browser or review and end other sessions from your account.",
+        href: "/account",
+        link: "Manage account sessions",
+      },
+      {
+        title: "Unsent chat drafts",
+        text: "FindoTrip may keep queued chat drafts in this browser until they are sent or discarded. Clearing site data in your browser removes local drafts and can sign you out.",
+        href: "/privacy",
+        link: "Privacy and account data",
+      },
+    ],
+  },
   "/help": {
     title: "FindoTrip Help",
     description:
@@ -189,6 +246,9 @@ function informationPage(pathname: string): InformationPage {
   const path = pathname.toLowerCase().replace(/\/+$/, "");
   if (
     path === "/about" ||
+    path === "/team" ||
+    path === "/investors" ||
+    path === "/cookies" ||
     path === "/accessibility" ||
     path === "/tips" ||
     path === "/privacy" ||

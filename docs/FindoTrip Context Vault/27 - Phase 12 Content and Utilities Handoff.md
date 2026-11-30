@@ -15,6 +15,9 @@
 - `/tips` describes how to compare stays, rentals, and tours, check booking terms, and use vouchers, calendars, and support. It is linked from the footer and public sitemap.
 - `/privacy` explains account data exports, deletion requests, session management, and contact options. It links to the existing controls from the footer and sitemap. Formal policy text remains open.
 - `/press` provides a product description, the existing downloadable PNG logo, and a link to media inquiry intake. It appears in the footer and sitemap.
+- `/team` points visitors to support, partnership inquiries, and open roles.
+- `/investors` points investor and due diligence inquiries to the contact queue.
+- `/cookies` explains the session cookie and locally queued chat drafts, with links to account and privacy controls.
 - The pages use versioned copy, page-specific metadata, and footer navigation. Remaining legal and editorial pages are tracked under P12-03.
 
 ## Public discovery
@@ -92,3 +95,8 @@ Destination search passed all 24 frontend checks. A production preview against a
 The administrator inquiry queue filters new and closed entries by category. Pagination follows the filter and uses the API's `has_more` flag, so a final full page has no next link. The query orders by the full creation timestamp with UUID as a tie-breaker. Closing and reopening retain the current filters. Each inquiry links to Audit History for its reference. The audit projection contains event metadata, with email and message confined to the private queue. This change uses schema 17 without a migration.
 
 Inquiry audit entries now show **Inquiry closed** or **Inquiry reopened**, with the actor’s current display name and a link to the account. The API returns only the two allowed status values. An identical repeated status submission remains a no-op and does not add an event.
+
+Team, Investor Inquiries, and Cookies and Browser Storage passed the
+frontend contract, type, lint, production build, and 20 unit checks.
+Both PostgreSQL-backed web journeys verified signed-out rendering,
+metadata, workflow links, and inclusion in the public sitemap.
