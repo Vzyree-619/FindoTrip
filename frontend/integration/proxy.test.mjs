@@ -125,7 +125,12 @@ for (const mode of ["development", "production"]) {
         if (request.url === "/api/v1/me/mfa") {
           response.setHeader("Content-Type", "application/json");
           response.end(
-            JSON.stringify({ data: { available: true, enabled: false } }),
+            JSON.stringify({
+              data: {
+                available: true,
+                enabled: request.headers.cookie === "session=second",
+              },
+            }),
           );
           return;
         }
@@ -134,7 +139,11 @@ for (const mode of ["development", "production"]) {
           response.end(JSON.stringify({ data: { secret: "FIXTURESETUPKEY" } }));
           return;
         }
-        if (request.url === "/api/v1/me/mfa/confirm") {
+        if (
+          ["/api/v1/me/mfa/confirm", "/api/v1/me/mfa/recovery"].includes(
+            request.url,
+          )
+        ) {
           response.setHeader("Content-Type", "application/json");
           response.end(
             JSON.stringify({
@@ -521,8 +530,17 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(secondAccount.status, 200);
         const secondHtml = await secondAccount.text();
+        assert.match(secondHtml, /Replace recovery codes/);
+        assert.match(secondHtml, /Remove authenticator/);
         assert.match(secondHtml, /Second SSR Traveler/);
         assert.doesNotMatch(secondHtml, /First SSR Traveler/);
+        const rotatedCodes = await mfaAccountAction("mfa-recovery", {
+          mfa_code: "123456",
+        });
+        assert.equal(rotatedCodes.status, 200);
+        const rotatedHtml = await rotatedCodes.text();
+        assert.match(rotatedHtml, /Recovery codes replaced/);
+        assert.match(rotatedHtml, /fixture-recovery-code/);
         const publicAccount = await fetch(origin + "/account");
         assert.doesNotMatch(
           await publicAccount.text(),

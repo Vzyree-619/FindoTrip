@@ -233,6 +233,14 @@ export async function action({ request }: ActionFunctionArgs) {
       path = "/me/mfa/setup";
       input = { password: value("current_password") };
       break;
+    case "mfa-recovery":
+    case "mfa-remove":
+      path = intent === "mfa-recovery" ? "/me/mfa/recovery" : "/me/mfa/remove";
+      input = {
+        password: value("current_password"),
+        code: value("mfa_code").trim(),
+      };
+      break;
     case "mfa-confirm":
       path = "/me/mfa/confirm";
       input = {
@@ -380,14 +388,20 @@ export async function action({ request }: ActionFunctionArgs) {
         },
         { status: response.status, headers },
       );
-    if (intent === "mfa-setup" || intent === "mfa-confirm") {
+    if (
+      intent === "mfa-setup" ||
+      intent === "mfa-confirm" ||
+      intent === "mfa-recovery"
+    ) {
       return data(
         {
           error: null,
           message:
             intent === "mfa-confirm"
               ? "Authenticator enabled. Other sessions were signed out."
-              : null,
+              : intent === "mfa-recovery"
+                ? "Recovery codes replaced."
+                : null,
           setupSecret: result.data?.secret,
           recoveryCodes: result.data?.recovery_codes,
         },
@@ -663,7 +677,37 @@ export default function Account() {
             <section className="account-card" aria-labelledby="authenticator">
               <h2 id="authenticator">Authenticator app</h2>
               {mfa.enabled ? (
-                <p>Authenticator verification is enabled.</p>
+                <>
+                  <p>Authenticator verification is enabled.</p>
+                  {mfa.available && (
+                    <Form method="post" className="account-form">
+                      <input type="hidden" name="csrf" value={csrf} />
+                      <Field
+                        name="current_password"
+                        label="Current password"
+                        type="password"
+                        maxLength={128}
+                      />
+                      <label className="field">
+                        Authenticator or recovery code
+                        <input
+                          name="mfa_code"
+                          autoComplete="one-time-code"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          maxLength={64}
+                          required
+                        />
+                      </label>
+                      <button name="intent" value="mfa-recovery">
+                        Replace recovery codes
+                      </button>
+                      <button name="intent" value="mfa-remove">
+                        Remove authenticator
+                      </button>
+                    </Form>
+                  )}
+                </>
               ) : (
                 <>
                   <AuthForm intent="mfa-setup" csrf={csrf}>
@@ -711,7 +755,7 @@ export default function Account() {
                   <h3>Recovery codes</h3>
                   <p>
                     Save these codes somewhere private. Each code works once and
-                    is shown here only after setup.
+                    is shown here only when issued.
                   </p>
                   <ul className="list-disc pl-5">
                     {recoveryCodes.map((code) => (
