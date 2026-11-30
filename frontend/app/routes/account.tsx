@@ -2,6 +2,7 @@ import { AdminNavigation } from "../lib/admin-navigation";
 import {
   data,
   redirect,
+  redirectDocument,
   Form,
   Link,
   useLoaderData,
@@ -24,6 +25,11 @@ type Enrollment = components["schemas"]["EnrollmentDto"];
 type Session = components["schemas"]["SessionDto"];
 export const meta = () => [{ title: "Your account · FindoTrip" }];
 import { useFeedbackFocus } from "../lib/feedback-focus";
+
+const socialProviders = [
+  { id: "google", label: "Google", host: "accounts.google.com" },
+  { id: "facebook", label: "Facebook", host: "www.facebook.com" },
+] as const;
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -54,6 +60,26 @@ export async function loader({ request }: LoaderFunctionArgs) {
       unavailable = true;
     else user = null;
   }
+  let social: (typeof socialProviders)[number][] = [];
+  if (
+    !unavailable &&
+    ((!user && mode === "/login") || (user && mode === "/account"))
+  ) {
+    try {
+      const { response, body } = await identityRequest(
+        request,
+        "/api/v1/auth/social",
+      );
+      if (response.ok && body && typeof body === "object") {
+        const available = body as Partial<
+          Record<(typeof socialProviders)[number]["id"], unknown>
+        >;
+        social = socialProviders.filter(({ id }) => available[id] === true);
+      }
+    } catch {
+      // Password sign-in remains available when the optional provider list cannot load.
+    }
+  }
   return data(
     {
       mode,
@@ -63,6 +89,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       queue,
       csrf: csrfCookie(request),
       unavailable,
+      social,
     },
     {
       headers: { "Cache-Control": "no-store" },
@@ -116,6 +143,51 @@ export async function action({ request }: ActionFunctionArgs) {
   }
   const value = (key: string) => String(form.get(key) ?? "");
   const intent = value("intent");
+  if (intent === "social-login" || intent === "social-link") {
+    const provider = socialProviders.find(({ id }) => id === value("provider"));
+    const linking = intent === "social-link";
+    const feedback = (status: number, error: string) =>
+      data({ error, message: null }, { status, headers: headers() });
+    if (
+      !provider ||
+      new URL(request.url).pathname !== (linking ? "/account" : "/login")
+    )
+      return feedback(422, "Choose a social sign-in provider.");
+    try {
+      const { response } = await identityRequest(
+        request,
+        `/api/v1/auth/social/${provider.id}/start`,
+        "POST",
+        linking ? { password: value("current_password") } : {},
+        false,
+        linking ? value("csrf") : undefined,
+        "manual",
+      );
+      if (response.status !== 303) {
+        const message =
+          response.status === 403 && linking
+            ? "Check your password, then try linking again."
+            : "Social sign-in could not start. Try again.";
+        return feedback(response.ok ? 502 : response.status, message);
+      }
+      const destination = new URL(response.headers.get("Location") ?? "");
+      if (
+        destination.origin !== `https://${provider.host}` ||
+        destination.username ||
+        destination.password
+      )
+        return feedback(502, "Social sign-in could not start. Try again.");
+      const outgoing = new Headers(headers());
+      for (const cookie of response.headers.getSetCookie())
+        outgoing.append("Set-Cookie", cookie);
+      return redirectDocument(destination.href, {
+        status: 303,
+        headers: outgoing,
+      });
+    } catch {
+      return feedback(503, "Social sign-in is unavailable. Try again shortly.");
+    }
+  }
   let path: string;
   let method = "POST";
   let input: unknown;
@@ -306,8 +378,16 @@ function AuthForm({
   );
 }
 export default function Account() {
-  const { mode, user, sessions, enrollments, queue, csrf, unavailable } =
-    useLoaderData<typeof loader>();
+  const {
+    mode,
+    user,
+    sessions,
+    enrollments,
+    queue,
+    csrf,
+    unavailable,
+    social,
+  } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLDivElement>(result);
   const resetComplete =
@@ -392,6 +472,28 @@ export default function Account() {
           disabled={busy || unavailable}
           className="grid gap-6 border-0 p-0 md:grid-cols-2"
         >
+          {social.length > 0 && (
+            <section className="account-card">
+              <h2>{user ? "Link a sign-in provider" : "Social sign-in"}</h2>
+              <AuthForm
+                intent={user ? "social-link" : "social-login"}
+                csrf={csrf}
+              >
+                {user && (
+                  <Field
+                    name="current_password"
+                    label="Current password"
+                    type="password"
+                  />
+                )}
+                {social.map(({ id, label }) => (
+                  <button key={id} name="provider" value={id}>
+                    {user ? `Link ${label}` : `Continue with ${label}`}
+                  </button>
+                ))}
+              </AuthForm>
+            </section>
+          )}
           {!user && (
             <>
               {mode === "/register" ? (

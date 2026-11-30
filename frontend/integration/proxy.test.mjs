@@ -36,6 +36,7 @@ for (const mode of ["development", "production"]) {
     { timeout: 30000 },
     async () => {
       const healthCookies = [];
+      const socialRequests = [];
       const upstream = createServer((request, response) => {
         const requestId = "proxy-test";
         if (request.url.startsWith("/api/v1/health/")) {
@@ -49,6 +50,31 @@ for (const mode of ["development", "production"]) {
               request_id: requestId,
             }),
           );
+          return;
+        }
+        if (request.url === "/api/v1/auth/social") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(JSON.stringify({ google: true, facebook: false }));
+          return;
+        }
+        if (request.url === "/api/v1/auth/social/google/start") {
+          let body = "";
+          request.setEncoding("utf8");
+          request.on("data", (chunk) => (body += chunk));
+          request.on("end", () => {
+            socialRequests.push({
+              body: JSON.parse(body),
+              cookie: request.headers.cookie,
+              csrf: request.headers["x-csrf-token"],
+            });
+            response.writeHead(303, {
+              Location:
+                "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
+              "Set-Cookie":
+                "findotrip_social=fixture; Path=/api/v1/auth/social; HttpOnly; SameSite=Lax",
+            });
+            response.end();
+          });
           return;
         }
         if (request.url === "/api/v1/me") {
@@ -225,6 +251,28 @@ for (const mode of ["development", "production"]) {
           assert.equal(signIn.status, 302);
           assert.equal(signIn.headers.get("location"), "/account");
         }
+        const socialPage = await fetch(origin + "/login");
+        const socialHtml = await socialPage.text();
+        assert.match(socialHtml, /Continue with Google/);
+        assert.doesNotMatch(socialHtml, /Continue with Facebook/);
+        const socialStart = await fetch(origin + "/login", {
+          method: "POST",
+          redirect: "manual",
+          headers: { Origin: publicOrigin },
+          body: new URLSearchParams({
+            intent: "social-login",
+            provider: "google",
+          }),
+        });
+        assert.equal(socialStart.status, 303);
+        assert.equal(
+          socialStart.headers.get("location"),
+          "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
+        );
+        assert.match(
+          socialStart.headers.get("set-cookie"),
+          /findotrip_social=fixture/,
+        );
         healthCookies.length = 0;
         const status = await fetch(origin + "/status", {
           headers: { Cookie: "session=status-test" },
@@ -275,6 +323,32 @@ for (const mode of ["development", "production"]) {
         const firstHtml = await firstAccount.text();
         assert.match(firstHtml, /First SSR Traveler/);
         assert.doesNotMatch(firstHtml, /Second SSR Traveler/);
+        const linkPage = await fetch(origin + "/account", {
+          headers: { Cookie: "session=first" },
+        });
+        const linkHtml = await linkPage.text();
+        assert.match(linkHtml, /Link Google/);
+        assert.doesNotMatch(linkHtml, /Link Facebook/);
+        const linkStart = await fetch(origin + "/account", {
+          method: "POST",
+          redirect: "manual",
+          headers: { Origin: publicOrigin, Cookie: "session=first" },
+          body: new URLSearchParams({
+            intent: "social-link",
+            provider: "google",
+            current_password: "fixture password",
+            csrf: "fixture-csrf",
+          }),
+        });
+        assert.equal(linkStart.status, 303);
+        assert.deepEqual(socialRequests, [
+          { body: {}, cookie: "", csrf: undefined },
+          {
+            body: { password: "fixture password" },
+            cookie: "session=first",
+            csrf: "fixture-csrf",
+          },
+        ]);
         const secondAccount = await fetch(origin + "/account", {
           headers: { Cookie: "session=second" },
         });

@@ -23,6 +23,7 @@ export async function identityRequest(
   input?: unknown,
   anonymous = false,
   csrf?: string,
+  redirectMode: RequestRedirect = "error",
 ) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
@@ -31,7 +32,7 @@ export async function identityRequest(
       new URL(path, readBackendOrigin(process.env.API_INTERNAL_ORIGIN)),
       {
         method,
-        redirect: "error",
+        redirect: redirectMode,
         cache: "no-store",
         signal: controller.signal,
         headers: {
@@ -46,7 +47,10 @@ export async function identityRequest(
         ...(input === undefined ? {} : { body: JSON.stringify(input) }),
       },
     );
-    const body: unknown = await response.json();
+    const body: unknown =
+      redirectMode === "manual" && response.status === 303
+        ? null
+        : await response.json();
     return { response, body };
   } finally {
     clearTimeout(timeout);
