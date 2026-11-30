@@ -122,6 +122,27 @@ for (const mode of ["development", "production"]) {
           });
           return;
         }
+        if (request.url === "/api/v1/me/mfa") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(
+            JSON.stringify({ data: { available: true, enabled: false } }),
+          );
+          return;
+        }
+        if (request.url === "/api/v1/me/mfa/setup") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(JSON.stringify({ data: { secret: "FIXTURESETUPKEY" } }));
+          return;
+        }
+        if (request.url === "/api/v1/me/mfa/confirm") {
+          response.setHeader("Content-Type", "application/json");
+          response.end(
+            JSON.stringify({
+              data: { recovery_codes: ["fixture-recovery-code"] },
+            }),
+          );
+          return;
+        }
         if (request.url === "/api/v1/me") {
           const cookie = request.headers.cookie;
           const user =
@@ -474,6 +495,27 @@ for (const mode of ["development", "production"]) {
             csrf: "fixture-csrf",
           },
         ]);
+        assert.match(linkHtml, /Generate setup key/);
+        const mfaAccountAction = (intent, fields) =>
+          fetch(origin + "/account", {
+            method: "POST",
+            headers: { Origin: publicOrigin, Cookie: "session=first" },
+            body: new URLSearchParams({
+              intent,
+              csrf: "fixture-csrf",
+              current_password: "fixture password",
+              ...fields,
+            }),
+          });
+        const setupKey = await mfaAccountAction("mfa-setup", {});
+        assert.equal(setupKey.status, 200);
+        assert.match(setupKey.headers.get("cache-control"), /no-store/);
+        assert.match(await setupKey.text(), /FIXTURESETUPKEY/);
+        const confirmed = await mfaAccountAction("mfa-confirm", {
+          mfa_code: "123456",
+        });
+        assert.equal(confirmed.status, 200);
+        assert.match(await confirmed.text(), /fixture-recovery-code/);
         const secondAccount = await fetch(origin + "/account", {
           headers: { Cookie: "session=second" },
         });

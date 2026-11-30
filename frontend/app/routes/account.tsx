@@ -82,6 +82,25 @@ export async function loader({ request }: LoaderFunctionArgs) {
       // Password sign-in remains available when the optional provider list cannot load.
     }
   }
+  let mfa = { available: false, enabled: false };
+  if (user && mode === "/account") {
+    try {
+      const { response, body } = await identityRequest(
+        request,
+        "/api/v1/me/mfa",
+      );
+      const status = (
+        body as { data?: { available?: boolean; enabled?: boolean } }
+      )?.data;
+      if (response.ok && status)
+        mfa = {
+          available: status.available === true,
+          enabled: status.enabled === true,
+        };
+    } catch {
+      // Other account controls remain available if the authenticator status cannot load.
+    }
+  }
   return data(
     {
       mode,
@@ -93,6 +112,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       unavailable,
       social,
       socialResult,
+      mfa,
     },
     {
       headers: { "Cache-Control": "no-store" },
@@ -117,6 +137,7 @@ const errors: Record<string, string> = {
     "Sign in with your existing FindoTrip account, then link your provider from Account.",
   SOCIAL_ENROLLMENT_MAIL_UNAVAILABLE:
     "Verification email is temporarily unavailable. Try again shortly.",
+  MFA_ALREADY_ENABLED: "An authenticator is already enabled.",
   MFA_REQUIRED: "Enter your authenticator code or a recovery code to sign in.",
   INVALID_MFA_CODE:
     "That authenticator or recovery code is invalid or already used.",
@@ -208,6 +229,17 @@ export async function action({ request }: ActionFunctionArgs) {
   let input: unknown;
   let anonymous = false;
   switch (intent) {
+    case "mfa-setup":
+      path = "/me/mfa/setup";
+      input = { password: value("current_password") };
+      break;
+    case "mfa-confirm":
+      path = "/me/mfa/confirm";
+      input = {
+        password: value("current_password"),
+        code: value("mfa_code").trim(),
+      };
+      break;
     case "social-mfa":
       path = "/auth/social/mfa";
       input = { token: value("token").trim() };
@@ -313,7 +345,12 @@ export async function action({ request }: ActionFunctionArgs) {
     );
     const result = body as {
       error?: { code: string };
-      data?: { message?: string; mfa_required?: boolean };
+      data?: {
+        message?: string;
+        mfa_required?: boolean;
+        secret?: string;
+        recovery_codes?: string[];
+      };
     };
     const headers = new Headers({ "Cache-Control": "no-store" });
     for (const c of response.headers.getSetCookie())
@@ -343,6 +380,20 @@ export async function action({ request }: ActionFunctionArgs) {
         },
         { status: response.status, headers },
       );
+    if (intent === "mfa-setup" || intent === "mfa-confirm") {
+      return data(
+        {
+          error: null,
+          message:
+            intent === "mfa-confirm"
+              ? "Authenticator enabled. Other sessions were signed out."
+              : null,
+          setupSecret: result.data?.secret,
+          recoveryCodes: result.data?.recovery_codes,
+        },
+        { headers },
+      );
+    }
     if (intent === "login") return redirect("/account", { headers });
     if (intent === "social-enrollment-verify" || intent === "social-mfa")
       return redirect(
@@ -437,6 +488,7 @@ export default function Account() {
     unavailable,
     social,
     socialResult,
+    mfa,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLDivElement>(result);
@@ -449,6 +501,16 @@ export default function Account() {
     result && "mfaEmail" in result && typeof result.mfaEmail === "string"
       ? result.mfaEmail
       : undefined;
+  const setupSecret =
+    result && "setupSecret" in result && typeof result.setupSecret === "string"
+      ? result.setupSecret
+      : null;
+  const recoveryCodes =
+    result && "recoveryCodes" in result && Array.isArray(result.recoveryCodes)
+      ? result.recoveryCodes.filter(
+          (code): code is string => typeof code === "string",
+        )
+      : [];
   const busy = useNavigation().state !== "idle";
   return (
     <div className="min-h-screen bg-cream">
@@ -595,6 +657,71 @@ export default function Account() {
                 </label>
                 <button>Verify and sign in</button>
               </AuthForm>
+            </section>
+          )}
+          {user && mode === "/account" && (mfa.available || mfa.enabled) && (
+            <section className="account-card" aria-labelledby="authenticator">
+              <h2 id="authenticator">Authenticator app</h2>
+              {mfa.enabled ? (
+                <p>Authenticator verification is enabled.</p>
+              ) : (
+                <>
+                  <AuthForm intent="mfa-setup" csrf={csrf}>
+                    <Field
+                      name="current_password"
+                      label="Current password"
+                      type="password"
+                      maxLength={128}
+                    />
+                    <button>Generate setup key</button>
+                  </AuthForm>
+                  {setupSecret && (
+                    <p>
+                      Add this setup key to your authenticator app as a
+                      time-based entry for FindoTrip.
+                      <code className="mt-2 block break-all">
+                        {setupSecret}
+                      </code>
+                    </p>
+                  )}
+                  <AuthForm intent="mfa-confirm" csrf={csrf}>
+                    <Field
+                      name="current_password"
+                      label="Current password"
+                      type="password"
+                      maxLength={128}
+                    />
+                    <label className="field">
+                      Authenticator code
+                      <input
+                        name="mfa_code"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        maxLength={6}
+                        required
+                      />
+                    </label>
+                    <button>Enable authenticator</button>
+                  </AuthForm>
+                </>
+              )}
+              {recoveryCodes.length > 0 && (
+                <>
+                  <h3>Recovery codes</h3>
+                  <p>
+                    Save these codes somewhere private. Each code works once and
+                    is shown here only after setup.
+                  </p>
+                  <ul className="list-disc pl-5">
+                    {recoveryCodes.map((code) => (
+                      <li key={code}>
+                        <code className="break-all">{code}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </section>
           )}
           {social.length > 0 && (
