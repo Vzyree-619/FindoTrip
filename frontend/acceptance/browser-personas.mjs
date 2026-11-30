@@ -94,96 +94,133 @@ export async function checkBrowserPersonas({
         (await applicantPage.goto(origin + "/manage")).status(),
         200,
       );
-      if (applicant.capability === "property_owner") {
-        const title = "Browser guest house";
-        await applicantPage.getByRole("link", { name: "New property" }).click();
-        await applicantPage
-          .getByLabel("Upload file")
-          .setInputFiles(
-            fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
-          );
-        const editor = applicantPage.locator("form").filter({
-          has: applicantPage.getByRole("button", {
-            name: "Save listing draft",
-          }),
+      const property = applicant.capability === "property_owner";
+      const kind = property ? "property" : "vehicle";
+      const title = property ? "Browser guest house" : "Browser rental car";
+      await applicantPage.getByRole("link", { name: "New " + kind }).click();
+      await applicantPage
+        .getByLabel("Upload file")
+        .setInputFiles(
+          fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
+        );
+      const editor = applicantPage.locator("form").filter({
+        has: applicantPage.getByRole("button", {
+          name: "Save listing draft",
+        }),
+      });
+      const photo = editor.getByRole("checkbox", { name: "Include photo" });
+      await photo.waitFor();
+      let credential = null;
+      if (!property) {
+        await applicantPage.getByLabel("Upload file").setInputFiles({
+          name: "vehicle-credential.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from("%PDF-1.7\nSynthetic vehicle credential\n%%EOF"),
         });
-        for (const [field, value] of Object.entries({
-          title,
-          description: "A guest house for browser acceptance.",
-          city: "Gilgit",
-          rate: "1500",
-          property_type: "Guest house",
-          address: "Fixture address in Gilgit",
-          cancellation_policy: "Cancel before the stay begins.",
-          house_rules: "Quiet after ten.",
-          room_0_name: "Double room",
-          room_0_beds: "One double bed",
-          room_0_rate: "1500",
-        })) {
-          await editor.locator(`[name="${field}"]`).fill(value);
-        }
-        await editor.getByRole("checkbox", { name: "Include photo" }).check();
-        await editor
-          .getByRole("button", { name: "Save listing draft" })
-          .click();
-        await applicantPage.waitForURL(/\/manage\/[^/]+$/);
-        const editUrl = applicantPage.url();
-        const listingId = new URL(editUrl).pathname.split("/").pop();
-        await applicantPage
-          .getByRole("button", { name: "submit", exact: true })
-          .click();
-        await applicantPage.getByText(/Status: submitted/).waitFor();
+        const field = editor.locator('select[name="credential_media_id"]');
+        const option = field.locator('option:not([value=""])');
+        await option.first().waitFor({ state: "attached" });
+        credential = await option.first().getAttribute("value");
+        await field.selectOption(credential);
+      }
+      const fields = property
+        ? {
+            property_type: "Guest house",
+            address: "Fixture address in Gilgit",
+            cancellation_policy: "Cancel before the stay begins.",
+            house_rules: "Quiet after ten.",
+            room_0_name: "Double room",
+            room_0_beds: "One double bed",
+            room_0_rate: "1500",
+          }
+        : {
+            make: "Fixture",
+            model: "City car",
+            year: "2024",
+            seats: "4",
+            driver_policy: "A named driver is required.",
+            insurance_policy: "Fixture insurance policy.",
+            license_requirement: "A valid licence is required.",
+          };
+      for (const [field, value] of Object.entries({
+        title,
+        description: "A listing for browser acceptance.",
+        city: "Gilgit",
+        rate: "1500",
+        ...fields,
+      })) {
+        await editor.locator(`[name="${field}"]`).fill(value);
+      }
+      await editor.getByRole("checkbox", { name: "Include photo" }).check();
+      await editor.getByRole("button", { name: "Save listing draft" }).click();
+      await applicantPage.waitForURL(/\/manage\/[^/]+$/);
+      const editUrl = applicantPage.url();
+      const listingId = new URL(editUrl).pathname.split("/").pop();
+      await applicantPage
+        .getByRole("button", { name: "submit", exact: true })
+        .click();
+      await applicantPage.getByText(/Status: submitted/).waitFor();
 
-        await adminPage.goto(origin + "/listing-review");
-        const listingReview = adminPage.locator("section").filter({
-          has: adminPage
-            .getByRole("heading", { name: title, exact: true })
-            .first(),
-        });
-        await listingReview
-          .getByLabel("Reason for change")
-          .fill("Browser listing approved");
-        await listingReview
-          .getByRole("button", { name: "approved", exact: true })
-          .click();
-        await listingReview
-          .getByText(/property.*approved.*Revision/)
-          .first()
-          .waitFor();
-        await applicantPage.goto(editUrl);
-        await applicantPage
-          .getByRole("button", { name: "publish", exact: true })
-          .click();
-        await applicantPage.getByText(/Status: approved.*Published/).waitFor();
+      await adminPage.goto(origin + "/listing-review");
+      const listingReview = adminPage.locator("section").filter({
+        has: adminPage
+          .getByRole("heading", { name: title, exact: true })
+          .first(),
+      });
+      await listingReview
+        .getByLabel("Reason for change")
+        .fill("Browser listing approved");
+      await listingReview
+        .getByRole("button", { name: "approved", exact: true })
+        .click();
+      await listingReview
+        .getByText(new RegExp(kind + ".*approved.*Revision"))
+        .first()
+        .waitFor();
+      await applicantPage.goto(editUrl);
+      await applicantPage
+        .getByRole("button", { name: "publish", exact: true })
+        .click();
+      await applicantPage.getByText(/Status: approved.*Published/).waitFor();
 
-        await applicantPage.goto(origin + "/inventory/" + listingId);
-        const start = tour.start.slice(0, 10);
-        const end = new Date(Date.parse(start) + 2 * 86400000)
+      await applicantPage.goto(origin + "/inventory/" + listingId);
+      let { start, end } = tour;
+      let resourceId = listingId;
+      if (property) {
+        start = start.slice(0, 10);
+        end = new Date(Date.parse(start) + 2 * 86400000)
           .toISOString()
           .slice(0, 10);
-        const resourceId = await applicantPage
+        resourceId = await applicantPage
           .locator('select[name="day_resource"]')
           .inputValue();
         await applicantPage.getByLabel("First night").fill(start);
         await applicantPage.getByLabel("End date (excluded)").fill(end);
         await applicantPage.getByLabel("Total rooms for each night").fill("2");
-        await applicantPage
-          .getByRole("button", { name: "Save inventory and pricing" })
-          .click();
-        await applicantPage
-          .getByText(/Version 1\. Changes are atomic/)
-          .waitFor();
-        cases.push({
-          listingId,
-          resource_id: resourceId,
-          start,
-          end,
-          quantity: 1,
-          providerPage: applicantPage,
-          contactLabel: "Lead guest name",
-          editUrl,
-        });
+      } else {
+        const url = origin + "/api/v1/media/" + credential;
+        const staffDocument = await adminPage.request.get(url);
+        assert.equal(staffDocument.status(), 200);
+        assert.match(
+          staffDocument.headers()["content-type"],
+          /^application\/pdf/,
+        );
+        assert.equal((await customerPage.request.get(url)).status(), 404);
       }
+      await applicantPage
+        .getByRole("button", { name: "Save inventory and pricing" })
+        .click();
+      await applicantPage.getByText(/Version 1\. Changes are atomic/).waitFor();
+      cases.push({
+        listingId,
+        resource_id: resourceId,
+        start,
+        end,
+        quantity: 1,
+        providerPage: applicantPage,
+        contactLabel: property ? "Lead guest name" : "Driver name",
+        editUrl,
+      });
     }
 
     const apply = async (page, command, status) => {
