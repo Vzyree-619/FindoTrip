@@ -109,6 +109,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   );
 }
 const errors: Record<string, string> = {
+  INVALID_SOCIAL_ENROLLMENT:
+    "The code is invalid or the request has expired. Try again in this browser, or restart social sign-in.",
+  SOCIAL_IDENTITY_CONFLICT:
+    "Sign in with your existing FindoTrip account, then link your provider from Account.",
+  SOCIAL_ENROLLMENT_MAIL_UNAVAILABLE:
+    "Verification email is temporarily unavailable. Try again shortly.",
   REGISTRATION_PAUSED: "New account registration is temporarily paused.",
   UNAUTHENTICATED:
     "Your credentials or session are no longer valid. Please sign in again.",
@@ -196,6 +202,14 @@ export async function action({ request }: ActionFunctionArgs) {
   let input: unknown;
   let anonymous = false;
   switch (intent) {
+    case "social-enrollment-email":
+      path = "/auth/social/enrollment/email";
+      input = { email: value("email") };
+      break;
+    case "social-enrollment-verify":
+      path = "/auth/social/enrollment/verify";
+      input = { token: value("token").trim() };
+      break;
     case "login":
       path = "/auth/login";
       input = { email: value("email"), password: value("password") };
@@ -303,6 +317,8 @@ export async function action({ request }: ActionFunctionArgs) {
         { status: response.status, headers },
       );
     if (intent === "login") return redirect("/account", { headers });
+    if (intent === "social-enrollment-verify")
+      return redirect("/workspace", { status: 303, headers });
     if (["logout", "password", "deactivate"].includes(intent))
       return redirect("/login", { headers });
     return data(
@@ -509,6 +525,25 @@ export default function Account() {
           disabled={busy || unavailable}
           className="grid gap-6 border-0 p-0 md:grid-cols-2"
         >
+          {!user && mode === "/login" && socialResult === "verify-email" && (
+            <section className="account-card">
+              <h2>Verify your email to finish signing up</h2>
+              <p>Request a code and enter it in this browser.</p>
+              <AuthForm intent="social-enrollment-email" csrf={csrf}>
+                <Field
+                  name="email"
+                  label="Email"
+                  type="email"
+                  maxLength={254}
+                />
+                <button>Send verification code</button>
+              </AuthForm>
+              <AuthForm intent="social-enrollment-verify" csrf={csrf}>
+                <Field name="token" label="Verification code" maxLength={64} />
+                <button>Verify email and sign in</button>
+              </AuthForm>
+            </section>
+          )}
           {social.length > 0 && (
             <section className="account-card">
               <h2>{user ? "Link a sign-in provider" : "Social sign-in"}</h2>

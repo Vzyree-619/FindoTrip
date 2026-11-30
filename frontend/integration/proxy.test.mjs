@@ -57,6 +57,26 @@ for (const mode of ["development", "production"]) {
           response.end(JSON.stringify({ google: true, facebook: false }));
           return;
         }
+        if (request.url === "/api/v1/auth/social/enrollment/verify") {
+          response.setHeader("Content-Type", "application/json");
+          if (
+            request.headers.cookie !== "findotrip_social_enrollment=fixture"
+          ) {
+            response.statusCode = 400;
+            response.end(
+              JSON.stringify({ error: { code: "INVALID_SOCIAL_ENROLLMENT" } }),
+            );
+          } else {
+            response.setHeader(
+              "Set-Cookie",
+              "findotrip_session=verified; Path=/; HttpOnly",
+            );
+            response.end(
+              JSON.stringify({ data: { message: "Email verified." } }),
+            );
+          }
+          return;
+        }
         if (request.url === "/api/v1/auth/social/google/start") {
           let body = "";
           request.setEncoding("utf8");
@@ -267,6 +287,33 @@ for (const mode of ["development", "production"]) {
         );
         const collision = await fetch(origin + "/login?social=link-required");
         assert.match(await collision.text(), /to link your provider/);
+        const enrollmentPage = await fetch(
+          origin + "/login?social=verify-email",
+        );
+        const enrollmentHtml = await enrollmentPage.text();
+        assert.match(enrollmentHtml, /Send verification code/);
+        assert.match(enrollmentHtml, /Verify email and sign in/);
+        const enrollmentProof = await fetch(
+          origin + "/login?social=verify-email",
+          {
+            method: "POST",
+            redirect: "manual",
+            headers: {
+              Origin: publicOrigin,
+              Cookie: "findotrip_social_enrollment=fixture",
+            },
+            body: new URLSearchParams({
+              intent: "social-enrollment-verify",
+              token: "fixture",
+            }),
+          },
+        );
+        assert.equal(enrollmentProof.status, 303);
+        assert.equal(enrollmentProof.headers.get("location"), "/workspace");
+        assert.match(
+          enrollmentProof.headers.get("set-cookie"),
+          /findotrip_session=verified/,
+        );
         const socialStart = await fetch(origin + "/login", {
           method: "POST",
           redirect: "manual",
