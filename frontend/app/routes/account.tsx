@@ -109,6 +109,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   );
 }
 const errors: Record<string, string> = {
+  INVALID_SOCIAL_MFA_CHALLENGE:
+    "This sign-in request has expired. Start social sign-in again.",
   INVALID_SOCIAL_ENROLLMENT:
     "The code is invalid or the request has expired. Try again in this browser, or restart social sign-in.",
   SOCIAL_IDENTITY_CONFLICT:
@@ -206,6 +208,10 @@ export async function action({ request }: ActionFunctionArgs) {
   let input: unknown;
   let anonymous = false;
   switch (intent) {
+    case "social-mfa":
+      path = "/auth/social/mfa";
+      input = { token: value("token").trim() };
+      break;
     case "social-enrollment-email":
       path = "/auth/social/enrollment/email";
       input = { email: value("email") };
@@ -307,7 +313,7 @@ export async function action({ request }: ActionFunctionArgs) {
     );
     const result = body as {
       error?: { code: string };
-      data?: { message?: string };
+      data?: { message?: string; mfa_required?: boolean };
     };
     const headers = new Headers({ "Cache-Control": "no-store" });
     for (const c of response.headers.getSetCookie())
@@ -338,8 +344,11 @@ export async function action({ request }: ActionFunctionArgs) {
         { status: response.status, headers },
       );
     if (intent === "login") return redirect("/account", { headers });
-    if (intent === "social-enrollment-verify")
-      return redirect("/workspace", { status: 303, headers });
+    if (intent === "social-enrollment-verify" || intent === "social-mfa")
+      return redirect(
+        result.data?.mfa_required ? "/login?social=mfa" : "/workspace",
+        { status: 303, headers },
+      );
     if (["logout", "password", "deactivate"].includes(intent))
       return redirect("/login", { headers });
     return data(
@@ -566,6 +575,25 @@ export default function Account() {
               <AuthForm intent="social-enrollment-verify" csrf={csrf}>
                 <Field name="token" label="Verification code" maxLength={64} />
                 <button>Verify email and sign in</button>
+              </AuthForm>
+            </section>
+          )}
+          {!user && mode === "/login" && socialResult === "mfa" && (
+            <section className="account-card">
+              <h2>Verify your sign-in</h2>
+              <AuthForm intent="social-mfa" csrf={csrf}>
+                <label className="field">
+                  Authenticator or recovery code
+                  <input
+                    name="token"
+                    autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    maxLength={64}
+                  />
+                </label>
+                <button>Verify and sign in</button>
               </AuthForm>
             </section>
           )}

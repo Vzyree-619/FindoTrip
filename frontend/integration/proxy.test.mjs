@@ -57,11 +57,17 @@ for (const mode of ["development", "production"]) {
           response.end(JSON.stringify({ google: true, facebook: false }));
           return;
         }
-        if (request.url === "/api/v1/auth/social/enrollment/verify") {
+        if (
+          [
+            "/api/v1/auth/social/enrollment/verify",
+            "/api/v1/auth/social/mfa",
+          ].includes(request.url)
+        ) {
+          const cookie = request.url.endsWith("/mfa")
+            ? "findotrip_social_mfa"
+            : "findotrip_social_enrollment";
           response.setHeader("Content-Type", "application/json");
-          if (
-            request.headers.cookie !== "findotrip_social_enrollment=fixture"
-          ) {
+          if (request.headers.cookie !== cookie + "=fixture") {
             response.statusCode = 400;
             response.end(
               JSON.stringify({ error: { code: "INVALID_SOCIAL_ENROLLMENT" } }),
@@ -352,6 +358,26 @@ for (const mode of ["development", "production"]) {
         assert.equal(enrollmentProof.headers.get("location"), "/workspace");
         assert.match(
           enrollmentProof.headers.get("set-cookie"),
+          /findotrip_session=verified/,
+        );
+        const socialChallenge = await fetch(origin + "/login?social=mfa");
+        assert.match(
+          await socialChallenge.text(),
+          /Authenticator or recovery code/,
+        );
+        const socialFactor = await fetch(origin + "/login?social=mfa", {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            Origin: publicOrigin,
+            Cookie: "findotrip_social_mfa=fixture",
+          },
+          body: new URLSearchParams({ intent: "social-mfa", token: "123456" }),
+        });
+        assert.equal(socialFactor.status, 303);
+        assert.equal(socialFactor.headers.get("location"), "/workspace");
+        assert.match(
+          socialFactor.headers.get("set-cookie"),
           /findotrip_session=verified/,
         );
         const socialStart = await fetch(origin + "/login", {
