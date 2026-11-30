@@ -122,6 +122,49 @@ for (const mode of ["development", "production"]) {
           });
           return;
         }
+        if (request.url === "/api/v1/admin/promotions") {
+          response.setHeader("Content-Type", "application/json");
+          if (request.headers.cookie !== "session=admin") {
+            response.statusCode = 403;
+            response.end(JSON.stringify({ error: { code: "FORBIDDEN" } }));
+          } else if (request.method === "POST") {
+            let body = "";
+            request.setEncoding("utf8");
+            request.on("data", (chunk) => (body += chunk));
+            request.on("end", () => {
+              const input = JSON.parse(body);
+              assert.equal(input.code, "WEB-10");
+              assert.equal(input.discount_bps, 1000);
+              assert.equal(input.min_total_minor, "20050");
+              assert.equal(input.starts_at, "2030-01-01T09:00:00+05:00");
+              response.end(JSON.stringify({ data: { code: input.code } }));
+            });
+          } else {
+            response.end(
+              JSON.stringify({
+                data: {
+                  items: [
+                    {
+                      code: "FIXTURE-10",
+                      listing_id: null,
+                      discount_bps: 1000,
+                      min_total_minor: "0",
+                      starts_at: "2030-01-01T04:00:00Z",
+                      ends_at: "2030-01-02T04:00:00Z",
+                      total_limit: 5,
+                      customer_limit: 1,
+                      enabled: true,
+                      held: 1,
+                      redeemed: 2,
+                    },
+                  ],
+                  next_after: null,
+                },
+              }),
+            );
+          }
+          return;
+        }
         if (request.url === "/api/v1/me/mfa") {
           response.setHeader("Content-Type", "application/json");
           response.end(
@@ -346,6 +389,39 @@ for (const mode of ["development", "production"]) {
         assert.equal(
           (await mfaSignIn("123456")).headers.get("location"),
           "/account",
+        );
+        const blockedPromotions = await fetch(origin + "/admin/promotions");
+        assert.equal(blockedPromotions.status, 403);
+        assert.doesNotMatch(await blockedPromotions.text(), /Create promotion/);
+        const adminPromotions = await fetch(origin + "/admin/promotions", {
+          headers: { Cookie: "session=admin" },
+        });
+        assert.equal(adminPromotions.status, 200);
+        const promotionsHtml = await adminPromotions.text();
+        assert.match(promotionsHtml, /FIXTURE-10/);
+        assert.match(
+          promotionsHtml.replace(/<!--[\s\S]*?-->/g, ""),
+          /1 held.*2 redeemed/,
+        );
+        const createPromotion = await fetch(origin + "/admin/promotions", {
+          method: "POST",
+          redirect: "manual",
+          headers: { Origin: publicOrigin, Cookie: "session=admin" },
+          body: new URLSearchParams({
+            operation: "create",
+            code: "web-10",
+            discount: "10",
+            minimum: "200.50",
+            starts_at: "2030-01-01T09:00",
+            ends_at: "2030-01-02T09:00",
+            total_limit: "10",
+            customer_limit: "1",
+          }),
+        });
+        assert.equal(createPromotion.status, 303);
+        assert.equal(
+          createPromotion.headers.get("location"),
+          "/admin/promotions",
         );
         const socialPage = await fetch(origin + "/login");
         const socialHtml = await socialPage.text();

@@ -8,6 +8,7 @@ const sections = [
       ["/admin/accounts", "Accounts"],
       ["/listing-review", "Listing review"],
       ["/admin/bookings", "Booking queue"],
+      ["/admin/promotions", "Promotions"],
       ["/admin/bookings/calendar", "Booking calendar"],
       ["/finance", "Finance"],
     ],

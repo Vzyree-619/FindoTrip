@@ -20,6 +20,7 @@ export default [
   ].map((path) => route(path, "routes/crawler-discovery.ts", { id: path })),
   route("careers", "routes/careers.tsx", { id: "careers" }),
   route("admin/careers", "routes/careers.tsx", { id: "admin-careers" }),
+  route("admin/promotions", "routes/admin-promotions.tsx"),
   ...["partners", "feedback", "report"].map((path) =>
     route(path, "routes/inquiry-entry.ts", { id: path }),
   ),
