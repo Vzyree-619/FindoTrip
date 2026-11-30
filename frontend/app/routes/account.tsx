@@ -471,6 +471,18 @@ export default function Account() {
               This provider could not be linked. Try a different provider.
             </p>
           )}
+          {((mode === "/login" && !user) || (mode === "/account" && user)) &&
+            (socialResult === "cancelled" || socialResult === "failed") && (
+              <p className="notice" role="status">
+                {socialResult === "cancelled"
+                  ? user
+                    ? "Account linking was cancelled."
+                    : "Social sign-in was cancelled."
+                  : user
+                    ? "The provider could not finish account linking. Try again."
+                    : "The provider could not finish sign-in. Try again or use your password."}
+              </p>
+            )}
           {result?.error && (
             <div ref={feedback} tabIndex={-1} role="alert" className="notice">
               {result.error}
