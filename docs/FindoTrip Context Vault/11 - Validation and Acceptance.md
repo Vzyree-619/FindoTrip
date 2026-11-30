@@ -169,3 +169,5 @@ guide, property owner, vehicle owner, and administrator. The customer was denied
 the administrator page. Property and vehicle applicants submitted applications,
 the administrator approved them, and each approved account opened listing
 management. The Chrome suite also verifies a tour booking from resource selection and quote through hold, submission, guide acceptance, voucher, and cancellation with refund entitlement. The property journey verifies browser photo upload, listing review and publication, room-night inventory, quote, hold, provider acceptance, voucher, and cancellation. The vehicle journey verifies browser upload of a photo and a private PDF, listing review and publication, rental inventory, quote, hold, provider acceptance, voucher, and cancellation. Administrator credential access succeeds and the customer receives 404.
+
+The production Chrome run also verified guide listing creation, administrator approval, publication, departure scheduling, and booking against the new departure. The property and vehicle journeys ran in the same suite.

@@ -42,8 +42,9 @@ export async function checkBrowserPersonas({
     assert.equal((await customerPage.goto(origin + "/admin")).status(), 403);
     assert.equal((await guidePage.goto(origin + "/manage")).status(), 200);
 
-    const cases = [
-      { ...tour, providerPage: guidePage, contactLabel: "Group leader name" },
+    const cases = [];
+    const providers = [
+      { page: guidePage, kind: "tour", title: "Browser valley tour" },
     ];
     for (const applicant of applicants) {
       const applicantPage = await signIn(applicant);
@@ -94,24 +95,41 @@ export async function checkBrowserPersonas({
         (await applicantPage.goto(origin + "/manage")).status(),
         200,
       );
-      const property = applicant.capability === "property_owner";
-      const kind = property ? "property" : "vehicle";
-      const title = property ? "Browser guest house" : "Browser rental car";
+      providers.push(
+        applicant.capability === "property_owner"
+          ? {
+              page: applicantPage,
+              kind: "property",
+              title: "Browser guest house",
+            }
+          : {
+              page: applicantPage,
+              kind: "vehicle",
+              title: "Browser rental car",
+            },
+      );
+    }
+
+    for (const { page: applicantPage, kind, title } of providers) {
       await applicantPage.getByRole("link", { name: "New " + kind }).click();
-      await applicantPage
-        .getByLabel("Upload file")
-        .setInputFiles(
-          fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
-        );
+      if (kind !== "tour") {
+        await applicantPage
+          .getByLabel("Upload file")
+          .setInputFiles(
+            fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
+          );
+      }
       const editor = applicantPage.locator("form").filter({
         has: applicantPage.getByRole("button", {
           name: "Save listing draft",
         }),
       });
-      const photo = editor.getByRole("checkbox", { name: "Include photo" });
+      const photo = editor
+        .getByRole("checkbox", { name: "Include photo" })
+        .first();
       await photo.waitFor();
       let credential = null;
-      if (!property) {
+      if (kind === "vehicle") {
         await applicantPage.getByLabel("Upload file").setInputFiles({
           name: "vehicle-credential.pdf",
           mimeType: "application/pdf",
@@ -123,25 +141,35 @@ export async function checkBrowserPersonas({
         credential = await option.first().getAttribute("value");
         await field.selectOption(credential);
       }
-      const fields = property
-        ? {
-            property_type: "Guest house",
-            address: "Fixture address in Gilgit",
-            cancellation_policy: "Cancel before the stay begins.",
-            house_rules: "Quiet after ten.",
-            room_0_name: "Double room",
-            room_0_beds: "One double bed",
-            room_0_rate: "1500",
-          }
-        : {
-            make: "Fixture",
-            model: "City car",
-            year: "2024",
-            seats: "4",
-            driver_policy: "A named driver is required.",
-            insurance_policy: "Fixture insurance policy.",
-            license_requirement: "A valid licence is required.",
-          };
+      const fields =
+        kind === "property"
+          ? {
+              property_type: "Guest house",
+              address: "Fixture address in Gilgit",
+              cancellation_policy: "Cancel before the stay begins.",
+              house_rules: "Quiet after ten.",
+              room_0_name: "Double room",
+              room_0_beds: "One double bed",
+              room_0_rate: "1500",
+            }
+          : kind === "vehicle"
+            ? {
+                make: "Fixture",
+                model: "City car",
+                year: "2024",
+                seats: "4",
+                driver_policy: "A named driver is required.",
+                insurance_policy: "Fixture insurance policy.",
+                license_requirement: "A valid licence is required.",
+              }
+            : {
+                duration_minutes: "120",
+                capacity: "6",
+                languages: "English",
+                itinerary: "Meet your guide\nWalk through the valley",
+                requirements: "Bring walking shoes.",
+                meeting_point: "Fixture meeting point in Gilgit",
+              };
       for (const [field, value] of Object.entries({
         title,
         description: "A listing for browser acceptance.",
@@ -151,7 +179,7 @@ export async function checkBrowserPersonas({
       })) {
         await editor.locator(`[name="${field}"]`).fill(value);
       }
-      await editor.getByRole("checkbox", { name: "Include photo" }).check();
+      await photo.check();
       await editor.getByRole("button", { name: "Save listing draft" }).click();
       await applicantPage.waitForURL(/\/manage\/[^/]+$/);
       const editUrl = applicantPage.url();
@@ -186,7 +214,7 @@ export async function checkBrowserPersonas({
       await applicantPage.goto(origin + "/inventory/" + listingId);
       let { start, end } = tour;
       let resourceId = listingId;
-      if (property) {
+      if (kind === "property") {
         start = start.slice(0, 10);
         end = new Date(Date.parse(start) + 2 * 86400000)
           .toISOString()
@@ -197,7 +225,7 @@ export async function checkBrowserPersonas({
         await applicantPage.getByLabel("First night").fill(start);
         await applicantPage.getByLabel("End date (excluded)").fill(end);
         await applicantPage.getByLabel("Total rooms for each night").fill("2");
-      } else {
+      } else if (kind === "vehicle") {
         const url = origin + "/api/v1/media/" + credential;
         const staffDocument = await adminPage.request.get(url);
         assert.equal(staffDocument.status(), 200);
@@ -206,6 +234,25 @@ export async function checkBrowserPersonas({
           /^application\/pdf/,
         );
         assert.equal((await customerPage.request.get(url)).status(), 404);
+      }
+      if (kind === "tour") {
+        const date = new Date(Date.parse(tour.start) + 7 * 86400000)
+          .toISOString()
+          .slice(0, 10);
+        start = date + tour.start.slice(10);
+        end = date + tour.end.slice(10);
+        await applicantPage
+          .getByRole("button", { name: "Add departure" })
+          .click();
+        await applicantPage
+          .getByLabel("Starts at (include timezone offset)")
+          .fill(start);
+        await applicantPage
+          .getByLabel("Ends at (include timezone offset)")
+          .fill(end);
+        resourceId = await applicantPage
+          .locator('[name="departure_0_id"]')
+          .inputValue();
       }
       await applicantPage
         .getByRole("button", { name: "Save inventory and pricing" })
@@ -218,7 +265,11 @@ export async function checkBrowserPersonas({
         end,
         quantity: 1,
         providerPage: applicantPage,
-        contactLabel: property ? "Lead guest name" : "Driver name",
+        contactLabel: {
+          property: "Lead guest name",
+          vehicle: "Driver name",
+          tour: "Group leader name",
+        }[kind],
         editUrl,
       });
     }
