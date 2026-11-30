@@ -66,7 +66,17 @@ export function AdminNavigation() {
   const { pathname } = useLocation();
   return (
     <nav aria-label="Administration" className="account-card my-4 max-sm:p-3">
-      <details className="sm:hidden" key={pathname}>
+      <details
+        className="sm:hidden"
+        key={pathname}
+        onKeyDown={(event) => {
+          const menu = event.currentTarget;
+          if (event.key !== "Escape" || !menu.open) return;
+          event.preventDefault();
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        }}
+      >
         <summary className="min-h-10 cursor-pointer rounded px-2 py-2 font-semibold">
           Administration menu
         </summary>

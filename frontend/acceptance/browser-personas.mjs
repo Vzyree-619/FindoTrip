@@ -73,6 +73,16 @@ export async function checkBrowserPersonas({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await adminPage.emulateMedia({ reducedMotion: "reduce" });
+    assert(
+      await adminPage.evaluate(
+        () =>
+          matchMedia("(prefers-reduced-motion: reduce)").matches &&
+          document
+            .getAnimations()
+            .every((animation) => animation.playState !== "running"),
+      ),
+    );
     const create = adminPage.locator("form").filter({
       has: adminPage.getByRole("button", { name: "Create promotion" }),
     });
@@ -89,6 +99,22 @@ export async function checkBrowserPersonas({
       .locator('[role="alert"]:focus')
       .filter({ hasText: /Enter a code with 3–32/ })
       .waitFor();
+    const menu = adminPage.locator('nav[aria-label="Administration"] details');
+    if ((await menu.getAttribute("open")) === null)
+      await menu.locator("summary").press("Enter");
+    await adminPage.locator('details[open] a[href="/admin"]').focus();
+    await adminPage.keyboard.press("Escape");
+    assert.match(
+      await adminPage.locator(":focus").textContent(),
+      /Administration menu/,
+    );
+    assert.equal(
+      await adminPage
+        .locator('nav[aria-label="Administration"] details')
+        .getAttribute("open"),
+      null,
+    );
+    await adminPage.emulateMedia({ reducedMotion: null });
     await adminPage.setViewportSize(originalViewport);
 
     const cases = [];
