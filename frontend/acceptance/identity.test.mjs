@@ -30,9 +30,9 @@ const pgEnv = {
   PGPASSWORD: decodeURIComponent(url.password),
   PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
 };
-function sql(query) {
+function sql(query, database = pgEnv.PGDATABASE) {
   return execFileSync(psql, ["-X", "-v", "ON_ERROR_STOP=1", "-Atc", query], {
-    env: pgEnv,
+    env: { ...pgEnv, PGDATABASE: database },
     encoding: "utf8",
   }).trim();
 }
@@ -988,6 +988,43 @@ for (const mode of ["development", "production"]) {
           origin: apiOrigin,
           accessToken: () => guestTokens.access_token,
         });
+        const profile = {
+          intent: "profile",
+          csrf: guestCsrf,
+          display_name: "Booking Guest",
+          language: "en",
+        };
+        const actorId = (await guest.me()).data.id;
+        assert.equal((await guest.me()).data.preferences.marketing, false);
+        assert.equal(
+          (
+            await form(
+              "/account",
+              { ...profile, marketing: "on" },
+              guestCookies,
+            )
+          ).status,
+          200,
+        );
+        assert.equal((await guest.me()).data.preferences.marketing, true);
+        assert.equal(
+          (await form("/account", profile, guestCookies)).status,
+          200,
+        );
+        assert.equal((await guest.me()).data.preferences.marketing, false);
+        assert.equal(
+          (await form("/account", profile, guestCookies)).status,
+          200,
+        );
+        assert.equal(
+          sql(
+            `SELECT string_agg(action, ',' ORDER BY id) FROM identity_audit
+               WHERE actor_id='${actorId}' AND subject_id=actor_id
+                 AND action IN ('marketing_opted_in','marketing_opted_out')`,
+            name,
+          ),
+          "marketing_opted_in,marketing_opted_out",
+        );
         const reviewPage = "/listings/" + listingId + "/reviews";
         r = await fetch(webOrigin + reviewPage);
         assert.equal(r.status, 200);

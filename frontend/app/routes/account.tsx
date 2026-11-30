@@ -959,7 +959,7 @@ export default function Account() {
                       name="marketing"
                       defaultChecked={user.preferences.marketing}
                     />{" "}
-                    Email marketing preference
+                    Opt in to marketing emails
                   </label>
                   <button>Save profile</button>
                 </AuthForm>
