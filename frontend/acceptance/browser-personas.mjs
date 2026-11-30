@@ -19,7 +19,15 @@ export async function checkBrowserPersonas({
   const signIn = async (identity) => {
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on("pageerror", (error) => browserErrors.push(error.message));
+    const route = () => new URL(page.url()).pathname;
+    page.on("pageerror", (error) =>
+      browserErrors.push({
+        route: route(),
+        event: "pageerror",
+        message: error.message,
+        stack: error.stack?.split("\n").slice(1, 5),
+      }),
+    );
     page.on("console", (message) => {
       if (
         message.type() === "error" &&
@@ -27,7 +35,12 @@ export async function checkBrowserPersonas({
           message.text(),
         )
       )
-        browserErrors.push(message.text());
+        browserErrors.push({
+          route: route(),
+          event: "console",
+          message: message.text(),
+          source: message.location(),
+        });
     });
     page.setDefaultTimeout(10_000);
     await page.goto(origin + "/login");
