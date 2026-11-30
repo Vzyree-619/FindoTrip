@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApiClient } from "../../packages/api-client/src/index.ts";
+import { checkBrowserPersonas } from "./browser-personas.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const backend =
   process.env.BACKEND_ROOT ?? path.resolve(root, "../../Findo Trip Backend");
@@ -3712,6 +3713,33 @@ for (const mode of ["development", "production"]) {
         });
         assert.equal(r.status, 302);
         assert.equal(r.headers.get("location"), "/account");
+        if (mode === "production" && process.env.PLAYWRIGHT_MODULE) {
+          const applicants = [];
+          for (const [capability, name, business] of [
+            ["property_owner", "Browser Property Owner", "Browser Lodging"],
+            ["vehicle_owner", "Browser Vehicle Owner", "Browser Rentals"],
+          ]) {
+            const email = capability + "@example.test";
+            await publicApi.register({ email, password, display_name: name });
+            await publicApi.verifyEmail(mail(email, "verify"));
+            applicants.push({ capability, name, business, email, password });
+          }
+          await checkBrowserPersonas({
+            origin: webOrigin,
+            customer: { email: guestEmail, password, name: "Booking Guest" },
+            guide: {
+              email,
+              password: "replacement password 456",
+              name: "Updated Traveller",
+            },
+            administrator: {
+              email: "admin@example.test",
+              password,
+              name: "Administrator",
+            },
+            applicants,
+          });
+        }
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);

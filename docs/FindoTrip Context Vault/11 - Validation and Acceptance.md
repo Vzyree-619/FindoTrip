@@ -154,3 +154,18 @@ On 22 November 2026, the replacement frontend's locked production dependency tre
 ## Browser response headers — 27 November 2026
 
 The web server now sends `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`. Vite uses early middleware so SSR responses receive the same protection as the production Express server. Embedding FindoTrip in an iframe is intentionally denied. Development and production proxy scenarios verify the headers on the rendered status page alongside the existing session, streaming, outage and recovery checks. Type checking, lint and the production build passed. This is a bounded P13-06 hardening change, not full security acceptance; CSP, hosted edge configuration, real payment sandbox and native device acceptance remain open.
+
+## Browser persona acceptance
+
+With disposable PostgreSQL and the standard identity acceptance prerequisites,
+run the production test with a Playwright Core module and installed Chrome.
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright-core/index.mjs CHROME_BIN=/usr/bin/google-chrome-stable   node --test --test-name-pattern='^production:' acceptance/identity.test.mjs
+```
+
+Chrome 158 and Playwright Core 1.56.1 verified isolated sign-ins for a customer,
+guide, property owner, vehicle owner, and administrator. The customer was denied
+the administrator page. Property and vehicle applicants submitted applications,
+the administrator approved them, and each approved account opened listing
+management. Complete browser booking and listing journeys remain open.
