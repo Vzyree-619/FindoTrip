@@ -11748,6 +11748,12 @@
           "email": {
             "type": "string"
           },
+          "mfa_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "password": {
             "type": "string"
           }

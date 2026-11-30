@@ -115,6 +115,10 @@ const errors: Record<string, string> = {
     "Sign in with your existing FindoTrip account, then link your provider from Account.",
   SOCIAL_ENROLLMENT_MAIL_UNAVAILABLE:
     "Verification email is temporarily unavailable. Try again shortly.",
+  MFA_REQUIRED: "Enter your authenticator code or a recovery code to sign in.",
+  INVALID_MFA_CODE:
+    "That authenticator or recovery code is invalid or already used.",
+  MFA_UNAVAILABLE: "Authenticator verification is temporarily unavailable.",
   REGISTRATION_PAUSED: "New account registration is temporarily paused.",
   UNAUTHENTICATED:
     "Your credentials or session are no longer valid. Please sign in again.",
@@ -212,7 +216,11 @@ export async function action({ request }: ActionFunctionArgs) {
       break;
     case "login":
       path = "/auth/login";
-      input = { email: value("email"), password: value("password") };
+      input = {
+        email: value("email"),
+        password: value("password"),
+        mfa_code: value("mfa_code").trim() || undefined,
+      };
       anonymous = true;
       break;
     case "register":
@@ -304,6 +312,19 @@ export async function action({ request }: ActionFunctionArgs) {
     const headers = new Headers({ "Cache-Control": "no-store" });
     for (const c of response.headers.getSetCookie())
       headers.append("Set-Cookie", c);
+    if (
+      intent === "login" &&
+      ["MFA_REQUIRED", "INVALID_MFA_CODE"].includes(result.error?.code ?? "")
+    ) {
+      return data(
+        {
+          error: errors[result.error?.code ?? ""],
+          message: null,
+          mfaEmail: value("email"),
+        },
+        { status: response.status, headers },
+      );
+    }
     if (!response.ok)
       return data(
         {
@@ -415,6 +436,10 @@ export default function Account() {
     result &&
     "resetComplete" in result &&
     result.resetComplete;
+  const mfaEmail =
+    result && "mfaEmail" in result && typeof result.mfaEmail === "string"
+      ? result.mfaEmail
+      : undefined;
   const busy = useNavigation().state !== "idle";
   return (
     <div className="min-h-screen bg-cream">
@@ -626,11 +651,16 @@ export default function Account() {
               ) : (
                 <section className="account-card">
                   <h2>Welcome back</h2>
-                  <AuthForm intent="login" csrf={csrf}>
+                  <AuthForm
+                    key={mfaEmail ? "mfa" : "password"}
+                    intent="login"
+                    csrf={csrf}
+                  >
                     <Field
                       name="email"
                       label="Email"
                       type="email"
+                      defaultValue={mfaEmail}
                       maxLength={254}
                     />
                     <label className="field">
@@ -643,6 +673,19 @@ export default function Account() {
                         maxLength={128}
                       />
                     </label>
+                    {mfaEmail && (
+                      <label className="field">
+                        Authenticator or recovery code
+                        <input
+                          name="mfa_code"
+                          autoComplete="one-time-code"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          required
+                          maxLength={64}
+                        />
+                      </label>
+                    )}
                     <button>Sign in</button>
                   </AuthForm>
                   <Link to="/reset" className="mt-4 inline-block underline">

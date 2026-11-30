@@ -97,6 +97,25 @@ for (const mode of ["development", "production"]) {
           });
           return;
         }
+        if (request.url === "/api/v1/auth/login") {
+          let body = "";
+          request.setEncoding("utf8");
+          request.on("data", (chunk) => (body += chunk));
+          request.on("end", () => {
+            const input = JSON.parse(body);
+            response.setHeader("Content-Type", "application/json");
+            if (
+              input.email === "mfa@example.test" &&
+              input.mfa_code !== "123456"
+            ) {
+              response.statusCode = 401;
+              response.end(JSON.stringify({ error: { code: "MFA_REQUIRED" } }));
+            } else {
+              response.end(JSON.stringify({ data: {} }));
+            }
+          });
+          return;
+        }
         if (request.url === "/api/v1/me") {
           const cookie = request.headers.cookie;
           const user =
@@ -271,6 +290,27 @@ for (const mode of ["development", "production"]) {
           assert.equal(signIn.status, 302);
           assert.equal(signIn.headers.get("location"), "/account");
         }
+        const mfaSignIn = (code) =>
+          fetch(origin + "/login", {
+            method: "POST",
+            redirect: "manual",
+            headers: { Origin: publicOrigin },
+            body: new URLSearchParams({
+              intent: "login",
+              email: "mfa@example.test",
+              password: "fixture password",
+              ...(code ? { mfa_code: code } : {}),
+            }),
+          });
+        const challenge = await mfaSignIn();
+        assert.equal(challenge.status, 401);
+        const challengeHtml = await challenge.text();
+        assert.match(challengeHtml, /name="mfa_code"/);
+        assert.doesNotMatch(challengeHtml, /fixture password/);
+        assert.equal(
+          (await mfaSignIn("123456")).headers.get("location"),
+          "/account",
+        );
         const socialPage = await fetch(origin + "/login");
         const socialHtml = await socialPage.text();
         assert.match(socialHtml, /Continue with Google/);

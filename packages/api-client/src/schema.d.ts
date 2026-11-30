@@ -2378,6 +2378,7 @@ export interface components {
         LoginInput: {
             device_name?: string | null;
             email: string;
+            mfa_code?: string | null;
             password: string;
         };
         MeResponse: {
