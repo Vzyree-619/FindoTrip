@@ -255,6 +255,18 @@ for (const mode of ["development", "production"]) {
         const socialHtml = await socialPage.text();
         assert.match(socialHtml, /Continue with Google/);
         assert.doesNotMatch(socialHtml, /Continue with Facebook/);
+        const recovery = await fetch(origin + "/login?social=email-required");
+        const recoveryHtml = await recovery.text();
+        assert.match(
+          recoveryHtml,
+          /Your provider did not supply a verified email/,
+        );
+        assert.match(
+          recoveryHtml,
+          /href="\/register"[^>]*>create a FindoTrip account/,
+        );
+        const collision = await fetch(origin + "/login?social=link-required");
+        assert.match(await collision.text(), /to link your provider/);
         const socialStart = await fetch(origin + "/login", {
           method: "POST",
           redirect: "manual",

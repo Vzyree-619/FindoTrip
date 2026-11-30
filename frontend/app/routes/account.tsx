@@ -33,7 +33,9 @@ const socialProviders = [
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 export async function loader({ request }: LoaderFunctionArgs) {
-  const mode = new URL(request.url).pathname;
+  const url = new URL(request.url);
+  const mode = url.pathname;
+  const socialResult = url.searchParams.get("social");
   const client = createApiClient({
     origin: readBackendOrigin(process.env.API_INTERNAL_ORIGIN),
     cookie: request.headers.get("Cookie"),
@@ -90,6 +92,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       csrf: csrfCookie(request),
       unavailable,
       social,
+      socialResult,
     },
     {
       headers: { "Cache-Control": "no-store" },
@@ -387,6 +390,7 @@ export default function Account() {
     csrf,
     unavailable,
     social,
+    socialResult,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLDivElement>(result);
@@ -444,6 +448,27 @@ export default function Account() {
           {unavailable && (
             <p role="alert" className="notice">
               The account service is unavailable. Try again shortly.
+            </p>
+          )}
+          {!user && mode === "/login" && socialResult === "email-required" && (
+            <p className="notice" role="status">
+              Your provider did not supply a verified email. Sign in with your
+              email and password or{" "}
+              <Link className="underline" to="/register">
+                create a FindoTrip account
+              </Link>
+              . Then open Account to link your provider.
+            </p>
+          )}
+          {!user && mode === "/login" && socialResult === "link-required" && (
+            <p className="notice" role="status">
+              Sign in with your FindoTrip email and password, then open Account
+              to link your provider.
+            </p>
+          )}
+          {user && mode === "/account" && socialResult === "link-conflict" && (
+            <p className="notice" role="status">
+              This provider could not be linked. Try a different provider.
             </p>
           )}
           {result?.error && (
