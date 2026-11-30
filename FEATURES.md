@@ -1,8 +1,6 @@
-# 🚀 FindoTrip - Complete Features List
+# FindoTrip legacy feature inventory
 
-## 📋 **IMPLEMENTED FEATURES OVERVIEW**
-
-FindoTrip is a comprehensive multi-service travel booking platform with the following implemented features:
+This document records the feature claims from the legacy application. For current availability, local verification, and outstanding dependencies, see the [implementation plan](docs/FindoTrip%20Context%20Vault/09%20-%20Implementation%20Plan.md) and [feature traceability ledger](docs/FindoTrip%20Context%20Vault/13%20-%20Feature%20Traceability.md).
 
 ---
 

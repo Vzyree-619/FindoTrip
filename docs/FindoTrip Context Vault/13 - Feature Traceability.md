@@ -5,7 +5,7 @@ tags: [findotrip, inventory]
 
 # Feature Traceability
 
-Status describes the **old** code only. Feature replacement work remains **not started**; Phase 1 delivered infrastructure source only. Runtime verification is now Phase 2; later feature phases were shifted up by one. Phase numbers reference [[09 - Implementation Plan]]. Exact detailed requests/cross-cutting tests are in [[10 - Proposed API Contract]] and [[11 - Validation and Acceptance]]. Source filenames are evidence anchors, not required new routes.
+The Old state column records the legacy source audit. The Replacement column records current evidence where reconciled. For earlier phases, consult [[09 - Implementation Plan]] and [[12 - Phase Ledger and Handoff]] for verified work and open gates. Contracts and cross-cutting tests are tracked in [[10 - Proposed API Contract]] and [[11 - Validation and Acceptance]]. Source filenames identify legacy evidence.
 
 | ID | Capability | Source evidence | Old state | Target phase | Acceptance | Replacement |
 |---|---|---|---|---|---|---|
@@ -63,17 +63,28 @@ Status describes the **old** code only. Feature replacement work remains **not s
 | F52 | Finance/growth/platform/provider reports | app/routes/admin.reports.tsx; app/lib/utils/performance-scoring.server.ts | Mixed real/mock | 11 | Metrics reconcile to persisted facts | Not started |
 | F53 | System health/errors/database/backups/IP controls | app/routes/admin.system.health.tsx; app/lib/admin.server.ts | Partial/schema drift/mock | 11 | Honest telemetry and real operator workflows | Not started |
 | F54 | Jobs/careers | app/routes/admin.jobs.tsx; app/routes/careers.tsx | Implemented in source | 12 | Published jobs/expiry/contact workflow | Verified with external application links and terminal archival. |
-| F55 | Contact/partner/feedback/issues | app/routes/contact.tsx; app/routes/partners.tsx; app/routes/report.tsx | Mixed logging/partial | 12 | Stored inquiry with honest delivery | Stored submissions and administrator triage implemented. External delivery open. |
+| F55 | Contact/partner/feedback/issues | app/routes/contact.tsx; app/routes/partners.tsx; app/routes/report.tsx | Mixed logging/partial | 12 | Stored inquiry with honest delivery | Stored submissions, administrator triage, and queued alerts verified with PostgreSQL and a local HTTP mail fixture. Live email delivery remains open. |
 | F56 | Weather/geocoding/currency | app/routes/weather.tsx; app/routes/api.weather.suggestions.tsx; app/routes/api.currency.rates.tsx | HTTP adapters/fallbacks | 12 | Cached bounded fetch and freshness | Weather for six destinations and a dated PKR currency estimator verified. Configured geocoding verified with a fixture. Live provider acceptance open. |
-| F57 | Calendar ICS and external sync | app/lib/utils/calendar.server.ts | ICS helper/external sync stub | 12 | Valid ICS; real sync or accepted deferral | Booking export implemented. External sync open. |
-| F58 | Google/Facebook OAuth | app/lib/auth/auth-strategies.server.ts | Partial/unverified API compatibility | 12 | Verified provider flow and safe linking | Not started |
-| F59 | MFA/lockout/recovery | prisma/schema.prisma; app/routes/admin.settings.security.tsx | Declared/partial | 12 | Actual challenges/recovery/lockout if retained | Not started |
-| F60 | Coupons/promotions/subscriptions | prisma/schema.prisma; app/components/features/home/SubscriptionForm.jsx | Declared/partial | 12 | Real redemption/consent or agreed deferral | Not started |
-| F61 | Legal/help/travel info/SEO | app/routes/privacy.tsx; app/routes/help.tsx; app/routes/sitemap[.]xml.tsx | Content implemented, route manifest unverified | 12 | Valid new page routes/metadata and content | About, Help, Accessibility, Travel Tips, Press, and a privacy tools guide implemented. Public page and listing sitemaps and robots rules implemented. Remaining content open. |
+| F57 | Calendar ICS and external sync | app/lib/utils/calendar.server.ts | ICS helper/external sync stub | 12 | Valid ICS; real sync or accepted deferral | Booking ICS verified in both PostgreSQL-backed web modes. Google and Outlook sync is deferred in P12-05. |
+| F58 | Google/Facebook OAuth | app/lib/auth/auth-strategies.server.ts | Partial/unverified API compatibility | 12 | Verified provider flow and safe linking | Google and Facebook callback, linking, collision handling, and browser enrollment with local email verification pass loopback and PostgreSQL tests. Live provider and verification-email delivery remain open. |
+| F59 | MFA/lockout/recovery | prisma/schema.prisma; app/routes/admin.settings.security.tsx | Declared/partial | 12 | Actual challenges/recovery/lockout if retained | Authenticator enrollment, password and social challenges, attempt limits, and recovery management verified with PostgreSQL and web proxy acceptance. Deployment needs a shared MFA encryption key. |
+| F60 | Coupons/promotions/subscriptions | prisma/schema.prisma; app/components/features/home/SubscriptionForm.jsx | Declared/partial | 12 | Real redemption/consent or agreed deferral | Promotion quote, hold, submission, and administration verified with PostgreSQL. Account opt-in and opt-out persist in both web modes. A future mailing program requires consent-aware eligibility and persistent unsubscribe. |
+| F61 | Legal/help/travel info/SEO | app/routes/privacy.tsx; app/routes/help.tsx; app/routes/sitemap[.]xml.tsx | Content implemented, route manifest unverified | 12 | Valid new page routes/metadata and content | About, Help, Accessibility, Travel Tips, Press, Team, Investor Inquiries, privacy tools, and browser storage pages are versioned and discoverable. Terms and formal privacy policy remain open. |
 | F62 | Responsive/accessibility/network UI | app/hooks/useAccessibility.ts; app/components/layout/MobileNavigation.tsx | Implemented/partial | 13 | Verified keyboard/mobile/SSR journeys | Not started |
 | F63 | Build/deploy/monitor/restore | Jenkinsfile; scripts/dev-mongo-compose.yml | Partial/nonblocking tests | 14 | Independent images, blocking CI, demonstrated restore | Not started |
 | F64 | Legacy expense/experimental/debug surfaces | app/components/features/expenses; app/routes/_toConfigure; app/routes/admin-test-login.tsx | Legacy/development artifacts | 15 | Removed after replacement coverage; no feature parity assumed | Not started |
-| F65 | AI/SMS/crypto/white-label claims | FEATURES.md; README.md | Documentation/schema intent, not established | 12 | Explicitly scoped real capability or user-approved deferral/removal | Not started |
+| F65 | AI/SMS/crypto/white-label claims | FEATURES.md; README.md | Documentation/schema intent, not established | 12 | Explicitly scoped real capability or user-approved deferral/removal | Needs a product disposition. The individual claims and their scope are recorded below. |
+
+## Declared integrations awaiting a product disposition
+
+| Capability | Current evidence and scope decision needed |
+|---|---|
+| AI recommendations or personalization | The legacy feature list describes personalized recommendations, dynamic pricing, and demand forecasting. The current app has deterministic inventory and pricing rules. An AI feature needs a named workflow, input data, and measurable acceptance. |
+| SMS | The legacy feature list describes text notifications. Current acceptance covers the notification inbox and email outbox. SMS needs a provider, supported message types, consent and opt-out behavior, and delivery acceptance. |
+| Crypto payments | Checkout acceptance covers PKR booking totals, offline payment records, and the separately tracked Stripe path. Crypto would need explicit merchant, currency, settlement, and refund scope. |
+| White-label branding and external platforms | The legacy list describes custom branding and partner integrations. Current web acceptance covers a single FindoTrip deployment. A retained integration needs a named partner or tenant, authentication and data boundaries, and a real acceptance environment. |
+
+These entries remain open under P12-09 pending a product decision. The legacy feature list records claims from the prior application. The phase ledger tracks what can be used and verified in the replacement.
 
 ## Coverage policy
 
