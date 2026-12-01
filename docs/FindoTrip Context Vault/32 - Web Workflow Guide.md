@@ -34,6 +34,6 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 
 Start at `/status` for API and database readiness. In Admin Operations, check whether the relevant worker is fresh and inspect due and scheduled queues. Mail retries overlap pending counts. Provider acceptance records submission for delivery. See [[30 - Mail Delivery and Recovery]] for provider and retry procedures.
 
-Use `/admin/requests` with a request ID when an API validation or server failure needs investigation. The lookup covers recent errors on the same API process. Restarting the process clears that local history. `/admin/audit` provides durable account, listing, setting and inquiry change records.
+Use `/admin/requests` with a request ID when an API validation or server failure needs investigation. The lookup covers recorded validation and server failures across API replicas for up to 24 hours. The worker prunes expired records. `/admin/audit` provides durable account, listing, setting and inquiry change records.
 
 For installation and recovery, follow [[29 - Phase 15 Clean Checkout]], [[28 - Phase 14 Recovery Rehearsal]], and [[31 - Deployment Packaging and TLS]]. Docker execution, hosted staging, native-device acceptance and real payment reconciliation remain open.
