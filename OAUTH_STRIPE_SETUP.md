@@ -146,17 +146,17 @@ NODE_ENV="development"
 
 # OAuth - Google
 GOOGLE_CLIENT_ID="123456789-abc.apps.googleusercontent.com"
-GOOGLE_CLIENT_SECRET="GOCSPX-abc123"
+GOOGLE_CLIENT_SECRET=
 GOOGLE_CALLBACK_URL="http://localhost:5173/auth/google/callback"
 
 # OAuth - Facebook
 FACEBOOK_CLIENT_ID="123456789012345"
-FACEBOOK_CLIENT_SECRET="abc123def456"
+FACEBOOK_CLIENT_SECRET=
 FACEBOOK_CALLBACK_URL="http://localhost:5173/auth/facebook/callback"
 
 # Payment - Stripe
-STRIPE_SECRET_KEY="sk_test_51Abc123..."
-STRIPE_PUBLISHABLE_KEY="pk_test_51Abc123..."
+STRIPE_SECRET_KEY=
+STRIPE_PUBLISHABLE_KEY=
 ```
 
 ---
