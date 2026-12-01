@@ -1760,6 +1760,55 @@ for (const mode of ["development", "production"]) {
         assert.equal(providerCalendar.status, 200);
         assert.equal(await providerCalendar.text(), calendar);
 
+        for (const [origin, routes] of [
+          [
+            webOrigin,
+            [
+              bookingRoute,
+              bookingRoute + ".data",
+              bookingRoute + "/payment",
+              bookingRoute + "/payment.data",
+              bookingRoute + "/voucher",
+              bookingRoute + "/voucher.data",
+              calendarExport,
+            ],
+          ],
+          [apiOrigin + "/api/v1", [bookingRoute, bookingRoute + "/payment"]],
+        ]) {
+          for (const route of routes) {
+            const url = origin + route;
+            const ownerResponse = await fetch(url, {
+              headers: { Cookie: guestCookies },
+            });
+            assert.equal(ownerResponse.status, 200, url);
+            assert.match(
+              ownerResponse.headers.get("cache-control") ?? "",
+              /no-store/,
+              url,
+            );
+            await ownerResponse.arrayBuffer();
+
+            const anonymousResponse = await fetch(url, { redirect: "manual" });
+            assert.equal(anonymousResponse.status, 401, url);
+            assert.match(
+              anonymousResponse.headers.get("cache-control") ?? "",
+              /no-store/,
+              url,
+            );
+            assert.equal(
+              anonymousResponse.headers.get("content-disposition"),
+              null,
+              url,
+            );
+            const body = await anonymousResponse.text();
+            assert.doesNotMatch(
+              body,
+              /Booking Guest|Acceptance Valley Tour|Confirmation reference|BEGIN:VCALENDAR/,
+              url,
+            );
+          }
+        }
+
         const utcCalendarTime = (instant) =>
           new Date(instant).toISOString().replace(/[-:]|\.\d{3}/g, "");
         assert.ok(
