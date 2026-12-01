@@ -198,3 +198,11 @@ provider of one conversation. A real message must change every subscriber's
 cursor with p95 at or below 4,000 ms. An unrelated administrator must receive
 404 from both replicas. The latency budget allows for the two-second polling
 interval. Multi-conversation and hosted loads remain open.
+
+## Local announcement worker target
+
+Set `FINDOTRIP_WORKER_LOAD=1` for the production identity acceptance test.
+Two worker processes share disposable PostgreSQL and drain 30 due traveler
+announcements. Of 600 synthetic travelers, 500 opt in. All announcements must
+be delivered within 25 seconds with exactly one receipt per opted-in fixture
+traveler and no receipts for the other 100. Hosted queue limits remain open.

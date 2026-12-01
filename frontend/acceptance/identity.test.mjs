@@ -4021,6 +4021,79 @@ for (const mode of ["development", "production"]) {
           );
           assert(p95 <= 500, `Catalog p95 ${p95.toFixed(1)} ms exceeds 500 ms`);
         }
+        if (
+          mode === "production" &&
+          process.env.FINDOTRIP_WORKER_LOAD === "1"
+        ) {
+          const adminId = (await admin.me()).data.id;
+          assert.match(adminId, /^[0-9a-f-]{36}$/);
+          assert.equal(worker.exitCode, null);
+          const secondWorker = start(path.join(bins, "worker"), [], {
+            cwd: backend,
+            env,
+          });
+          sql(
+            `
+            INSERT INTO users(id,email,password_hash,display_name,email_verified,preferences)
+            SELECT 'broadcast-load-user-'||n,'broadcast-load-'||n||'@example.test','!','Load fixture',
+                   true,jsonb_build_object('support_announcements',n<=500)
+            FROM generate_series(1,600) n;
+          `,
+            name,
+          );
+          const started = performance.now();
+          sql(
+            `
+            INSERT INTO support_broadcasts(id,author_id,request_key,audience,subject,body,scheduled_at)
+            SELECT 'broadcast-load-job-'||n,'${adminId}',gen_random_uuid(),'travelers',
+                   'Worker workload','Synthetic load fixture',clock_timestamp()
+            FROM generate_series(1,30) n;
+          `,
+            name,
+          );
+          let delivered = 0;
+          while (performance.now() - started < 25_000) {
+            assert.equal(worker.exitCode, null);
+            assert.equal(secondWorker.exitCode, null);
+            delivered = Number(
+              sql(
+                `
+              SELECT count(*) FROM support_broadcasts
+              WHERE id LIKE 'broadcast-load-job-%' AND status='delivered'
+            `,
+                name,
+              ),
+            );
+            if (delivered === 30) break;
+            await new Promise((resolve) => setTimeout(resolve, 200));
+          }
+          const elapsed = performance.now() - started;
+          assert.equal(delivered, 30);
+          assert(
+            elapsed <= 25_000,
+            `Announcement queue drained in ${elapsed} ms`,
+          );
+          assert.equal(
+            sql(
+              `
+            SELECT count(*) FROM (
+              SELECT b.id FROM support_broadcasts b
+              JOIN support_broadcast_recipients r ON r.broadcast_id=b.id
+              JOIN users u ON u.id=r.user_id AND u.id LIKE 'broadcast-load-user-%'
+              WHERE b.id LIKE 'broadcast-load-job-%'
+              GROUP BY b.id
+              HAVING count(*)=500 AND count(DISTINCT u.id)=500
+                AND bool_and(u.preferences->>'support_announcements'='true')
+            ) verified
+          `,
+              name,
+            ),
+            "30",
+          );
+          console.log(
+            `Announcement load: 30 jobs, 15000 fixture deliveries, drained in ${elapsed.toFixed(1)} ms`,
+          );
+        }
       } finally {
         for (const child of children.reverse()) await stop(child);
         sql(`DROP DATABASE ${name} WITH (FORCE)`);
