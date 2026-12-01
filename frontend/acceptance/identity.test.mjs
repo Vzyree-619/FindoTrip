@@ -3498,6 +3498,116 @@ for (const mode of ["development", "production"]) {
           );
         }
 
+        const inventoryLoad =
+          mode === "production" && process.env.FINDOTRIP_INVENTORY_LOAD === "1";
+        let buyers;
+        const measureInventory = async (kind, listingId, input) => {
+          const clients = await (buyers ??= Promise.all(
+            Array.from({ length: 12 }, async (_, index) => {
+              const email = `inventory-buyer-${index}@example.test`;
+              await publicApi.register({
+                email,
+                password,
+                display_name: "Inventory Fixture Buyer",
+              });
+              await publicApi.verifyEmail(mail(email, "verify"));
+              const credential = (
+                await publicApi.mobileLogin({ email, password })
+              ).data.access_token;
+              return createApiClient({
+                origin: apiOrigin,
+                accessToken: () => credential,
+              });
+            }),
+          ));
+          const attempts = await Promise.all(
+            clients.flatMap((client) =>
+              Array.from({ length: 2 }, async () => ({
+                client,
+                quote: (await client.createQuote(listingId, input)).data,
+              })),
+            ),
+          );
+          const outcomes = await Promise.all(
+            attempts.map(async ({ client, quote }) => {
+              const start = performance.now();
+              try {
+                const booking = (
+                  await client.createHold({
+                    quote_id: quote.id,
+                    idempotency_key: randomUUID(),
+                    details: {
+                      tour: {
+                        kind,
+                        lead_name: "Fixture Traveler",
+                        participants: input.quantity,
+                      },
+                      property: {
+                        kind,
+                        guest_name: "Fixture Traveler",
+                        guests: 1,
+                      },
+                      vehicle: {
+                        kind,
+                        driver_name: "Fixture Traveler",
+                        passengers: 1,
+                      },
+                    }[kind],
+                  })
+                ).data;
+                assert.equal(booking.status, "held");
+                return { client, booking, elapsed: performance.now() - start };
+              } catch (error) {
+                assert.equal(error.status, 409);
+                assert.equal(error.code, "INVENTORY_UNAVAILABLE");
+                return {
+                  client,
+                  booking: null,
+                  elapsed: performance.now() - start,
+                };
+              }
+            }),
+          );
+          const winners = outcomes.filter(({ booking }) => booking);
+          const resource = input.resource_id;
+          assert.match(resource, /^[a-f0-9-]{36}$/);
+          const allocation = {
+            tour: `SELECT allocated FROM inventory_departures WHERE resource_id='${resource}'`,
+            property: `SELECT string_agg(allocated::text,',' ORDER BY day) FROM inventory_days WHERE resource_id='${resource}'`,
+            vehicle: `SELECT count(*) FROM inventory_vehicle_windows WHERE resource_id='${resource}' AND active AND kind='allocation'`,
+          }[kind];
+          assert.equal(
+            winners.length,
+            { tour: 4, property: 2, vehicle: 1 }[kind],
+          );
+          assert.equal(
+            sql(allocation, name),
+            { tour: "8", property: "2,2", vehicle: "1" }[kind],
+          );
+          await Promise.all(
+            winners.map(({ client, booking }) =>
+              client.changeBooking(booking.id, {
+                action: "cancel",
+                idempotency_key: randomUUID(),
+              }),
+            ),
+          );
+          assert.equal(
+            sql(allocation, name),
+            kind === "property" ? "0,0" : "0",
+          );
+          const sorted = outcomes
+            .map(({ elapsed }) => elapsed)
+            .toSorted((a, b) => a - b);
+          const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
+          console.log(
+            `Inventory load (${kind}): ${sorted.length} attempts, ${winners.length} holds, p95 ${p95.toFixed(1)} ms`,
+          );
+          assert(
+            p95 <= 2000,
+            `Inventory p95 ${p95.toFixed(1)} ms exceeds 2,000 ms`,
+          );
+        };
         if (mode === "production" && process.env.PLAYWRIGHT_MODULE) {
           const applicants = [];
           for (const [capability, name, business] of [
@@ -3524,6 +3634,7 @@ for (const mode of ["development", "production"]) {
             },
             applicants,
             tour: { listingId, ...input },
+            measureInventory: inventoryLoad ? measureInventory : undefined,
             reconcileOffline: (id, total, evidence) => {
               assert.match(id, /^[0-9a-f-]{36}$/);
               const record = JSON.parse(
@@ -3565,100 +3676,7 @@ for (const mode of ["development", "production"]) {
           });
         }
 
-        if (
-          mode === "production" &&
-          process.env.FINDOTRIP_INVENTORY_LOAD === "1"
-        ) {
-          const clients = await Promise.all(
-            Array.from({ length: 12 }, async (_, index) => {
-              const email = `inventory-buyer-${index}@example.test`;
-              await publicApi.register({
-                email,
-                password,
-                display_name: "Inventory Fixture Buyer",
-              });
-              await publicApi.verifyEmail(mail(email, "verify"));
-              const credential = (
-                await publicApi.mobileLogin({ email, password })
-              ).data.access_token;
-              return createApiClient({
-                origin: apiOrigin,
-                accessToken: () => credential,
-              });
-            }),
-          );
-          const attempts = await Promise.all(
-            clients.flatMap((client) =>
-              Array.from({ length: 2 }, async () => ({
-                client,
-                quote: (await client.createQuote(listingId, input)).data,
-              })),
-            ),
-          );
-          const outcomes = await Promise.all(
-            attempts.map(async ({ client, quote }) => {
-              const start = performance.now();
-              try {
-                const booking = (
-                  await client.createHold({
-                    quote_id: quote.id,
-                    idempotency_key: randomUUID(),
-                    details: {
-                      kind: "tour",
-                      lead_name: "Fixture Traveler",
-                      participants: input.quantity,
-                    },
-                  })
-                ).data;
-                assert.equal(booking.status, "held");
-                return { client, booking, elapsed: performance.now() - start };
-              } catch (error) {
-                assert.equal(error.status, 409);
-                assert.equal(error.code, "INVENTORY_UNAVAILABLE");
-                return {
-                  client,
-                  booking: null,
-                  elapsed: performance.now() - start,
-                };
-              }
-            }),
-          );
-          const winners = outcomes.filter(({ booking }) => booking);
-          assert.equal(winners.length, 4);
-          assert.equal(
-            sql(
-              `SELECT allocated FROM inventory_departures WHERE resource_id='${departureId}'`,
-              name,
-            ),
-            "8",
-          );
-          await Promise.all(
-            winners.map(({ client, booking }) =>
-              client.changeBooking(booking.id, {
-                action: "cancel",
-                idempotency_key: randomUUID(),
-              }),
-            ),
-          );
-          assert.equal(
-            sql(
-              `SELECT allocated FROM inventory_departures WHERE resource_id='${departureId}'`,
-              name,
-            ),
-            "0",
-          );
-          const sorted = outcomes
-            .map(({ elapsed }) => elapsed)
-            .toSorted((a, b) => a - b);
-          const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
-          console.log(
-            `Inventory load: ${sorted.length} attempts, ${winners.length} holds, p95 ${p95.toFixed(1)} ms`,
-          );
-          assert(
-            p95 <= 2000,
-            `Inventory p95 ${p95.toFixed(1)} ms exceeds 2,000 ms`,
-          );
-        }
+        if (inventoryLoad) await measureInventory("tour", listingId, input);
 
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],

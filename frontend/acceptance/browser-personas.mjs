@@ -10,6 +10,7 @@ export async function checkBrowserPersonas({
   tour,
   endService,
   reconcileOffline,
+  measureInventory,
 }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
   const browser = await chromium.launch({
@@ -357,6 +358,14 @@ export async function checkBrowserPersonas({
         .getByRole("button", { name: "Save inventory and pricing" })
         .click();
       await applicantPage.getByText(/Version 1\. Changes are atomic/).waitFor();
+      if (measureInventory && kind !== "tour") {
+        await measureInventory(kind, listingId, {
+          resource_id: resourceId,
+          start,
+          end,
+          quantity: 1,
+        });
+      }
       cases.push({
         listingId,
         resource_id: resourceId,

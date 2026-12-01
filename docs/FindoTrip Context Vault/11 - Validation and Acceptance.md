@@ -206,3 +206,9 @@ Two worker processes share disposable PostgreSQL and drain 30 due traveler
 announcements. Of 600 synthetic travelers, 500 opt in. All announcements must
 be delivered within 25 seconds with exactly one receipt per opted-in fixture
 traveler and no receipts for the other 100. Hosted queue limits remain open.
+
+With `PLAYWRIGHT_MODULE` also set, the same inventory workload runs against the
+property and vehicle listings created by the Chrome test. Each service gets 24
+simultaneous holds from 12 buyers and uses the same 2,000 ms p95 budget. Expected
+winners are two room holds covering both nights and one vehicle hold for the
+same interval. PostgreSQL verifies the allocation counts and their release.
