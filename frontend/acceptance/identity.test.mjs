@@ -2844,17 +2844,64 @@ for (const mode of ["development", "production"]) {
           INSERT INTO worker_job_health(job,last_finished_at,last_succeeded_at,outcome)
           VALUES ('broadcast',clock_timestamp()-interval '1 minute',
                   clock_timestamp()-interval '1 minute','ok');
+          CREATE FUNCTION reject_fixture_broadcast_delivery() RETURNS trigger
+          LANGUAGE plpgsql AS $$
+          BEGIN
+            RAISE EXCEPTION 'Synthetic broadcast delivery failure';
+          END;
+          $$;
+          CREATE TRIGGER reject_fixture_broadcast_delivery
+          BEFORE UPDATE ON support_broadcasts FOR EACH ROW
+          WHEN (NEW.id='${broadcast.id}' AND NEW.status='delivered')
+          EXECUTE FUNCTION reject_fixture_broadcast_delivery();
         `);
         const stale = (await admin.adminOperations()).data.jobs.find(
           (job) => job.job === "broadcast",
         );
         assert.equal(stale.outcome, "ok");
         assert.equal(stale.stale, true);
+        const broadcastRow = async (status) => {
+          const response = await fetch(webOrigin + operationsPath, {
+            headers: { Cookie: adminCookies },
+          });
+          assert.equal(response.status, 200);
+          assert.match(
+            await response.text(),
+            new RegExp(`>broadcast</th><td[^>]*>${status}</td>`),
+          );
+        };
+        await broadcastRow("Stale");
         const worker = start(path.join(bins, "worker"), [], {
           cwd: backend,
           env,
         });
-        for (let i = 0; i < 60; i++) {
+        let failedBroadcast;
+        for (let attempt = 0; attempt < 80; attempt++) {
+          failedBroadcast = (await admin.adminOperations()).data.jobs.find(
+            (job) => job.job === "broadcast",
+          );
+          if (failedBroadcast.outcome === "error") break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        assert.equal(failedBroadcast.outcome, "error");
+        assert.equal(failedBroadcast.stale, false);
+        assert.equal(
+          failedBroadcast.last_succeeded_at,
+          stale.last_succeeded_at,
+        );
+        await broadcastRow("Failed");
+        assert.equal((await guest.announcements()).data.unread, 0);
+        assert.equal(
+          outbox(
+            `SELECT count(*) FROM support_broadcast_recipients WHERE broadcast_id='${broadcast.id}'`,
+          ),
+          "0",
+        );
+        outbox(`
+          DROP TRIGGER reject_fixture_broadcast_delivery ON support_broadcasts;
+          DROP FUNCTION reject_fixture_broadcast_delivery();
+        `);
+        for (let i = 0; i < 100; i++) {
           if (worker.exitCode !== null)
             throw new Error("Announcement worker exited");
           if ((await guest.announcements()).data.unread === 1) break;
@@ -2863,7 +2910,8 @@ for (const mode of ["development", "production"]) {
         let observedJobs;
         for (let attempt = 0; attempt < 40; attempt++) {
           observedJobs = (await admin.adminOperations()).data.jobs;
-          if (observedJobs.every((job) => !job.stale)) break;
+          if (observedJobs.every((job) => !job.stale && job.outcome === "ok"))
+            break;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
         assert.equal(
@@ -2897,6 +2945,11 @@ for (const mode of ["development", "production"]) {
         assert.equal(broadcastJob.outcome, "ok");
         assert.equal(broadcastJob.stale, false);
         assert.ok(broadcastJob.last_succeeded_at);
+        assert.ok(
+          Date.parse(broadcastJob.last_succeeded_at) >
+            Date.parse(failedBroadcast.last_succeeded_at),
+        );
+        await broadcastRow("Succeeded");
         assert.equal(
           observedJobs.find((job) => job.job === "account_enforcement").outcome,
           "ok",
