@@ -189,3 +189,12 @@ Twelve verified buyers submit two independent holds each at once for eight
 shared seats, with two seats per request. The local target is p95 at or
 below 2,000 ms, exactly four successful holds, and twenty capacity conflicts.
 The fixture checks the PostgreSQL allocation count before and after cancellation.
+
+## Local chat stream target
+
+Set `FINDOTRIP_CHAT_LOAD=1` for the production identity acceptance test.
+Twenty-four streams split across two API replicas subscribe as the traveler or
+provider of one conversation. A real message must change every subscriber's
+cursor with p95 at or below 4,000 ms. An unrelated administrator must receive
+404 from both replicas. The latency budget allows for the two-second polling
+interval. Multi-conversation and hosted loads remain open.

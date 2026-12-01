@@ -1824,6 +1824,47 @@ for (const mode of ["development", "production"]) {
         );
         assert.equal(replicaStream.status, 200);
         const replicaReader = replicaStream.body.getReader();
+        const loadStreams =
+          mode === "production" && process.env.FINDOTRIP_CHAT_LOAD === "1";
+        const loadAbort = new AbortController();
+        const loadSignal = AbortSignal.any([
+          loadAbort.signal,
+          AbortSignal.timeout(12_000),
+        ]);
+        const streamPath = `/api/v1/conversations/${chatId}/events`;
+        const subscribe = async (index) => {
+          const server = index % 2 === 0 ? apiOrigin : replicaOrigin;
+          const response = await fetch(server + streamPath, {
+            headers: { Cookie: index % 4 < 2 ? guestCookies : cookies },
+            signal: loadSignal,
+          });
+          assert.equal(response.status, 200);
+          assert.match(
+            response.headers.get("content-type"),
+            /^text\/event-stream/,
+          );
+          const reader = response.body
+            .pipeThrough(new TextDecoderStream())
+            .getReader();
+          let buffered = "";
+          const next = async () => {
+            let delimiter;
+            while ((delimiter = buffered.indexOf("\n\n")) < 0) {
+              const chunk = await reader.read();
+              assert.equal(chunk.done, false);
+              buffered += chunk.value;
+              assert(buffered.length < 4096);
+            }
+            const event = buffered.slice(0, delimiter);
+            buffered = buffered.slice(delimiter + 2);
+            assert.match(event, /^event: changed$/m);
+            assert.match(event, /^data: refetch$/m);
+            return event.match(/^id: (.+)$/m)?.[1];
+          };
+          const initial = await next();
+          assert(initial);
+          return { initial, next };
+        };
         try {
           assert.match(
             new TextDecoder().decode((await replicaReader.read()).value),
@@ -1834,7 +1875,45 @@ for (const mode of ["development", "production"]) {
             client_message_id: randomUUID(),
             body: "A replayed offline message",
           };
+          const listeners = loadStreams
+            ? await Promise.all(
+                Array.from({ length: 24 }, (_, index) => subscribe(index)),
+              )
+            : [];
+          if (loadStreams) {
+            await Promise.all(
+              [apiOrigin, replicaOrigin].map(async (server) => {
+                const denied = await fetch(server + streamPath, {
+                  headers: { Cookie: adminCookies },
+                  signal: loadSignal,
+                });
+                assert.equal(denied.status, 404);
+                await denied.body?.cancel();
+              }),
+            );
+          }
+          const sentAt = performance.now();
           const first = await guest.chatCommand(chatId, draft);
+          if (loadStreams) {
+            const delays = (
+              await Promise.all(
+                listeners.map(async ({ initial, next }) => {
+                  const updated = await next();
+                  assert(updated);
+                  assert.notEqual(updated, initial);
+                  return performance.now() - sentAt;
+                }),
+              )
+            ).toSorted((a, b) => a - b);
+            const p95 = delays[Math.ceil(delays.length * 0.95) - 1];
+            console.log(
+              `Chat stream load: ${delays.length} listeners, p95 ${p95.toFixed(1)} ms`,
+            );
+            assert(
+              p95 <= 4000,
+              `Chat invalidation p95 ${p95.toFixed(1)} ms exceeds 4,000 ms`,
+            );
+          }
           const replay = await guest.chatCommand(chatId, draft);
           assert.equal(first.data.id, replay.data.id);
           assert.match(
@@ -1848,6 +1927,7 @@ for (const mode of ["development", "production"]) {
             1,
           );
         } finally {
+          loadAbort.abort();
           await replicaReader.cancel();
         }
         const reportTarget = (await native.messages(chatId)).data.find(
