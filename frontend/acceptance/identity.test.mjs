@@ -3485,6 +3485,101 @@ for (const mode of ["development", "production"]) {
           });
         }
 
+        if (
+          mode === "production" &&
+          process.env.FINDOTRIP_INVENTORY_LOAD === "1"
+        ) {
+          const clients = await Promise.all(
+            Array.from({ length: 12 }, async (_, index) => {
+              const email = `inventory-buyer-${index}@example.test`;
+              await publicApi.register({
+                email,
+                password,
+                display_name: "Inventory Fixture Buyer",
+              });
+              await publicApi.verifyEmail(mail(email, "verify"));
+              const credential = (
+                await publicApi.mobileLogin({ email, password })
+              ).data.access_token;
+              return createApiClient({
+                origin: apiOrigin,
+                accessToken: () => credential,
+              });
+            }),
+          );
+          const attempts = await Promise.all(
+            clients.flatMap((client) =>
+              Array.from({ length: 2 }, async () => ({
+                client,
+                quote: (await client.createQuote(listingId, input)).data,
+              })),
+            ),
+          );
+          const outcomes = await Promise.all(
+            attempts.map(async ({ client, quote }) => {
+              const start = performance.now();
+              try {
+                const booking = (
+                  await client.createHold({
+                    quote_id: quote.id,
+                    idempotency_key: randomUUID(),
+                    details: {
+                      kind: "tour",
+                      lead_name: "Fixture Traveler",
+                      participants: input.quantity,
+                    },
+                  })
+                ).data;
+                assert.equal(booking.status, "held");
+                return { client, booking, elapsed: performance.now() - start };
+              } catch (error) {
+                assert.equal(error.status, 409);
+                assert.equal(error.code, "INVENTORY_UNAVAILABLE");
+                return {
+                  client,
+                  booking: null,
+                  elapsed: performance.now() - start,
+                };
+              }
+            }),
+          );
+          const winners = outcomes.filter(({ booking }) => booking);
+          assert.equal(winners.length, 4);
+          assert.equal(
+            sql(
+              `SELECT allocated FROM inventory_departures WHERE resource_id='${departureId}'`,
+              name,
+            ),
+            "8",
+          );
+          await Promise.all(
+            winners.map(({ client, booking }) =>
+              client.changeBooking(booking.id, {
+                action: "cancel",
+                idempotency_key: randomUUID(),
+              }),
+            ),
+          );
+          assert.equal(
+            sql(
+              `SELECT allocated FROM inventory_departures WHERE resource_id='${departureId}'`,
+              name,
+            ),
+            "0",
+          );
+          const sorted = outcomes
+            .map(({ elapsed }) => elapsed)
+            .toSorted((a, b) => a - b);
+          const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
+          console.log(
+            `Inventory load: ${sorted.length} attempts, ${winners.length} holds, p95 ${p95.toFixed(1)} ms`,
+          );
+          assert(
+            p95 <= 2000,
+            `Inventory p95 ${p95.toFixed(1)} ms exceeds 2,000 ms`,
+          );
+        }
+
         const matches = await publicApi.searchAvailability({
           listing_ids: [listingId],
           start: input.start,

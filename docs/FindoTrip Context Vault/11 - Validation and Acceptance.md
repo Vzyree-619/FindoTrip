@@ -181,3 +181,11 @@ catalog requests through 12 concurrent clients, following three warmup reads.
 The local target is p95 at or below 500 ms with zero errors and exact
 filtering, pagination, and price ordering. This is a local acceptance budget.
 Hosted traffic and capacity targets remain open.
+
+## Local inventory contention target
+
+Set `FINDOTRIP_INVENTORY_LOAD=1` for the production identity acceptance test.
+Twelve verified buyers submit two independent holds each at once for eight
+shared seats, with two seats per request. The local target is p95 at or
+below 2,000 ms, exactly four successful holds, and twenty capacity conflicts.
+The fixture checks the PostgreSQL allocation count before and after cancellation.
