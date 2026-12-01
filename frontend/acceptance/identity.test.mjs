@@ -2952,6 +2952,25 @@ for (const mode of ["development", "production"]) {
           "0",
         );
 
+        r = await fetch(webOrigin + auditExportPath, {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(r.status, 200);
+        assert.equal(r.headers.get("cache-control"), "private, no-store");
+        const expiredAuditCsv = await r.text();
+        for (const action of [
+          "chat_report_substantiated",
+          "chat_report_escalated",
+          "chat_report_message_removed",
+        ]) {
+          assert.ok(expiredAuditCsv.includes(action), action);
+        }
+        assert.equal(expiredAuditCsv.trim().split("\r\n").length, 4);
+        assert.doesNotMatch(
+          expiredAuditCsv,
+          /Where should we meet|Changed after moderator review|Synthetic review reason|Remove confirmed test content/,
+        );
+
         await assert.rejects(managed.me(), (e) => e.status === 401);
         r = await fetch(webOrigin + operationsPath, {
           headers: { Cookie: adminCookies },
