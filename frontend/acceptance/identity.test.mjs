@@ -1711,6 +1711,32 @@ for (const mode of ["development", "production"]) {
           .map((cookie) => cookie.split(";")[0])
           .join("; ");
         assert.ok(unrelatedCookies);
+        const unrelatedCsrf = unrelatedCookies.match(
+          /(?:^|; )findotrip_csrf=([^;]+)/,
+        )?.[1];
+        assert.ok(unrelatedCsrf);
+        for (const route of [bookingRoute, bookingRoute + "/payment"]) {
+          for (const origin of [webOrigin, apiOrigin + "/api/v1"]) {
+            const response = await fetch(origin + route, {
+              headers: { Cookie: unrelatedCookies },
+            });
+            assert.equal(response.status, 404, origin + route);
+            assert.ok(!(await response.text()).includes("Booking Guest"));
+          }
+        }
+        const cancel = { key: randomUUID(), action: "cancel" };
+        for (const [session, token, expectedStatus] of [
+          [unrelatedCookies, unrelatedCsrf, 404],
+          [guestCookies, unrelatedCsrf, 403],
+        ]) {
+          const response = await form(
+            bookingRoute,
+            { ...cancel, csrf: token },
+            session,
+          );
+          assert.equal(response.status, expectedStatus);
+        }
+        assert.equal((await guest.booking(bookingId)).data.status, "confirmed");
         const deniedCalendar = await fetch(webOrigin + calendarExport, {
           headers: { Cookie: unrelatedCookies },
         });
