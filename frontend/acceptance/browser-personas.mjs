@@ -367,6 +367,7 @@ export async function checkBrowserPersonas({
         });
       }
       cases.push({
+        kind,
         listingId,
         resource_id: resourceId,
         start,
@@ -415,6 +416,14 @@ export async function checkBrowserPersonas({
       await customerPage
         .getByRole("link", { name: "Continue to checkout" })
         .click();
+      if (scenario.kind === "vehicle") {
+        await customerPage
+          .getByText("Fixture insurance policy.", { exact: false })
+          .waitFor();
+        await customerPage
+          .getByText("A valid licence is required.", { exact: false })
+          .waitFor();
+      }
       await customerPage.getByLabel(scenario.contactLabel).fill(customer.name);
       await customerPage
         .getByRole("button", { name: "Hold availability" })
