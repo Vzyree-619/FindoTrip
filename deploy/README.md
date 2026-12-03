@@ -26,11 +26,11 @@ curl --cacert "$rehearsal_ca" -fsS https://localhost:3443/catalog
 docker compose -f deploy/compose.rehearsal.yaml logs --tail 30 migrate api worker
 ```
 
-Readiness should report the current schema, 18. If the certificate has not appeared yet, check the edge logs and retry the copy. The configuration disables automatic trust-store installation. Keep the CA private key and rehearsal volumes local. Use `docker compose -f deploy/compose.rehearsal.yaml down` to stop the stack. Add `--volumes` only to discard this rehearsal's database, media, and CA.
+Readiness should report the schema version declared in the backend checkout’s `src/database.rs`. If the certificate has not appeared yet, check the edge logs and retry the copy. The configuration disables automatic trust-store installation. Keep the CA private key and rehearsal volumes local. Use `docker compose -f deploy/compose.rehearsal.yaml down` to stop the stack. Add `--volumes` only to discard this rehearsal's database, media, and CA.
 
 ## Automated smoke check
 
-With both rehearsal images built and port 3443 free, run `bash deploy/smoke-rehearsal.sh`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and six recent successful worker jobs. It registers and verifies a synthetic traveler using the disposable mailbox, checks Secure and HttpOnly cookie attributes, and calls the authenticated API. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
+With both rehearsal images built and port 3443 free, pass the expected schema version from the backend checkout to the smoke script. For the current backend checkout, run `bash deploy/smoke-rehearsal.sh 40`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and twelve recent successful worker jobs. It registers and verifies a synthetic traveler using the disposable mailbox, checks Secure and HttpOnly cookie attributes, and calls the authenticated API. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
 
 ## Staging handoff
 
@@ -44,10 +44,10 @@ The two repository CI definitions build and smoke their own runtime images. The 
 
 The rehearsal gives the API 150 seconds to stop so its 120-second chat streams can drain, the worker 30 seconds for its bounded jobs, and Node 15 seconds for its ten-second shutdown deadline. The automated check restarts API, worker and web, then verifies the previously issued session still authenticates.
 
-After restart, the automated check requires six successful worker observations newer than a database timestamp taken before restart. Existing health rows cannot satisfy this check. The script allows 30 seconds for the worker to report those observations.
+After restart, the automated check requires twelve successful worker observations newer than a database timestamp taken before restart. Existing health rows cannot satisfy this check. The script allows 30 seconds for the worker to report those observations.
 
 The smoke check logs out with the session's CSRF token after restart and verifies that the saved session cookie receives 401 from the API. This checks server-side revocation even when a client retains the old cookie.
 
 Before logout, the smoke script submits an invalid CSRF token, requires HTTP 403, and checks that the session still authenticates. It then submits the correct token and checks revocation.
 
-The script requires readiness schema 18 to detect an older backend image. Its temporary cookie and response files use owner-only permissions. PostgreSQL checks run without interactive startup files and stop on SQL errors.
+The script compares readiness with the expected schema argument to detect an older backend image. Its temporary cookie and response files use owner-only permissions. PostgreSQL checks run without interactive startup files and stop on SQL errors.

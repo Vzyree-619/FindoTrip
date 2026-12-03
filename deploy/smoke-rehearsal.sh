@@ -2,6 +2,12 @@
 set -euo pipefail
 umask 077
 
+if [[ $# != 1 || ! $1 =~ ^[0-9]+$ ]]; then
+  printf 'Usage: %s EXPECTED_SCHEMA_VERSION\n' "$0" >&2
+  exit 2
+fi
+expected_schema=$1
+
 cd "$(dirname "$0")"
 project="findotrip-smoke-$$"
 compose=(docker compose --project-name "$project" -f compose.rehearsal.yaml)
@@ -32,14 +38,14 @@ ready=false
 for ((attempt=0; attempt<45; attempt++)); do
   if "${compose[@]}" cp edge:/data/caddy/pki/authorities/local/root.crt "$ca" >/dev/null 2>&1 &&
     curl --max-time 3 --cacert "$ca" -fsS "$origin/api/v1/health/ready" >"$scratch/ready.json" &&
-    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== "34") process.exit(1)' "$scratch/ready.json"; then
+    node -e 'const ready = JSON.parse(require("node:fs").readFileSync(process.argv[1])).data; if (ready?.status !== "ready" || ready.schema_version !== process.argv[2]) process.exit(1)' "$scratch/ready.json" "$expected_schema"; then
     ready=true
     break
   fi
   sleep 1
 done
 if ! "$ready"; then
-  printf '%s\n' 'HTTPS API readiness timed out.' >&2
+  printf 'HTTPS API readiness for schema %s timed out.\n' "$expected_schema" >&2
   exit 1
 fi
 curl --max-time 5 --cacert "$ca" -fsS "$origin/catalog" >/dev/null
