@@ -13,6 +13,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY --from=build /app/frontend/build ./build
 COPY --from=build /app/frontend/server ./server
+RUN chmod -R a+rX /app/frontend
 USER node
 EXPOSE 3001
 CMD ["node", "server/index.mjs"]
