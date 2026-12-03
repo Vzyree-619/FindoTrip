@@ -63,6 +63,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const state = {
     quote: null as S["QuoteDto"] | null,
     kind: null as string | null,
+    vehiclePolicy: null as S["Vehicle"] | null,
     booking: null as S["Booking"] | null,
     bookings: [] as S["BookingSummary"][],
     notifications: [] as S["Notification"][],
@@ -106,7 +107,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           { ...state, error: errorText(listing.response.status, listing.body) },
           { status: listing.response.status },
         );
-      state.kind = (listing.body as S["ListingResponse"]).data.kind;
+      const catalogListing = (listing.body as S["ListingResponse"]).data;
+      state.kind = catalogListing.kind;
+      state.vehiclePolicy = catalogListing.vehicle ?? null;
     } else if (params.id) {
       state.booking = (body as S["BookingResponse"]).data;
     } else {
@@ -219,6 +222,7 @@ export default function Bookings() {
     booking,
     quote,
     kind,
+    vehiclePolicy,
     bookings,
     notifications,
     csrf,
@@ -340,6 +344,13 @@ export default function Bookings() {
             </p>
           )}
           <p>Payment options open after provider acceptance.</p>
+          {kind === "vehicle" && vehiclePolicy && (
+            <div>
+              <h2>Rental requirements</h2>
+              <p>Insurance: {vehiclePolicy.insurance_policy}</p>
+              <p>Driver licence: {vehiclePolicy.license_requirement}</p>
+            </div>
+          )}
           {quote.configuration_changed ? (
             <p role="alert">
               Pricing or inventory changed.{" "}
