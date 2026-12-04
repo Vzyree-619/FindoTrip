@@ -40,7 +40,7 @@ With both rehearsal images built and port 3443 free, pass the expected schema ve
 4. Back up the database and corresponding media before migration. Run the image's `db migrate` command once with the intended migration credentials, then `db check`. Start API and worker with matching versions. Confirm public readiness and the signed-in account, catalog and upload paths. Inspect worker freshness in Admin Operations.
 5. Verify mail inbox delivery, authorized payment sandbox capture/refund, recovery, and rollout rollback in staging. Keep the staging rehearsal isolated from live accounts and gateways.
 
-The two repository CI definitions build and smoke their own runtime images. The cross-repository rehearsal is a Docker-host command. On the current Mac, the native rehearsal used the same Caddyfile, runtime-only Node dependencies, optimized Rust binaries, and a disposable PostgreSQL database. Container execution still needs a Docker runner.
+The two repository CI definitions build and smoke their own runtime images. The cross-repository rehearsal is a Docker-host command. On the current Mac, the native rehearsal used the same Caddyfile, runtime-only Node dependencies, optimized Rust binaries, and a disposable PostgreSQL database. The isolated Linux Docker rehearsal passed with schema 40 and twelve worker jobs.
 
 The rehearsal gives the API 150 seconds to stop so its 120-second chat streams can drain, the worker 30 seconds for its bounded jobs, and Node 15 seconds for its ten-second shutdown deadline. The automated check restarts API, worker and web, then verifies the previously issued session still authenticates.
 
