@@ -74,6 +74,7 @@ services:
       - ./Caddyfile.rehearsal:/etc/caddy/Caddyfile:ro
       - caddy:/data
     cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE, DAC_READ_SEARCH]
     security_opt: ["no-new-privileges:true"]
     networks: [edge]
     depends_on: [web]

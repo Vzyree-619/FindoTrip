@@ -51,3 +51,5 @@ The smoke check logs out with the session's CSRF token after restart and verifie
 Before logout, the smoke script submits an invalid CSRF token, requires HTTP 403, and checks that the session still authenticates. It then submits the correct token and checks revocation.
 
 The script compares readiness with the expected schema argument to detect an older backend image. Its temporary cookie and response files use owner-only permissions. PostgreSQL checks run without interactive startup files and stop on SQL errors.
+
+The rehearsal edge grants NET_BIND_SERVICE for the Caddy executable and DAC_READ_SEARCH so it can read the mounted configuration on filesystems with restrictive checkout permissions. Its published port remains loopback-only.
