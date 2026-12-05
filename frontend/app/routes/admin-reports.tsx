@@ -250,6 +250,10 @@ export default function AdminReports() {
                   booking-level records available when this report ran.
                 </p>
                 <p>
+                  Individual attendance is unavailable. Completed and no-show
+                  figures count booked units according to the booking outcome.
+                </p>
+                <p>
                   Room nights by outcome:{" "}
                   {history.outcomes.room_nights_completed} completed ·{" "}
                   {history.outcomes.room_nights_no_show} no-show
