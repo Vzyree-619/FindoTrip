@@ -1,7 +1,11 @@
 const maxBytes = 256 * 1024;
 
 export async function readProviderJson(response: Response): Promise<unknown> {
-  if (!response.ok || !response.body) throw new Error("Provider unavailable");
+  if (!response.ok) {
+    void response.body?.cancel().catch(() => {});
+    throw new Error("Provider unavailable");
+  }
+  if (!response.body) throw new Error("Provider unavailable");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let size = 0;
