@@ -64,8 +64,9 @@ export function createPlaceSearch(
         if (point) places.push({ label: row.display_name, point });
       }
       if (cache.size >= 128) {
-        const oldest = cache.keys().next().value;
-        if (oldest !== undefined) cache.delete(oldest);
+        const oldest = [...cache].find(([, value]) => value.expiresAt <= now());
+        const keyToRemove = oldest?.[0] ?? cache.keys().next().value;
+        if (keyToRemove !== undefined) cache.delete(keyToRemove);
       }
       cache.set(key, { places, expiresAt: now() + 24 * 60 * 60_000 });
       return places;

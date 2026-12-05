@@ -39,3 +39,27 @@ test("location search validates coordinates and caches Pakistan-only results", a
   assert.equal(pakistanPoint("0,0"), null);
   assert.equal(pakistanPoint("33,73/extra"), null);
 });
+
+test("refreshing an expired location preserves the cache limit", async () => {
+  let time = 0;
+  let calls = 0;
+  const search = createPlaceSearch(
+    async () => {
+      calls++;
+      return Response.json([]);
+    },
+    () => time,
+  );
+  const origin = "https://geo.example.test";
+  for (let index = 0; index < 128; index++) {
+    await search(origin, `Place ${index}`);
+    time += 1101;
+  }
+  time += 24 * 60 * 60_000;
+  await search(origin, "Place 127");
+  time += 1101;
+  await search(origin, "Place 0");
+  assert.equal(calls, 130);
+  await search(origin, "Place 127");
+  assert.equal(calls, 130);
+});
