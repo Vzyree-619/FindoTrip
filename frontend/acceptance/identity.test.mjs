@@ -3437,9 +3437,15 @@ for (const mode of ["development", "production"]) {
           },
         );
         assert.equal(emptyExport.status, 200);
+        const emptyExportBody = await emptyExport.text();
         assert.ok(
-          (await emptyExport.text()).includes(
+          emptyExportBody.includes(
             '"support","mean_first_reply","","","seconds"',
+          ),
+        );
+        assert.ok(
+          emptyExportBody.includes(
+            '"provider_response","decision_rate","","","percent"',
           ),
         );
         const invalidExport = await fetch(
