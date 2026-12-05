@@ -3405,6 +3405,10 @@ for (const mode of ["development", "production"]) {
         const historicalCsvBody = await historicalCsv.text();
         assert.match(
           historicalCsvBody,
+          /"historical_utilization","individual_attendance","","unavailable",""/,
+        );
+        assert.match(
+          historicalCsvBody,
           /"historical_utilization","shared_seats_booked","","2","seats"/,
         );
         assert.match(

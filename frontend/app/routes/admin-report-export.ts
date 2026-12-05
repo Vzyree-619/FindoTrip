@@ -154,6 +154,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       report.historical_capacity_since,
       "timestamp",
     ],
+    ["historical_utilization", "individual_attendance", "", "unavailable", ""],
     ...(history
       ? [
           [
