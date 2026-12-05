@@ -52,7 +52,8 @@ export function createWeatherLookup(
       const expired = [...cache].find(
         ([, value]) =>
           !value.pending &&
-          now() - Date.parse(value.weather?.fetchedAt ?? "") >= staleMs,
+          (!value.weather ||
+            now() - Date.parse(value.weather.fetchedAt) >= staleMs),
       );
       const oldest =
         expired?.[0] ?? [...cache].find(([, value]) => !value.pending)?.[0];

@@ -86,3 +86,35 @@ test("weather bounds the cache when all coordinate requests are pending", async 
   release?.();
   await Promise.all(pending);
 });
+
+test("weather evicts failed entries before fresh cached results", async () => {
+  let time = 0;
+  let calls = 0;
+  const lookup = createWeatherLookup(
+    async () => {
+      calls++;
+      if (calls === 1)
+        return Response.json({
+          nearest_area: [
+            {
+              country: [{ value: "Pakistan" }],
+              areaName: [{ value: "Islamabad" }],
+            },
+          ],
+          current_condition: [
+            { temp_C: "20", weatherDesc: [{ value: "Clear" }] },
+          ],
+        });
+      return new Response(null, { status: 503 });
+    },
+    () => time,
+  );
+  const original = await lookup("Islamabad");
+  for (let index = 0; index < 127; index++) {
+    await lookup(`${30 + index / 1000},70`);
+    time += 1101;
+  }
+  await lookup("31,70");
+  assert.deepEqual(await lookup("Islamabad"), original);
+  assert.equal(calls, 129);
+});
