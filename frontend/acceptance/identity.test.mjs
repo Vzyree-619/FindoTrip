@@ -3328,6 +3328,11 @@ for (const mode of ["development", "production"]) {
         assert.ok(
           csv.includes('"provider_response","responded","","1","count"'),
         );
+        assert.ok(
+          csv.includes(
+            '"provider_response","decision_rate","","100.0","percent"',
+          ),
+        );
         assert.ok(csv.includes('"bookings","ever_confirmed","","1","count"'));
         assert.ok(
           csv.includes(

@@ -114,6 +114,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ],
     [
       "provider_response",
+      "decision_rate",
+      "",
+      percentage(
+        report.provider_response.responded,
+        report.provider_response.submitted,
+      ),
+      "percent",
+    ],
+    [
+      "provider_response",
       "mean_response",
       "",
       report.provider_response.mean_response_seconds,
