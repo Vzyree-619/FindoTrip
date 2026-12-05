@@ -3582,11 +3582,26 @@ for (const mode of ["development", "production"]) {
           },
         );
         const slaCsvResponse = await fetch(
-          webOrigin + exportPath + "?from=2021-01-01&to=2021-01-02",
+          webOrigin +
+            exportPath +
+            "?from=2021-01-01&to=2021-01-02&reply_target_hours=1",
           { headers: { Cookie: adminCookies } },
         );
         assert.equal(slaCsvResponse.status, 200);
         const slaCsv = await slaCsvResponse.text();
+        for (const [metric, value, unit] of [
+          ["opened", "9", "count"],
+          ["replied", "2", "count"],
+          ["within_target", "1", "count"],
+          ["missed_target", "8", "count"],
+          ["awaiting_deadline", "0", "count"],
+          ["mean_first_reply", "5400", "seconds"],
+        ]) {
+          assert.ok(
+            slaCsv.includes(`"support","${metric}","","${value}","${unit}"`),
+            `Unexpected CSV value for ${metric}`,
+          );
+        }
         for (const [metric, value] of Object.entries({
           opened: 6,
           met: 1,
