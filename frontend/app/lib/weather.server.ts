@@ -57,6 +57,7 @@ export function createWeatherLookup(
       const oldest =
         expired?.[0] ?? [...cache].find(([, value]) => !value.pending)?.[0];
       if (oldest !== undefined) cache.delete(oldest);
+      else return { weather: null, stale: false };
     }
     const entry = cache.get(city) ?? { retryAt: 0 };
     cache.set(city, entry);

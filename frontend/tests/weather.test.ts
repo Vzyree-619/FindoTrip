@@ -55,3 +55,34 @@ test("weather rejects provider fallback outside Pakistan", async () => {
   );
   assert.deepEqual(await lookup("Islamabad"), { weather: null, stale: false });
 });
+
+test("weather bounds the cache when all coordinate requests are pending", async () => {
+  let release: (() => void) | undefined;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let time = 0;
+  let requests = 0;
+  const lookup = createWeatherLookup(
+    async () => {
+      requests++;
+      await waiting;
+      return new Response("{}", {
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    () => time,
+  );
+  const pending = [];
+  for (let index = 0; index < 128; index++) {
+    pending.push(lookup(`${30 + index / 1000},70`));
+    time += 1101;
+  }
+  assert.deepEqual(await lookup("31.000,70.000"), {
+    weather: null,
+    stale: false,
+  });
+  assert.equal(requests, 128);
+  release?.();
+  await Promise.all(pending);
+});
