@@ -12,6 +12,7 @@ import {
 } from "react-router";
 import type { components } from "../api/schema";
 import { createApiClient } from "../lib/api-client";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
   identityRequest,
@@ -475,6 +476,7 @@ export default function Tickets() {
     signIn,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const path = webBase(staff);
   const token = <input type="hidden" name="csrf" value={csrf} />;
   return (
@@ -501,7 +503,7 @@ export default function Tickets() {
           (staff ? "Support workspace" : "Support tickets")}
       </h1>
       {(error ?? result?.error) && (
-        <p role="alert" className="notice">
+        <p ref={feedback} tabIndex={-1} role="alert" className="notice">
           {error ?? result?.error}
         </p>
       )}

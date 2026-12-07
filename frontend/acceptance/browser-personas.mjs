@@ -68,6 +68,17 @@ export async function checkBrowserPersonas({
     assert.equal((await account(adminPage)).is_admin, true);
     assert.equal((await customerPage.goto(origin + "/admin")).status(), 403);
     assert.equal((await guidePage.goto(origin + "/manage")).status(), 200);
+    assert.equal((await customerPage.goto(origin + "/tickets")).status(), 200);
+    const ticketForm = customerPage.locator("form").filter({
+      has: customerPage.getByRole("button", { name: "Open ticket" }),
+    });
+    await ticketForm.getByLabel("Subject").fill("   ");
+    await ticketForm.getByLabel("How can we help?").fill("Browser validation");
+    await ticketForm.getByRole("button", { name: "Open ticket" }).click();
+    await customerPage
+      .locator('[role="alert"]:focus')
+      .filter({ hasText: "Check the fields and try again." })
+      .waitFor();
 
     const originalViewport = adminPage.viewportSize();
     await adminPage.setViewportSize({ width: 320, height: 720 });
