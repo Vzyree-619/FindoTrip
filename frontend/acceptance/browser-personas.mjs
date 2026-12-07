@@ -165,6 +165,30 @@ export async function checkBrowserPersonas({
       .locator('[role="alert"]:focus')
       .filter({ hasText: "Check the setting and reason, then try again." })
       .waitFor();
+    assert.equal(
+      (await adminPage.goto(origin + "/admin/support-automation")).status(),
+      200,
+    );
+    const policyForm = adminPage.locator("form").filter({
+      has: adminPage.getByRole("button", { name: "Publish policy version" }),
+    });
+    await policyForm.getByLabel("Weekday opening time in PKT").fill("09:00");
+    await policyForm.getByLabel("Weekday closing time in PKT").fill("09:30");
+    await policyForm
+      .getByLabel("First-response target in business minutes")
+      .fill("60");
+    await policyForm
+      .getByLabel("Publication reason")
+      .fill("Browser validation");
+    await policyForm
+      .getByRole("button", { name: "Publish policy version" })
+      .click();
+    await adminPage
+      .locator('[role="alert"]:focus')
+      .filter({
+        hasText: "Check the hours, response target, and activation time.",
+      })
+      .waitFor();
     await adminPage.emulateMedia({ reducedMotion: null });
     await adminPage.setViewportSize(originalViewport);
 

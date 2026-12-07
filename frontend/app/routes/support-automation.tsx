@@ -10,6 +10,7 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import type { components } from "../api/schema";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
   identityRequest,
@@ -137,14 +138,23 @@ function Timestamp({ value }: { value: string }) {
 export default function SupportAutomation() {
   const { automation, csrf, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
   const actionError = result && "error" in result ? result.error : null;
   return (
     <main id="main" tabIndex={-1} className="account-shell space-y-4">
       {automation && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Support automation</h1>
-      {(error || actionError) && <p role="alert">{error || actionError}</p>}
-      {result && "notice" in result && <p role="status">{result.notice}</p>}
+      {(error || actionError) && (
+        <p ref={feedback} tabIndex={-1} role="alert">
+          {error || actionError}
+        </p>
+      )}
+      {result && "notice" in result && (
+        <p ref={feedback} tabIndex={-1} role="status">
+          {result.notice}
+        </p>
+      )}
       {automation && (
         <>
           <section className="account-card space-y-3">
