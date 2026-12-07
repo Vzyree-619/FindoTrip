@@ -11,6 +11,7 @@ import {
   type ActionFunctionArgs,
 } from "react-router";
 import type { components } from "../api/schema";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
   identityRequest,
@@ -236,6 +237,7 @@ export default function Bookings() {
     voucher,
   } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
   const detail = booking?.details;
   const contact =
@@ -322,7 +324,7 @@ export default function Bookings() {
           (quote ? "Checkout" : provider ? "Provider bookings" : "My bookings")}
       </h1>
       {(error || result?.error) && (
-        <p role="alert" className="notice">
+        <p ref={feedback} tabIndex={-1} role="alert" className="notice">
           {error || result?.error}
         </p>
       )}

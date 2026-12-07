@@ -485,6 +485,19 @@ export async function checkBrowserPersonas({
           .getByText("A valid licence is required.", { exact: false })
           .waitFor();
       }
+      if (scenario.kind === "vehicle") {
+        await customerPage.getByLabel(scenario.contactLabel).fill(" ");
+        await customerPage
+          .getByRole("button", { name: "Hold availability" })
+          .click();
+        await customerPage
+          .locator('[role="alert"]:focus')
+          .filter({
+            hasText:
+              "Check the dates, names, quantities, and any required reason.",
+          })
+          .waitFor();
+      }
       await customerPage.getByLabel(scenario.contactLabel).fill(customer.name);
       await customerPage
         .getByRole("button", { name: "Hold availability" })
