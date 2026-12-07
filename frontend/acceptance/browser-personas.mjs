@@ -139,6 +139,17 @@ export async function checkBrowserPersonas({
         .getAttribute("open"),
       null,
     );
+    assert.equal(
+      (await adminPage.goto(origin + "/admin/reports")).status(),
+      200,
+    );
+    await adminPage.getByLabel("Start date").fill("2021-01-03");
+    await adminPage.getByLabel("End date (exclusive)").fill("2021-01-01");
+    await adminPage.getByRole("button", { name: "Run report" }).click();
+    await adminPage
+      .locator('[role="alert"]:focus')
+      .filter({ hasText: "Choose a date range of 1 to 93 days." })
+      .waitFor();
     await adminPage.emulateMedia({ reducedMotion: null });
     await adminPage.setViewportSize(originalViewport);
 

@@ -8,6 +8,7 @@ import {
 } from "react-router";
 import { readAdminReport } from "../lib/admin-report.server";
 import { percentage } from "../lib/report-rate";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 const decimal = new Intl.NumberFormat("en-PK", {
@@ -40,6 +41,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function AdminReports() {
   const { from, to, target, report, error } = useLoaderData<typeof loader>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(error);
   const history = report?.historical_utilization;
   return (
     <main
@@ -50,7 +52,7 @@ export default function AdminReports() {
       {report && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Platform reports</h1>
       {error ? (
-        <p className="notice" role="alert">
+        <p ref={feedback} tabIndex={-1} className="notice" role="alert">
           {error}
         </p>
       ) : null}
