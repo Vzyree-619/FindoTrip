@@ -11,6 +11,7 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import type { components } from "../api/schema";
+import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
   identityRequest,
@@ -175,6 +176,7 @@ export async function action({ request }: ActionFunctionArgs) {
 export default function PlatformSettings() {
   const { csrf, settings, error } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
+  const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
   return (
     <main
@@ -185,7 +187,7 @@ export default function PlatformSettings() {
       {settings && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Platform settings</h1>
       {(error ?? result?.error) && (
-        <p className="notice" role="alert">
+        <p ref={feedback} tabIndex={-1} className="notice" role="alert">
           {error ?? result?.error}
         </p>
       )}

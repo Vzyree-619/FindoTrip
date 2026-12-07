@@ -150,6 +150,21 @@ export async function checkBrowserPersonas({
       .locator('[role="alert"]:focus')
       .filter({ hasText: "Choose a date range of 1 to 93 days." })
       .waitFor();
+    assert.equal(
+      (await adminPage.goto(origin + "/admin/settings")).status(),
+      200,
+    );
+    const durationForm = adminPage.locator("form").filter({
+      has: adminPage.getByRole("button", { name: "Save hold duration" }),
+    });
+    await durationForm.getByLabel("Reason for change").fill("   ");
+    await durationForm
+      .getByRole("button", { name: "Save hold duration" })
+      .click();
+    await adminPage
+      .locator('[role="alert"]:focus')
+      .filter({ hasText: "Check the setting and reason, then try again." })
+      .waitFor();
     await adminPage.emulateMedia({ reducedMotion: null });
     await adminPage.setViewportSize(originalViewport);
 
