@@ -526,6 +526,18 @@ export async function checkBrowserPersonas({
       const booking = await (await customerPage.request.get(bookingApi)).json();
       const total = booking.data.snapshot.total_minor;
       await customerPage.goto(paymentUrl);
+      if (scenario.kind === "vehicle") {
+        await customerPage.getByLabel("Offline payment reference").fill(" ");
+        await customerPage
+          .getByRole("button", { name: "Submit offline reference" })
+          .click();
+        await customerPage
+          .locator('[role="alert"]:focus')
+          .filter({
+            hasText: "Check the amount, reference, and required fields.",
+          })
+          .waitFor();
+      }
       await customerPage
         .getByLabel("Offline payment reference")
         .fill("Browser receipt");
