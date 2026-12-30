@@ -45,6 +45,8 @@ const screens = {
     "/listing-review",
     "/admin/settings",
     "/admin/audit",
+    "/admin/audit?category=settings&action=booking_holds_resumed",
+    "/admin/audit?actor=system",
     "/admin/requests",
     "/admin/careers",
     "/admin/chat-reports",

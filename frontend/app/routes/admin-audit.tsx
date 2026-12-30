@@ -1,130 +1,214 @@
+import { useEffect, useRef } from "react";
 import {
-  Form,
   Link,
   data,
   useLoaderData,
   type LoaderFunctionArgs,
 } from "react-router";
-import { ApiResponseError } from "../lib/api-client";
-import { auditFilters, readAuditPage } from "../lib/admin-audit.server";
+import type { components } from "../api/schema";
+import { Arrow } from "../components/brand";
+import { readAuditPage } from "../lib/admin-audit.server";
+import {
+  AuditFilters,
+  AppliedFilters,
+  categoryTitle,
+} from "../components/audit-filters";
+import { auditLink, type AuditFields } from "../lib/audit-page";
+import { localTime } from "../lib/local-time";
+import styles from "../styles/audit.css?url";
 
-export const headers = () => ({ "Cache-Control": "no-store" });
+type S = components["schemas"];
+export const headers = () => ({ "Cache-Control": "private, no-store" });
+export const links = () => [{ rel: "stylesheet", href: styles }];
+export const meta = () => [{ title: "Audit history · FindoTrip" }];
 export async function loader({ request }: LoaderFunctionArgs) {
-  const filters = auditFilters(request);
-  const exportUrl = `/admin/audit/export?${filters}`;
-  const category = filters.get("category") ?? "";
-  const subject = filters.get("subject") ?? "";
-  try {
-    const page = await readAuditPage(request, filters);
-    const older = page.next_before;
-    if (older) filters.set("before", older);
-    return data({
-      category,
-      subject,
-      page,
-      exportUrl,
-      older: older ? `?${filters}` : null,
-      error: null,
-    });
-  } catch (error) {
-    const status = error instanceof ApiResponseError ? error.status : 503;
-    const message =
-      status === 401
-        ? "Sign in to view audit history."
-        : status === 403
-          ? "Administrator access is required."
-          : status === 422
-            ? "Check the audit filters."
-            : "Audit history is temporarily unavailable.";
-    return data(
-      {
-        category,
-        subject,
-        page: null,
-        exportUrl: null,
-        older: null,
-        error: message,
-      },
-      { status },
-    );
-  }
+  const result = await readAuditPage(request);
+  return data(result, { status: result.status, headers: headers() });
+}
+
+function AuditRow({
+  event,
+  fields,
+}: {
+  event: S["AuditEvent"];
+  fields: AuditFields;
+}) {
+  const name =
+    event.inquiry_status === "closed"
+      ? "Inquiry closed"
+      : event.inquiry_status === "new"
+        ? "Inquiry reopened"
+        : event.action.replaceAll("_", " ");
+  const actor = event.actor_id ?? "system";
+  return (
+    <li className="audit-event" data-group={event.category}>
+      <div className="audit-meta">
+        <span>{categoryTitle(event.category)}</span>
+        <time dateTime={event.created_at}>{localTime(event.created_at)}</time>
+      </div>
+      <div className="audit-action">
+        <h3>{name}</h3>
+        <span>#{event.id}</span>
+      </div>
+      <div className="audit-links">
+        {event.actor_id ? (
+          <Link to={"/admin/accounts/" + encodeURIComponent(event.actor_id)}>
+            Actor {event.actor_display_name ?? event.actor_id}
+          </Link>
+        ) : (
+          <span>System action</span>
+        )}
+        {actor !== fields.actor && (
+          <Link to={auditLink(fields, { actor })}>
+            Filter by actor
+            <span className="sr-only"> for event {event.id}</span>
+          </Link>
+        )}
+      </div>
+      <div className="audit-subject">
+        Subject{" "}
+        {fields.subject === event.subject_id ? (
+          <code>{event.subject_id}</code>
+        ) : (
+          <Link to={auditLink(fields, { subject: event.subject_id })}>
+            <span className="sr-only">Filter by subject </span>
+            <code>{event.subject_id}</code>
+          </Link>
+        )}
+      </div>
+    </li>
+  );
 }
 
 export default function AdminAudit() {
-  const { category, subject, page, exportUrl, older, error } =
-    useLoaderData<typeof loader>();
+  const result = useLoaderData<typeof loader>();
+  const { fields, before, status, page, error, exportUrl } = result;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
+  const previous = useRef(result);
+  useEffect(() => {
+    if (result !== previous.current) {
+      previous.current = result;
+      if (error) feedback.current?.focus();
+      else heading.current?.focus();
+    }
+  }, [result, error]);
+  const active = Object.values(fields).some(Boolean);
+  const count = page?.events.length ?? 0;
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="mx-auto max-w-5xl space-y-5 px-6 py-8"
-    >
-      <h1 className="text-3xl font-semibold">Audit history</h1>
+    <main id="main" tabIndex={-1} className="audit space-y-5">
+      <div className="page-heading">
+        <div>
+          <h1>Audit history</h1>
+          <p>
+            {page
+              ? "Updated " + localTime(page.as_of)
+              : "Selected account and marketplace actions"}
+          </p>
+        </div>
+        {exportUrl && (
+          <a href={exportUrl} className="action secondary">
+            Export this page as CSV
+          </a>
+        )}
+      </div>
       {error && (
-        <p className="notice" role="alert">
-          {error}
+        <p className="notice" role="alert" ref={feedback} tabIndex={-1}>
+          {error}{" "}
+          {status === 401 ? (
+            <Link className="underline" to="/login">
+              Sign in
+            </Link>
+          ) : status === 403 ? (
+            <Link className="underline" to="/workspace">
+              Return to workspace
+            </Link>
+          ) : status === 422 ? (
+            <Link className="underline" to="/admin/audit">
+              Reset filters
+            </Link>
+          ) : (
+            <Link
+              className="underline"
+              reloadDocument
+              to={auditLink(fields, {}, before)}
+            >
+              Retry
+            </Link>
+          )}
         </p>
       )}
       {page && (
-        <>
-          <Form method="get" className="account-card account-form">
-            <label className="field">
-              Category
-              <select name="category" defaultValue={category}>
-                <option value="">All categories</option>
-                <option value="account">Accounts</option>
-                <option value="listing">Listings</option>
-                <option value="settings">Platform settings</option>
-                <option value="inquiry">Inquiries</option>
-                <option value="moderation">Moderation</option>
-              </select>
-            </label>
-            <label className="field">
-              Subject ID
-              <input name="subject" maxLength={120} defaultValue={subject} />
-            </label>
-            <button>Filter history</button>
-          </Form>
-          {exportUrl && page.events.length > 0 && (
-            <a className="underline" href={exportUrl}>
-              Export this page as CSV
-            </a>
-          )}
-          {page.events.length === 0 ? (
-            <p>No matching events.</p>
-          ) : (
-            <ul className="space-y-3">
-              {page.events.map((event) => (
-                <li key={event.id} className="account-card break-words">
-                  <strong className="capitalize">
-                    {event.inquiry_status === "closed"
-                      ? "Inquiry closed"
-                      : event.inquiry_status === "new"
-                        ? "Inquiry reopened"
-                        : event.action.replaceAll("_", " ")}
-                  </strong>
-                  <p>
-                    <time dateTime={event.created_at}>{event.created_at}</time>
-                  </p>
-                  <p>Subject {event.subject_id}</p>
-                  {event.actor_id && (
-                    <Link
-                      className="underline"
-                      to={`/admin/accounts/${encodeURIComponent(event.actor_id)}`}
-                    >
-                      Actor {event.actor_display_name ?? event.actor_id}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {older && (
-            <Link className="underline" to={older}>
-              Older events
-            </Link>
-          )}
-        </>
+        <div className="audit-grid">
+          <AuditFilters
+            key={auditLink(fields, {}, before)}
+            fields={fields}
+            groups={page.groups}
+          />
+          <section
+            className="account-card audit-feed"
+            aria-labelledby="audit-events-title"
+          >
+            <div className="section-heading">
+              <h2 id="audit-events-title" tabIndex={-1} ref={heading}>
+                {before
+                  ? "Older events"
+                  : active
+                    ? "Matching events"
+                    : "Recent events"}
+              </h2>
+              <span>
+                {count} {count === 1 ? "event" : "events"}
+                {page.next_before ? " on this page" : ""}
+              </span>
+            </div>
+            <p>
+              Newest records first. Select a subject to follow its history.
+              Private notes stay out of this feed and the CSV.
+            </p>
+            {active && <AppliedFilters fields={fields} />}
+            {count === 0 ? (
+              <div className="audit-empty">
+                <h3>No matching events</h3>
+                <p>
+                  {active
+                    ? "Clear a filter or widen the date range."
+                    : "Recorded actions will appear here."}
+                </p>
+                {active && (
+                  <Link className="text-link" to="/admin/audit">
+                    Show all events <Arrow />
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <ol className="audit-timeline">
+                {page.events.map((event) => (
+                  <AuditRow key={event.id} fields={fields} event={event} />
+                ))}
+              </ol>
+            )}
+            {(before || page.next_before) && (
+              <nav className="audit-pages" aria-label="Audit history pages">
+                {before && (
+                  <Link to={auditLink(fields)} className="text-link">
+                    <Arrow back />
+                    Latest events
+                  </Link>
+                )}
+                {page.next_before && (
+                  <Link
+                    to={auditLink(fields, {}, page.next_before)}
+                    className="text-link"
+                  >
+                    Older events
+                    <Arrow />
+                  </Link>
+                )}
+              </nav>
+            )}
+          </section>
+        </div>
       )}
     </main>
   );

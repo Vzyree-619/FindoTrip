@@ -1,5 +1,6 @@
 import { openWaitingRequest } from "./request-reports.mjs";
 import assert from "node:assert/strict";
+import { checkAuditHistory } from "./audit.mjs";
 import { chooseFiles, checkDraft, checkOlderFiles } from "./listing-editor.mjs";
 import { pakistanInput } from "../app/lib/local-time.ts";
 
@@ -1040,6 +1041,7 @@ export async function checkBrowserPersonas({
         await customerPage.locator("#preferences input:focus").waitFor();
       }
     }
+    await checkAuditHistory(adminPage, origin);
     if (
       process.env.AXE_CORE_PATH ||
       process.env.FINDOTRIP_TEXT_LOAD === "1" ||

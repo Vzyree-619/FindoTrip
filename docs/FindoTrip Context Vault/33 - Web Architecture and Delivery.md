@@ -65,6 +65,12 @@ After a successful edit the redirect reads the new revision. A failed enhanced f
 
 Search and provider and staff listing queues first select authorized IDs with stable tie breakers. Read the corresponding room, photo, rating and service data in one [page projection](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/catalog/projection.rs) in the same snapshot as the count. Preserve ID order when joining related data. Limit the decision history for each listing individually. Public reads require the publication view and omit decisions and private credential IDs. The inventory view passes its existing transaction to the same projection. See [[35 - Web Verification#Catalog read comparison]].
 
+### Audit history and exports
+
+The [Rust audit module](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/administration/audit_log.rs) defines the actions allowed in this feed. The query and filter options both use that list. The [shared validator](../../packages/api-client/src/validation/audit.ts) checks the response before a loader can embed it in HTML. [Filter parsing](../../frontend/app/lib/audit-page.ts) is shared by the page and the export. Dates become midnight in Pakistan. Preserve decimal ID strings and check precision at both boundaries.
+
+The [CSV module](../../frontend/app/lib/audit-csv.server.ts) compares the exact allowed columns in display order. A page link includes an upper ID and a digest of those CSV bytes. A later, smaller ID can commit between requests. If that changes the CSV, the download returns 409. Each read still requires current administrator access. The digest grants no authority and provides no proof of origin. Keep raw notes, contact fields and actor display names out of downloads. No database snapshot stays open across requests.
+
 ### One definition for three report views
 
 The platform, provider and listing reports use one [submission cohort](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/sql/provider_decisions.sql). A submission can occur after its hold date. Filtering it by the hold date would miss valid requests. Schema 42 indexes just submitted records. The [grouped query](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/sql/provider_groups.sql) calculates the overall average from individual decisions and returns at most 12 rows plus a continuation. Its waiting filter applies to groups. The date and service filters apply to the full cohort.

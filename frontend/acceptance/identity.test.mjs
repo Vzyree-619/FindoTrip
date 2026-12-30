@@ -1,6 +1,7 @@
 // Explicit integration acceptance: needs both checkouts, compiled backend bins and
 // TEST_DATABASE_ADMIN_URL. Only uniquely named disposable databases are changed.
 import assert from "node:assert/strict";
+import { verifyAuditDownload } from "./audit.mjs";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
@@ -1472,8 +1473,17 @@ for (const mode of ["development", "production"]) {
           headers: { Cookie: adminCookies },
         });
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /booking holds resumed/);
+        const settingsAuditMarkup = await r.text();
+        assert.match(settingsAuditMarkup, /booking holds resumed/);
         assert.equal((await duration(15, finalSettings.revision)).status, 303);
+        await verifyAuditDownload({
+          origin: webOrigin,
+          markup: settingsAuditMarkup,
+          adminCookies,
+          guestCookies,
+          events: audits.events,
+          latest: (await admin.adminAudit(auditQuery)).data,
+        });
         assert.equal(
           (await guest.booking(bookingId)).data.hold_expires_at,
           originalExpiry,
@@ -4093,6 +4103,10 @@ for (const mode of ["development", "production"]) {
           quantity: 2,
         });
         assert.equal(matches.data.length, 1);
+        // The screen matrix can take longer than a quote's lifetime. Exercise
+        // snapshot stability around this edit with a fresh, unexpired quote.
+        const beforeBlock = (await native.createQuote(listingId, input)).data;
+        assert.equal(beforeBlock.snapshot.total_minor, "316050");
         r = await form(
           "/inventory/" + listingId,
           { ...inventoryFields, version: "1", departure_0_blocked: "8" },
@@ -4103,10 +4117,9 @@ for (const mode of ["development", "production"]) {
           (await publicApi.availability(listingId, input)).data.state,
           "blocked",
         );
-        assert.equal(
-          (await native.quote(issued.id)).data.snapshot.total_minor,
-          "316050",
-        );
+        const afterBlock = (await native.quote(beforeBlock.id)).data;
+        assert.equal(afterBlock.configuration_changed, true);
+        assert.deepEqual(afterBlock.snapshot, beforeBlock.snapshot);
         r = await form(
           editRoute,
           { intent: "transition", csrf, revision: "1", action: "unpublish" },

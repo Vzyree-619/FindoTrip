@@ -55,9 +55,9 @@ Account management, listing moderation, and the booking queue and calendar are v
 - Open `/admin/operations` to see recorded worker outcomes and the count of booking notifications due for delivery. The worker writes observation timestamps after each tick. An observation older than 45 seconds is marked stale.
 - The job table describes background work across worker instances. A successful tick may have an empty queue or a disabled integration. External infrastructure monitoring remains open.
 
-- Open `/admin/audit` to filter selected account, listing, and setting changes by category and exact subject ID. Results show actor, subject, action, and time, with up to 50 records per page. The aggregate view omits free-form audit details.
+- Open `/admin/audit` to follow a subject, actor or system action. Filter by category, action and an optional interval of up to 93 days. The feed includes selected account, listing, settings, moderation and inquiry changes. The current-page CSV omits display names and private reasons. A changed selection requires another review. See [[34 - Web Interface Guide#Audit history]].
 
-- Open `/admin/requests` to look up a server-generated request ID. The API process keeps its latest 256 validation and server errors in memory. The view shows the matched route template, method, status, elapsed time, and observation time. Restarting the API clears its history.
+- Open `/admin/requests` with a server-generated request ID. Schema 32 shares recorded validation and server errors across replicas for up to 24 hours. Each process also keeps its latest 256 failures as a fallback. Only the local fallback is lost on restart. The result includes method, route template, status, elapsed time and observation time. The worker removes expired records.
 
 ## Verification
 

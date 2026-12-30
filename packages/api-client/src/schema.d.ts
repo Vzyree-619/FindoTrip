@@ -1876,8 +1876,15 @@ export interface components {
             inquiry_status?: string | null;
             subject_id: string;
         };
+        AuditGroup: {
+            actions: string[];
+            category: string;
+        };
         AuditPage: {
+            /** Format: date-time */
+            as_of: string;
             events: components["schemas"]["AuditEvent"][];
+            groups: components["schemas"]["AuditGroup"][];
             next_before?: string | null;
         };
         AuditResponse: {
@@ -3638,6 +3645,17 @@ export interface operations {
             query?: {
                 category?: string;
                 subject?: string;
+                /** @description Exact actor ID, or system for automated actions */
+                actor?: string;
+                /** @description Exact event type from the authorized group list */
+                action?: string;
+                /** @description Inclusive RFC 3339 timestamp. Supply both dates or neither, at most 93 days. */
+                from?: string;
+                /** @description Exclusive RFC 3339 timestamp */
+                to?: string;
+                /** @description Largest event ID to include */
+                through?: number;
+                /** @description Exclusive cursor from next_before */
                 before?: number;
             };
             header?: never;

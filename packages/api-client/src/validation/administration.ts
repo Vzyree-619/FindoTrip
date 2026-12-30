@@ -91,22 +91,6 @@ export function isAdminOverview(
     );
   });
 }
-export function isAdminAudit(v: unknown): v is Schemas["AuditResponse"] {
-  return (
-    envelope(v) &&
-    (v.data.next_before == null || typeof v.data.next_before === "string") &&
-    Array.isArray(v.data.events) &&
-    v.data.events.every(
-      (event) =>
-        object(event) &&
-        ["id", "subject_id", "action", "category", "created_at"].every(
-          (key) => typeof event[key] === "string",
-        ) &&
-        timestamp(event.created_at) &&
-        (event.actor_id == null || typeof event.actor_id === "string"),
-    )
-  );
-}
 export function isDiagnostic(v: unknown): v is Schemas["DiagnosticResponse"] {
   return (
     envelope(v) &&

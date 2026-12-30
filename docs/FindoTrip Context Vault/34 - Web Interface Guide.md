@@ -49,10 +49,23 @@ The administration rail groups **Marketplace**, **Support** and **Platform**. It
 | Broadcasts · `/staff/broadcasts` | Choose an audience, content and delivery time. Follow the scheduled record. | Recipient preferences apply at delivery. A scheduled announcement has yet to reach recipients. |
 | Support automation · `/admin/support-automation` | Inspect the active and scheduled support policy. Set the business hours, response target and effective time. | Previous periods retain their policy version. Check the effective instant before comparing outcomes. |
 | [Operations](Evidence/Web-2026-12-30/operations.png) · `/admin/operations` | Check worker job age and outcome. Inspect pending, scheduled and retrying work and delivery times. | Look for an old tick or growing overdue queue. Follow [[30 - Mail Delivery and Recovery]] for mail. |
-| Audit history · `/admin/audit`, `/admin/audit/export` | Filter durable changes by category and subject. Inspect the reason and export the bounded selection. | Treat CSV as private operational data. Verify the filters before disclosure. |
+| [Audit history](Evidence/Web-2026-12-30/audit-history.png) · `/admin/audit`, `/admin/audit/export` | Follow the actor or subject of a change. Filter by category, action and dates. | Review up to 50 records before exporting the current page. Keep downloads private. |
 | Request diagnostics · `/admin/requests` | Enter an API request ID to look up recorded validation or server failures across replicas. | Records expire after 24 hours. A missing record cannot prove that a request succeeded. |
 | Job postings · `/admin/careers` | Maintain a position, deadline and external application destination. Publish or archive. | Verify the public link and expiry. There is no on-site application counter. |
 | [Settings](Evidence/Web-2026-12-30/settings.png) · `/admin/settings` | Inspect hold duration, registration, submission, active sessions, templates and alert settings. Read integration configuration indicators. | Include a reason. On a revision conflict reload, review the new values and apply the intended change again. Configured credentials alone do not prove delivery. |
+
+## Audit history
+
+![A desktop audit timeline and its filter panel](Evidence/Web-2026-12-30/audit-history.png)
+
+A traveler says an inquiry was closed twice. Open its audit link from Inquiries. Keep the subject selected, choose **Inquiries**, then look for **Inquiry closed** and **Inquiry reopened**. The result of each action stays visible even after a later change. The name links to the current account. **Filter by actor** keeps the other filters and follows the account ID. Use `system` for automated activity. The feed covers selected changes across accounts, listings, settings, inquiries and moderation. Private notes and reasons stay in their restricted workflows.
+
+- On [a phone](Evidence/Web-2026-12-30/audit-phone.png), open **Filter history** above the first event. Escape closes the panel and restores focus. The filter form stays visible when scripting is disabled.
+- The start date begins at midnight in Pakistan. Choose the following day as the excluded end to review a single date. Select up to 93 days, or clear both dates. The action list follows the selected category.
+- Review the active filters above the events. Remove one to widen the search. Older results keep the filters and move focus to the heading. Return to the latest page for new activity. If the page is empty, check the subject and dates. An invalid link offers a reset. Access and connection errors have separate recovery links.
+- **Export this page as CSV** uses the saved filters, including the cursor. Newer IDs stay outside the file. If the selected contents changed, refresh and review again. The file contains event ID, category, action, actor ID, subject ID, timestamp with offset and any inquiry outcome. Names and free text are excluded. Use the page button for a reviewed copy. Older direct download URLs without a comparison value return a fresh page.
+
+Both captures use synthetic accounts and events. See [[35 - Web Verification#Administrator audit history]] for the checks.
 
 ## Reading reports and finance
 

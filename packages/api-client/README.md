@@ -17,6 +17,8 @@ The listing validators in [listings.ts](src/validation/listings.ts) enforce the 
 
 Use `requestReport("listings", filters)` for a provider’s own listings and `requestReport("providers", filters)` for staff comparisons. Supply offset-bearing `from` and `to` instants and optional `kind`, `waiting` and `after` values. Pass `next_after` unchanged to continue the same query. The server selects the account scope. The client verifies the grouping, period, visible fields, totals and oldest waiting references before rendering.
 
+Use `adminAudit(new URLSearchParams({ category: "settings" }).toString())` for an administrator's activity page. Read the supported actions from `data.groups`. The optional `actor` is an account ID or `system`, and `subject` is an affected record ID. Supply both `from` and `to` with timezone offsets for a half-open interval of up to 93 days. Keep `next_before` as a string and pass it as `before` with unchanged filters. An inclusive `through` ID can limit later insertions. The [history validator](src/validation/audit.ts) checks active filters, ID order, timestamps and the allowed event fields.
+
 Token acquisition/refresh/revocation belongs to the auth layer. Never embed a client secret or save refresh tokens in AsyncStorage. A future native app should use the platform's secure credential storage. The package never persists or logs credentials and does not automatically retry mutations or refresh tokens.
 
 `schema.d.ts` is generated from the same OpenAPI document as the frontend; run `npm run api:generate` and `npm run api:check` from `frontend/` to write and check both copies. Frontend CI must check out the `packages/` directory along with `frontend/`.

@@ -60,12 +60,12 @@ import {
   isAdminAccount,
   isAdminBookings,
   isAdminOverview,
-  isAdminAudit,
   isDiagnostic,
   isAdminOperations,
   isAdminReport,
   isPlatformSettings,
 } from "./validation/administration.ts";
+import { isAdminAudit } from "./validation/audit.ts";
 import { isRequestReport } from "./validation/request-report.ts";
 type Schemas = components["schemas"];
 type Fetch = typeof globalThis.fetch;
@@ -493,7 +493,11 @@ export function createApiClient(options: {
         isAdminBookings,
       ),
     adminAudit: (query = "") =>
-      request(`/api/v1/admin/audit${query ? `?${query}` : ""}`, isAdminAudit),
+      request(
+        `/api/v1/admin/audit${query ? `?${query}` : ""}`,
+        (value): value is Schemas["AuditResponse"] =>
+          isAdminAudit(value, query),
+      ),
     adminRequestDiagnostic: (id: string) =>
       request(`/api/v1/admin/requests/${encodeURIComponent(id)}`, isDiagnostic),
     adminOverview: (days: 7 | 28 | 90 = 7) =>

@@ -1,33 +1,25 @@
 import type { LoaderFunctionArgs } from "react-router";
-import { auditFilters, readAuditPage } from "../lib/admin-audit.server";
-import { ApiResponseError } from "../lib/api-client";
-import { csvDocument } from "../lib/csv.server";
-
+import { readAuditPage } from "../lib/admin-audit.server";
+import { auditCsv, auditStamp } from "../lib/audit-csv.server";
 export async function loader({ request }: LoaderFunctionArgs) {
-  const headers = new Headers({ "Cache-Control": "private, no-store" });
-  try {
-    const page = await readAuditPage(request, auditFilters(request));
-    const rows = [
-      ["id", "category", "action", "actor_id", "subject_id", "created_at"],
-      ...page.events.map((event) => [
-        event.id,
-        event.category,
-        event.action,
-        event.actor_id,
-        event.subject_id,
-        event.created_at,
-      ]),
-    ];
-    headers.set("Content-Type", "text/csv; charset=utf-8");
-    headers.set(
-      "Content-Disposition",
-      'attachment; filename="findotrip-audit.csv"',
+  const headers = new Headers({
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  const { page, status, stamp } = await readAuditPage(request, true);
+  if (!page)
+    return new Response("Audit export unavailable.", { status, headers });
+  const csv = auditCsv(page.events);
+  if (stamp && stamp !== auditStamp(csv)) {
+    return new Response(
+      "This page has changed. Refresh audit history and review the events before exporting.",
+      { status: 409, headers },
     );
-    return new Response(csvDocument(rows), { headers });
-  } catch (error) {
-    return new Response("Audit export unavailable.", {
-      status: error instanceof ApiResponseError ? error.status : 503,
-      headers,
-    });
   }
+  headers.set("Content-Type", "text/csv; charset=utf-8");
+  headers.set(
+    "Content-Disposition",
+    'attachment; filename="findotrip-audit.csv"',
+  );
+  return new Response(csv, { headers });
 }

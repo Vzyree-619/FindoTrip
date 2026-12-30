@@ -7,8 +7,8 @@ Local checks on 30 December 2026 · [[33 - Web Architecture and Delivery]] · [[
 The web baseline was `7b9ab78`. Public delivery and the redesigned workspaces first landed at `e2f60e0`. Traveler pagination, focus and staff error recovery landed at `f911e21` on `revamp`. Backend `384a12d` on `main` includes the companion workspace API, statement and queue changes and schema 41. Reporting adds backend `a34b075`, schema 42 and the provider and listing reports. The deployment target was an isolated local rehearsal.
 
 - Used Node 24.18.0, React and React DOM 19.3.1, Vite 6.4.6, Chrome 158.0.8127.88, axe-core 4.14.1 and disposable PostgreSQL 18.7. The website and Rust API ran separately on loopback. The production web tests used the server bundle.
-- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 65 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
-- Passed Rust formatting, locked builds, export comparison, 74 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
+- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 70 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
+- Passed Rust formatting, locked builds, export comparison, 76 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
 - Passed both real-stack development and production journeys. The payment adapter used synthetic events and loopback fixtures. The in-browser journey exercised all three services, offline evidence, provider confirmation, cancellation, refund, completion, reviews, replies and staff moderation. The tests also check unauthenticated reads, unrelated users, CSRF rejection, permissions and private downloads.
 - Regenerated contract types for both web and the shared client. A stale Rust process or copied schema can invalidate these results. Confirm the running schema and rebuild both applications together.
 
@@ -34,11 +34,11 @@ Repeat with a clean build of each revision, fresh browser contexts, identical ph
 
 [Journey](../../frontend/acceptance/browser-personas.mjs) · [Screen matrix](../../frontend/acceptance/screen-audit.mjs) · [Synthetic screenshots](Evidence/Web-2026-12-30/)
 
-The expanded browser journey passed **288 screen checks** across 96 route and role combinations at 320, 768 and 1,366 CSS pixels. It also completed 192 text-spacing and enlargement checks. It ran **192 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
+The expanded browser journey passed **294 screen checks** across 98 route and role combinations at 320, 768 and 1,366 CSS pixels. It also completed 196 text-spacing and enlargement checks. It ran **196 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
 
 A separate text-sizing pass used 87 page and role combinations and 174 spacing or enlargement checks. The [test](../../frontend/acceptance/text-sizing.mjs) sets extra letter, word, line and paragraph spacing at 320 px, then doubles the original computed font size and line height at 1,366 px. It checks page overflow and selected labels and controls. The sidebar now grows with text, wraps long destinations and keeps the user name within the header. Physical zoom and assistive technology still need human review.
 
-A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The interface guide has 31 reference captures. The new editor examples use desktop widths of 1,380 or 1,440 px and a 390 px phone layout. No production accounts were used.
+A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The interface guide has 33 reference captures. The new editor examples use desktop widths of 1,380 or 1,440 px and a 390 px phone layout. No production accounts were used.
 
 | Risk | Evidence | Still to check |
 | --- | --- | --- |
@@ -46,6 +46,16 @@ A separate populated fixture passed 255 screen checks and 170 scans, including t
 | Focus and navigation | Escape returns focus from the compact menu. Skip bypasses the rail. Account → Workspace → Bookings retains one document. Preferences takes focus and Tab enters its first control. Repeated Older links focus the review section. | Large zoom, voice control, hardware keyboards and long translated strings. |
 | Long traveler history | With 174 bookings the review editor count fell from 89 to 9. HTML fell from 174,162 to 47,030 bytes. DOM nodes fell from 3,449 to 690. Height at 390 px fell from 8,199 to 3,863 px. Four pages exposed 24 different visits and kept the written list unchanged. | Repeat on production-like history distributions and monitor database latency. |
 | Unavailable and denied states | Both server modes exercise backend outages, session separation and recovery. Staff overview returns 401, 403 or 422 for the relevant failure. A duplicate period and malformed private links receive recovery paths. | Hosted proxy errors, dropped cellular connections and expired external sessions. |
+
+## Administrator audit history
+
+[Browser and HTTP scenarios](../../frontend/acceptance/audit.mjs) · [Filter and disclosure checks](../../frontend/tests/audit.test.ts) · [PostgreSQL checks](https://github.com/Vzyree-619/findotrip-backend/blob/main/tests/inventory/audit_log.rs) · [[34 - Web Interface Guide#Audit history]]
+
+- The browser fixture crosses the 50-event boundary. It follows an actor and subject, changes category, removes filters, exercises empty and invalid selections and moves between older and latest events. At 390 px Escape returns to the toggle. Separate captures cover the light desktop feed and dark compact feed.
+- The HTTP journey saves a rendered export link, records another settings event and compares the downloaded bytes with the earlier rows. Changing the upper bound while keeping the original comparison value must return 409 without an attachment. Signed-out and non-administrator callers receive 401 and 403. Malformed and repeated filters receive 422.
+- The validator cases include IDs above the JavaScript safe integer limit, exact microsecond boundaries, missing and out-of-group actions, actor path characters, free text, duplicated records and cursors inconsistent with the page. The API verifies actor, system, dates, category and ID filters against a real database. No new schema migration is needed.
+
+The extended scan outlasted the original price quote on a busy machine. The inventory check now gets a fresh quote immediately before blocking the departure. It checks the changed configuration flag and compares every snapshot field. The production expiry policy is unchanged.
 
 ## Provider drafts
 
@@ -172,7 +182,7 @@ For a faster screen-only pass within the browser journey use `FINDOTRIP_SCREENS_
 
 ## Release image rehearsal
 
-The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed at schema 41. The new report build used web image `d6c96da0c5a2` and backend image `918e6add560c` on schema 42. The provider editor image `95327b9e8236` passed first against `918e6add560c` and again against the batched catalog image `98ee72e5e981` at schema 42. All pairings passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
+The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed at schema 41. The new report build used web image `d6c96da0c5a2` and backend image `918e6add560c` on schema 42. The provider editor image `95327b9e8236` passed first against `918e6add560c` and again against the batched catalog image `98ee72e5e981` at schema 42. The audit pairing used web image `272fd6fe3b59` and backend image `665310ed084c`. The latter used the offline build stage with a CPU limit and copied its optimized binaries into the pinned runtime. All pairings passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
 
 ## What local evidence cannot establish
 

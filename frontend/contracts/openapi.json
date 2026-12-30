@@ -252,7 +252,7 @@
     "/api/v1/admin/audit": {
       "get": {
         "tags": [
-          "crate::administration"
+          "crate::administration::audit_log"
         ],
         "operationId": "audit_events",
         "parameters": [
@@ -273,8 +273,55 @@
             }
           },
           {
+            "name": "actor",
+            "in": "query",
+            "description": "Exact actor ID, or system for automated actions",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Exact event type from the authorized group list",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inclusive RFC 3339 timestamp. Supply both dates or neither, at most 93 days.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Exclusive RFC 3339 timestamp",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "through",
+            "in": "query",
+            "description": "Largest event ID to include",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
             "name": "before",
             "in": "query",
+            "description": "Exclusive cursor from next_before",
             "required": false,
             "schema": {
               "type": "integer",
@@ -9947,16 +9994,46 @@
           }
         }
       },
+      "AuditGroup": {
+        "type": "object",
+        "required": [
+          "category",
+          "actions"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      },
       "AuditPage": {
         "type": "object",
         "required": [
+          "as_of",
+          "groups",
           "events"
         ],
         "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
           "events": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditEvent"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditGroup"
             }
           },
           "next_before": {
