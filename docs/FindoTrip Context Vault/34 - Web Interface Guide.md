@@ -123,6 +123,34 @@ Invalid dates or repeated filters offer **Reset filters**. Failed reads offer **
 
 8. [Performance](Evidence/Web-2026-12-30/listing-performance.png) shows submission outcomes by listing. Use [[34 - Web Interface Guide#Provider responses and listing performance]] to interpret the period and follow up on a request.
 
+## Listing editor
+
+![Property draft with editable details and live preview](Evidence/Web-2026-12-30/editor-property.png)
+
+[Room types and rates](Evidence/Web-2026-12-30/editor-rooms.png) · [Vehicle credential](Evidence/Web-2026-12-30/editor-credential.png) · [Tour on a phone in dark mode](Evidence/Web-2026-12-30/editor-tour.png)
+
+An approved provider opens **My listings** and selects **New property**, **New vehicle** or **New tour**. An existing row opens `/manage/:id`. Check the revision and publication state before editing. The four section links work with a keyboard. The preview sits beside the form on a large display and above it on a phone. Its illustration is a prompt to choose a cover. It never becomes a listing photo.
+
+| Section | What to enter | What the guest will see |
+| --- | --- | --- |
+| 01 · Listing essentials | Title, city, country, description, base rate and optional amenities. Enter one amenity per line. Type PKR without grouping commas and use at most two decimal places. | The preview updates as you type. The displayed starting rate is only a guide. Dates and availability determine the quote. |
+| 02–03 · Property | Enter the address, check-in and check-out times, house rules and cancellation policy. Add 1–30 room types. Each row has a bed configuration, guest limit, room count and nightly base rate. | Public details include the address and room choices. Use inventory to set nightly quantities. A room with active allocations cannot be removed or reduced below those bookings and holds. |
+| 02–03 · Vehicle | Enter make, model, year, seats, transmission, fuel, deposit, driver, insurance and licence policies. Select day or hour. | The preview uses the chosen pricing unit. The private document is for verification. |
+| 02–03 · Tour | Supply duration, group limit, departure type, meeting point, languages and requirements. Enter languages and itinerary steps on separate lines. Include what the price covers and excludes. | A shared departure uses a per-person rate. A private departure uses a per-group rate. Set the dates under **Inventory and pricing**. |
+| 04 · Photos and credential | Use up to 12 JPEG or PNG photos. Choose **Use as cover** on a selected image. A vehicle needs a PDF under **Private credential**. Each upload can be up to 5 MB. | The cover leads the gallery. A public page never links the credential. The provider and authorized reviewers can download it privately. |
+
+**Saving and submitting**
+
+- A completed upload enters the file library. Check the selection before saving. Attached photos retain their saved order, with the chosen cover first. Previously attached files stay available after they leave the recent uploads list.
+- **Save listing draft** keeps the listing private. A draft can have no photos. **Submit for review** needs at least one completed photo. A submitted listing is read-only. Read **Decision history** for staff feedback. After approval, choose **Publish listing** and check the public result.
+- **Unpublish listing** hides an approved listing. Saving new details replaces the approval and requires a new review. Confirm that change before saving. **Archive listing** opens a separate confirmation. An archived listing cannot be edited or republished from the editor.
+
+**Recovering edits**
+
+With JavaScript enabled, **Go to field** focuses the invalid control. A rejected save keeps the current values. If another tab saved first, select **Open the saved version in a new tab**. Compare the drafts and copy the changes you want into the newest revision. The editor never overwrites a newer revision automatically.
+
+While there are unsaved edits, status actions are disabled. **Keep editing** or Escape cancels an in-app exit. **Discard changes** leaves without saving. Closing or reloading the browser can lose edits. Only a successful save persists a draft. The live preview, upload controls, dynamic room rows and in-app recovery require JavaScript.
+
 ## Public discovery
 
 ![FindoTrip search, illustrated Karakoram landscape and recent tours, vehicles and stays](Evidence/Web-2026-12-30/home.png)

@@ -13,9 +13,13 @@ import {
 } from "./validation/identity.ts";
 import {
   isListing,
+  isPublicListing,
   isListings,
+  isPublicListings,
   isMedia,
   isMediaList,
+} from "./validation/listings.ts";
+import {
   isProvider,
   isAvailability,
   isCalendar,
@@ -538,9 +542,9 @@ export function createApiClient(options: {
     searchAvailability: (input: Schemas["SearchInput"]) =>
       request("/api/v1/catalog/availability", isAvailableSearch, "POST", input),
     catalog: (query: string = "") =>
-      request(`/api/v1/catalog${query ? `?${query}` : ""}`, isListings),
+      request(`/api/v1/catalog${query ? `?${query}` : ""}`, isPublicListings),
     listing: (id: string) =>
-      request(`/api/v1/catalog/${encodeURIComponent(id)}`, isListing),
+      request(`/api/v1/catalog/${encodeURIComponent(id)}`, isPublicListing),
     provider: (id: string) =>
       request(`/api/v1/providers/${encodeURIComponent(id)}`, isProvider),
     ownedListings: (query: string = "") =>

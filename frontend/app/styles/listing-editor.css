@@ -1,0 +1,426 @@
+.draft-editor .page-heading {
+  align-items: center;
+}
+.draft-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(265px, 26vw, 340px);
+  gap: clamp(16px, 2vw, 30px);
+  align-items: start;
+}
+.draft-columns > *,
+.draft-section > * {
+  min-width: 0;
+}
+.draft-form,
+.draft-aside-inner {
+  display: grid;
+  gap: 20px;
+}
+.draft-section,
+.draft-credential,
+.draft-exit .wrap-actions {
+  display: grid;
+  gap: 18px;
+}
+.draft-form .field {
+  font-size: 14px;
+}
+.draft-form .field small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.draft-editor .account-card :is(h2, h3) {
+  margin: 0;
+}
+.draft-section,
+.draft-form :is(input, select, textarea) {
+  scroll-margin-block: 28px;
+}
+.draft-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  margin-bottom: 2px;
+}
+.draft-section-title span,
+.draft-nav span {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 720;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+}
+.draft-pair,
+.draft-capacity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.draft-amount {
+  display: grid;
+  position: relative;
+}
+.draft-amount > span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  padding: 0 0.9em;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.desk .draft-editor .draft-section .field .draft-amount input {
+  padding-inline-start: 5em;
+  font-variant-numeric: tabular-nums;
+}
+.draft-form textarea[rows="2"] {
+  min-height: 74px;
+}
+.draft-form .field [aria-invalid="true"] {
+  outline: 2px solid light-dark(#aa472a, #ffab98);
+}
+.draft-aside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 24px;
+}
+.draft-preview.account-card {
+  padding: 0;
+  overflow: hidden;
+}
+.draft-picture {
+  background-color: var(--wash);
+  position: relative;
+  aspect-ratio: 1.78;
+}
+.draft-picture img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+}
+.draft-picture > span {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  font-size: 13px;
+  background: #102b26db;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.draft-placeholder {
+  background:
+    linear-gradient(180deg, #12383240, #082f2ab8),
+    url("../assets/valley-crossing.svg") center / cover;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  min-height: 100%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: 0 1px 6px #0a211c;
+}
+.draft-placeholder:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+.draft-placeholder:hover,
+.draft-nav a:hover {
+  text-decoration: underline;
+}
+.draft-caption {
+  padding: 20px;
+}
+.draft-caption > span {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+  font-weight: 700;
+}
+.draft-caption strong {
+  display: block;
+  margin: 6px 0 5px;
+  line-height: 1.2;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.draft-caption p:last-child {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.draft-caption b {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 660;
+}
+.draft-nav {
+  display: grid;
+  border-left: 1px solid var(--edge);
+}
+.draft-nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 580;
+  padding: 10px 18px;
+}
+.draft-nav a:hover {
+  color: var(--accent);
+}
+.draft-rooms {
+  display: grid;
+  gap: 20px;
+}
+.draft-rooms > button {
+  justify-self: start;
+}
+.draft-room {
+  display: grid;
+  gap: 16px;
+  padding: 14px 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.draft-room legend,
+.draft-photos legend {
+  font-size: 15px;
+  font-weight: 650;
+  padding-inline: 6px;
+}
+.draft-capacity {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(160px, 1.4fr);
+}
+.draft-editor .draft-remove,
+.draft-editor .draft-locate {
+  padding: 6px 0;
+  min-height: 36px;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: light-dark(#973819, #ffbaa8);
+  justify-self: start;
+}
+.draft-editor .draft-locate {
+  color: inherit;
+}
+.draft-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.draft-photo {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  max-width: 246px;
+}
+.draft-photo[data-checked="true"] {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.draft-photo img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.draft-photo label {
+  display: block;
+  cursor: pointer;
+}
+.draft-photo label span:not(.sr-only),
+.draft-photo .draft-cover {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px;
+}
+.draft-photo .draft-cover {
+  border-top: 1px solid var(--line);
+}
+.draft-credential {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  gap: 14px;
+}
+.draft-upload p {
+  margin-top: 10px;
+}
+.draft-upload .field input::file-selector-button {
+  font-weight: 620;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--wash);
+  border: 0;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.draft-save,
+.draft-actions,
+.draft-actions .listing-actions,
+.draft-exit .wrap-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.draft-save > div {
+  flex: 1 1 240px;
+}
+.draft-save > button {
+  flex: 0 1 auto;
+}
+.draft-actions.account-card {
+  padding-block: 14px;
+}
+.draft-actions .listing-actions {
+  margin: 0;
+  justify-content: start;
+}
+.draft-actions .listing-actions button[value="archive"] {
+  color: light-dark(#973819, #ffbaa8);
+  background: transparent;
+}
+.draft-actions summary {
+  font-size: 14px;
+  color: var(--accent);
+}
+.draft-actions details[open] {
+  flex-basis: 100%;
+}
+.draft-exit {
+  width: min(430px, calc(100% - 32px));
+  margin: auto;
+  color: var(--ink);
+}
+.draft-exit::backdrop {
+  background: #081f1bc2;
+}
+.draft-exit p {
+  margin-block: 16px;
+}
+@media (max-height: 710px) {
+  .draft-aside {
+    position: static;
+  }
+}
+@media (max-width: 1200px) {
+  .draft-capacity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .draft-capacity .field:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 961px) and (max-width: 1100px), (max-width: 860px) {
+  .draft-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .draft-aside {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .draft-aside-inner {
+    display: block;
+  }
+  .draft-preview.account-card {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+  }
+  .draft-picture {
+    aspect-ratio: auto;
+  }
+  .draft-picture > span {
+    display: none;
+  }
+  .draft-caption {
+    padding: 16px;
+  }
+  .draft-caption > span {
+    font-size: 11px;
+  }
+  .draft-caption strong {
+    font-size: 18px;
+  }
+  .draft-caption p:last-child {
+    margin-top: 5px;
+    padding: 0;
+    border: none;
+  }
+  .draft-placeholder {
+    padding: 8px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .draft-nav {
+    margin-top: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 0;
+  }
+  .draft-nav a {
+    padding: 8px;
+    gap: 10px;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (max-width: 560px) {
+  .draft-pair,
+  .draft-capacity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .draft-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  }
+  .draft-form .field input,
+  .draft-form .field select,
+  .draft-form .field textarea {
+    font-size: 16px;
+  }
+  .draft-save button {
+    width: 100%;
+  }
+  .draft-editor .draft-room {
+    padding-inline: 12px;
+  }
+}
+
+.draft-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  max-width: 40ch;
+}
+.draft-confirm input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-block-start: 2px;
+  accent-color: var(--accent);
+}

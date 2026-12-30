@@ -1,5 +1,5 @@
 import type { components } from "../schema.d.ts";
-import { count, envelope, object, timestamp } from "./common.ts";
+import { count, envelope, object, timestamp, resourceId } from "./common.ts";
 
 type S = components["schemas"];
 const categories = [
@@ -39,10 +39,6 @@ function outcomes(item: unknown): item is S["RequestOutcomes"] {
   );
 }
 
-function id(value: unknown): value is string {
-  return typeof value === "string" && /^[\w-]{1,120}$/.test(value);
-}
-
 export function isRequestReport(
   value: unknown,
   grouping: S["RequestGrouping"],
@@ -80,7 +76,7 @@ export function isRequestReport(
       (report.groups.length !== Math.min(12, report.matches) ||
         report.matches > 12 !== (report.next_after != null))) ||
     (report.next_after != null &&
-      (!id(report.next_after) || report.groups.length !== 12))
+      (!resourceId(report.next_after) || report.groups.length !== 12))
   )
     return false;
   const seen = new Set<string>();
@@ -89,7 +85,7 @@ export function isRequestReport(
     if (
       !object(row) ||
       !only(row, ["id", "label", "outcomes", "oldest_waiting"]) ||
-      !id(row.id) ||
+      !resourceId(row.id) ||
       row.id === filters.after ||
       seen.has(row.id) ||
       typeof row.label !== "string" ||
@@ -108,7 +104,7 @@ export function isRequestReport(
       if (
         !object(oldest) ||
         !only(oldest, ["booking_id", "submitted_at"]) ||
-        !id(oldest.booking_id) ||
+        !resourceId(oldest.booking_id) ||
         !timestamp(oldest.submitted_at) ||
         Date.parse(oldest.submitted_at) < Date.parse(report.from) ||
         Date.parse(oldest.submitted_at) >= Date.parse(report.to) ||

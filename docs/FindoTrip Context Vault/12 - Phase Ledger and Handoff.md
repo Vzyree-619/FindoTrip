@@ -17,6 +17,8 @@ Start with [[33 - Web Architecture and Delivery]], [[34 - Web Interface Guide]] 
 
 **Submission reports**. Backend `a34b075` introduces schema 42. The platform and grouped views share decision rules. Staff can compare providers and approved providers can compare their own listings. Both offer date and service filters, waiting-only groups, 12-row paging, links to the oldest unanswered booking and protected page CSV. See [[34 - Web Interface Guide#Provider responses and listing performance]] and [[35 - Web Verification]].
 
+**Provider editor**. Web `57ce29d` is the reporting baseline. The listing index and editor now use separate routes. The editor has a live preview, room rows, a separate PDF picker and revision recovery. Public results reject private vehicle file references and review history. See [[34 - Web Interface Guide#Listing editor]] and [[35 - Web Verification#Provider drafts]] for the behavior and checks. Backend `edbdf8a` batches the catalog and both listing queues. These changes use schema 42 without a further migration.
+
 **Upgrade to 42**. The two regular indexes in schema 41 and the submission index in schema 42 can block writes. Schedule a pause, back up the database and media together, run the candidate `db migrate` and `db check`, then start matching API and worker before web. Follow the [release runbook](../../deploy/RUNBOOK.md). Never commit credentials or live user data.
 
 **Next independent work**. Extend simultaneous chat and job evidence. Keep the HTML budget and responsive suite in the release path. Check operator controls against actual mechanisms. Use [[13 - Feature Traceability]] for legacy scope.

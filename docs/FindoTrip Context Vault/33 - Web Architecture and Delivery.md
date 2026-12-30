@@ -51,7 +51,19 @@ The browser sees one public origin. Server loaders forward the authenticated req
 
 The top-level Remix app and its dependencies remain a reference. The repository landing page names the new entry points. Use `frontend/` for all web commands. Preserve the original media and provenance until P15 has an accepted replacement decision for each family. A large deletion or branch rename has no place in a routine UI change.
 
-The listing editor, support tickets and chat still combine several responsibilities. Extract components at a workflow boundary when changing a feature. For the editor, separate input parsing, media transfer and lifecycle actions. For tickets, separate the queue, thread and staff-only notes. For chat, keep network retry, subscription cleanup and thread presentation independent. Keep all authorization and validation tests through each move. In Rust, follow the smaller `administration/overview`, `workspace/dashboard`, `workspace/page` and `workspace/queues` modules. Avoid introducing generic repositories or an extra API layer for a single use.
+Support tickets and chat still combine several responsibilities. Extract components at a workflow boundary when changing a feature. For tickets, separate the queue, thread and staff-only notes. For chat, keep network retry, subscription cleanup and thread presentation independent. Keep all authorization and validation tests through each move. In Rust, follow the smaller `administration/overview`, `workspace/dashboard`, `workspace/page` and `workspace/queues` modules. Avoid introducing generic repositories or an extra API layer for a single use.
+
+### Provider editing and delivery
+
+The old provider route contained the listing queue, review actions, draft form, upload transport and untyped writes. [Catalog](../../frontend/app/routes/catalog.tsx) now owns the queues. [Listing editor](../../frontend/app/routes/listing-editor.tsx) loads the owned listing or checks a new service capability, then reads uploads only for an editable draft. The independent [editor components](../../frontend/app/components/listing-editor/) handle rooms, service terms, preview, file choices, navigation protection and publication actions. The editor stylesheet and interactive logic load on the private route.
+
+The [server action](../../frontend/app/lib/listing-action.server.ts) selects review or provider commands from the route and sends the submitted CSRF token to Rust. [Form parsing](../../frontend/app/lib/listing-form.ts) validates exact PKR amounts, UTF-8 limits, category fields, duplicate controls and the revision. IDs from a form are untrusted. Rust checks ownership, live allocations, upload purpose, status and current revision in the transaction. [Response validation](../../packages/api-client/src/validation/listings.ts) distinguishes public and private projections before document serialization. A public vehicle has a blank credential reference and the public listing has no decision history.
+
+After a successful edit the redirect reads the new revision. A failed enhanced form keeps the existing revision and unsaved input in memory. A second tab can open the server version for comparison. There is no background save, local draft cache, automatic merge or silent retry of a write. Retain the [browser cases](../../frontend/acceptance/listing-editor.mjs) when changing these boundaries.
+
+### Catalog read cost
+
+Search and provider and staff listing queues first select authorized IDs with stable tie breakers. Read the corresponding room, photo, rating and service data in one [page projection](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/catalog/projection.rs) in the same snapshot as the count. Preserve ID order when joining related data. Limit the decision history for each listing individually. Public reads require the publication view and omit decisions and private credential IDs. The inventory view passes its existing transaction to the same projection. See [[35 - Web Verification#Catalog read comparison]].
 
 ### One definition for three report views
 

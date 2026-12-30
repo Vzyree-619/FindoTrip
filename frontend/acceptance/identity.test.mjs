@@ -4012,6 +4012,20 @@ for (const mode of ["development", "production"]) {
             },
             applicants,
             tour: { listingId, ...input },
+            fillUploadHistory: (id) => {
+              assert.match(id, /^[0-9a-f-]{36}$/);
+              // Simulate later initiated uploads without generating hundreds
+              // of actual documents or bypassing media ownership on a save.
+              sql(
+                `
+                INSERT INTO media_objects(id,owner_id,purpose,content_type,expected_size)
+                SELECT 'pending-file-'||n,owner_id,'listing_image','image/png',128
+                FROM listings CROSS JOIN generate_series(1,201) n
+                WHERE id='${id}' AND kind='vehicle'
+              `,
+                name,
+              );
+            },
             measureInventory: inventoryLoad ? measureInventory : undefined,
             measureChats: loadStreams
               ? (bookings, customerPage) =>
@@ -4382,6 +4396,12 @@ for (const mode of ["development", "production"]) {
             INSERT INTO property_details(listing_id,details)
             SELECT 'catalog-load-'||n,p.details FROM property_details p
               CROSS JOIN generate_series(1,2400) n WHERE p.listing_id='${property.id}';
+            INSERT INTO room_types(id,listing_id,details)
+            SELECT 'scale-room-'||n,'catalog-load-'||n,
+              r.details || jsonb_build_object('id','scale-room-'||n)
+            FROM (SELECT details FROM room_types WHERE listing_id='${property.id}'
+                  AND NOT archived ORDER BY id LIMIT 1) r CROSS JOIN generate_series(1,2400) n;
+            ANALYZE room_types;
             ANALYZE listings;
           `,
             name,

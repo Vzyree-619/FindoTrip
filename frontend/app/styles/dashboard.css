@@ -1087,3 +1087,18 @@
     justify-self: end;
   }
 }
+
+.desk main .archive-listing summary {
+  color: light-dark(#943d1d, #ffb297);
+  font-size: 14px;
+  padding-inline: 10px;
+}
+.desk main .archive-listing[open] {
+  flex-basis: 100%;
+  border-top: 1px solid var(--line);
+}
+.desk main .archive-listing button {
+  background: light-dark(#8a3419, #672611);
+  color: white;
+  margin-top: 10px;
+}

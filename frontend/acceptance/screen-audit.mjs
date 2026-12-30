@@ -141,7 +141,16 @@ export async function checkScreens({
   let checked = 0;
   let scanned = 0;
   let textChecks = 0;
-  for (const [role, routes] of Object.entries(screens)) {
+  for (const role of new Set([
+    ...Object.keys(screens),
+    ...Object.keys(extra),
+  ])) {
+    const routes = screens[role] ?? [];
+    if (role !== "public")
+      assert(
+        sessions[role],
+        "Private screen checks require a signed-in session",
+      );
     const context = await browser.newContext({
       storageState: sessions[role],
       reducedMotion: "reduce",

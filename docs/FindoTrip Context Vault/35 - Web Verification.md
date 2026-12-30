@@ -7,8 +7,8 @@ Local checks on 30 December 2026 · [[33 - Web Architecture and Delivery]] · [[
 The web baseline was `7b9ab78`. Public delivery and the redesigned workspaces first landed at `e2f60e0`. Traveler pagination, focus and staff error recovery landed at `f911e21` on `revamp`. Backend `384a12d` on `main` includes the companion workspace API, statement and queue changes and schema 41. Reporting adds backend `a34b075`, schema 42 and the provider and listing reports. The deployment target was an isolated local rehearsal.
 
 - Used Node 24.18.0, React and React DOM 19.3.1, Vite 6.4.6, Chrome 158.0.8127.88, axe-core 4.14.1 and disposable PostgreSQL 18.7. The website and Rust API ran separately on loopback. The production web tests used the server bundle.
-- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 54 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
-- Passed Rust formatting, locked builds, export comparison, 73 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
+- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 65 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
+- Passed Rust formatting, locked builds, export comparison, 74 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
 - Passed both real-stack development and production journeys. The payment adapter used synthetic events and loopback fixtures. The in-browser journey exercised all three services, offline evidence, provider confirmation, cancellation, refund, completion, reviews, replies and staff moderation. The tests also check unauthenticated reads, unrelated users, CSRF rejection, permissions and private downloads.
 - Regenerated contract types for both web and the shared client. A stale Rust process or copied schema can invalidate these results. Confirm the running schema and rebuild both applications together.
 
@@ -34,11 +34,11 @@ Repeat with a clean build of each revision, fresh browser contexts, identical ph
 
 [Journey](../../frontend/acceptance/browser-personas.mjs) · [Screen matrix](../../frontend/acceptance/screen-audit.mjs) · [Synthetic screenshots](Evidence/Web-2026-12-30/)
 
-The expanded browser journey passed **270 screen checks** across 90 route and role combinations at 320, 768 and 1,366 CSS pixels. It also completed 180 text-spacing and enlargement checks. It ran **180 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
+The expanded browser journey passed **288 screen checks** across 96 route and role combinations at 320, 768 and 1,366 CSS pixels. It also completed 192 text-spacing and enlargement checks. It ran **192 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
 
 A separate text-sizing pass used 87 page and role combinations and 174 spacing or enlargement checks. The [test](../../frontend/acceptance/text-sizing.mjs) sets extra letter, word, line and paragraph spacing at 320 px, then doubles the original computed font size and line height at 1,366 px. It checks page overflow and selected labels and controls. The sidebar now grows with text, wraps long destinations and keeps the user name within the header. Physical zoom and assistive technology still need human review.
 
-A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The 27 reference captures in the interface guide use 1,380 × 930 and 390 × 845 viewports. No production accounts were used.
+A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The interface guide has 31 reference captures. The new editor examples use desktop widths of 1,380 or 1,440 px and a 390 px phone layout. No production accounts were used.
 
 | Risk | Evidence | Still to check |
 | --- | --- | --- |
@@ -46,6 +46,15 @@ A separate populated fixture passed 255 screen checks and 170 scans, including t
 | Focus and navigation | Escape returns focus from the compact menu. Skip bypasses the rail. Account → Workspace → Bookings retains one document. Preferences takes focus and Tab enters its first control. Repeated Older links focus the review section. | Large zoom, voice control, hardware keyboards and long translated strings. |
 | Long traveler history | With 174 bookings the review editor count fell from 89 to 9. HTML fell from 174,162 to 47,030 bytes. DOM nodes fell from 3,449 to 690. Height at 390 px fell from 8,199 to 3,863 px. Four pages exposed 24 different visits and kept the written list unchanged. | Repeat on production-like history distributions and monitor database latency. |
 | Unavailable and denied states | Both server modes exercise backend outages, session separation and recovery. Staff overview returns 401, 403 or 422 for the relevant failure. A duplicate period and malformed private links receive recovery paths. | Hosted proxy errors, dropped cellular connections and expired external sessions. |
+
+## Provider drafts
+
+[Editor browser checks](../../frontend/acceptance/listing-editor.mjs) · [Form tests](../../frontend/tests/listing-form.test.ts) · [Response tests](../../frontend/tests/listing-boundaries.test.ts) · [[34 - Web Interface Guide#Listing editor]]
+
+- The property, vehicle and tour journeys create a draft, correct an invalid price, save, submit for review, receive approval, publish and configure inventory. They verify preview rates and units, the first selected image, the cover order after saving, and independent room inputs after adding and removing a row. An unapproved traveler receives 403 for each creation path.
+- Two guide tabs loaded revision 1. The first saved revision 2. The second received a conflict while its own title and revision 1 remained on screen. Discarding the second draft left the first save intact. Escape also returned to an unsaved draft at 320 px.
+- A synthetic PDF in the photo input failed locally. The dedicated credential upload selected the private document. After 201 newer uploads the selected photo and credential were both outside the listing owner’s latest 200 uploads. Chrome reloaded the draft, changed an amenity, saved revision 2 and confirmed both IDs survived another reload. An authorized reviewer downloaded the PDF and a traveler received 404. The shared client rejects public projections containing a credential or review history, invalid room references, duplicate media and malformed prices.
+- The production build reported 6.72 kB gzip for the editor route and 2.11 kB gzip for the editor stylesheet. The listing queue entry was 2.29 kB gzip. These are individual chunks, excluding shared imports. The public asset checks run separately.
 
 ## Request reports and roles
 
@@ -56,19 +65,38 @@ A separate populated fixture passed 255 screen checks and 170 scans, including t
 - A separate populated screen fixture used 413 requests across 15 providers. Chrome at 1,380 and 320 pixels verified 12 and three disjoint groups, the correct names in both page exports and eight waiting groups. At 768 and 390 pixels the provider saw three listings and could open the correct vehicle request. The exports omitted booking references and contact columns. The dates and waiting filter survived a service change.
 - A past utilization fixture had moved the confirmation back to 2020 while leaving submission in the current period. That synthetic request correctly appeared unanswered. The test now places the hold, submission and decision in chronological order. No persisted user records were edited.
 
+## Catalog read comparison
+
+[All six runs](Evidence/Web-2026-12-30/catalog-42.json) · [Test code](https://github.com/Vzyree-619/findotrip-backend/blob/main/tests/catalog/volume.rs) · [Mixed listing fixture](https://github.com/Vzyree-619/findotrip-backend/blob/main/tests/sql/catalog_volume.sql) · [Page query](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/sql/listing_page.sql)
+
+The previous API read each service, its active rooms, photo IDs, rating and private history separately for every listing. The new code reads the count, ordered IDs and the whole page in three data queries. A single detail uses the same projection. There is no schema change. Tests verify every returned listing in sort order, active rooms, cover ordering, empty public history, blank public credentials and a distinct 100-event cap per private listing.
+
+The comparisons used backend `a34b075` and the batched implementation in `edbdf8a` with the same test on PostgreSQL 18.7. Each test created 2,400 published properties, vehicles and tours in equal numbers, two images per service, 12,000 relevant history events and 50,000 unrelated events. These are sequential, in-process requests through the unoptimized Rust test service, including JSON decoding. Each cell below reports the median of three runs of 20 requests, after two warm-ups per run. Percentiles use nearest rank. Load on the developer machine varied between runs. Compare these to one another, separately from the concurrent HTTP test.
+
+| Route and page size | p50 before → after, ms | p95 before → after, ms |
+| --- | ---: | ---: |
+| Public · 12 | 34.649 → 21.498 | 45.492 → 26.880 |
+| Public · 50 | 74.144 → 25.721 | 92.984 → 29.673 |
+| Provider · 12 | 77.076 → 18.153 | 102.947 → 20.259 |
+| Provider · 50 | 389.467 → 28.242 | 428.155 → 32.465 |
+| Staff · 12 | 96.981 → 19.094 | 107.689 → 22.177 |
+| Staff · 50 | 366.486 → 28.282 | 385.631 → 34.656 |
+
 ## Database and request workloads
 
 These budgets were defined in the acceptance runner before measuring. Times include both accepted and rejected requests for the contested resource. Allocation checks run after cancellation.
 
 | Exercise | Observed | Local acceptance limit |
 | --- | ---: | ---: |
-| 120 catalog requests, concurrency 12, 2,400 generated properties | p95 157.5 ms | 500 ms |
+| 120 catalog requests, concurrency 12, 2,400 generated properties | p95 126.7 ms | 500 ms |
 | 24 competing property requests, two holds across both nights | p95 102.3 ms | 2,000 ms |
 | 24 competing vehicle requests, one hold | p95 69.2 ms | 2,000 ms |
 | 24 competing tour requests, four holds | p95 75.6 ms | 2,000 ms |
 | 24 member streams on two replicas for one conversation | p95 1,997.9 ms | 4,000 ms |
 | 24 member streams on two replicas across six conversations | p95 1,943.4 ms | 4,000 ms |
 | 30 announcements, 15,000 eligible deliveries, two workers | 15,236.7 ms | 25,000 ms |
+
+The earlier catalog run used sparse synthetic records. The updated fixture also creates a room per property. With that fixture, 12 concurrent clients measured 190.0 ms at p95 before batching and 126.7 ms after. Separate runs varied with host load. Both met the existing 500 ms budget.
 
 The [chat workload](../../frontend/acceptance/chat-load.mjs) uses cancelled and completed bookings for each service. Both replicas accepted both members in every conversation. Twenty-four unrelated provider reads were rejected. Each conversation's four streams carried only the refetch signal and the committed event ID. Idempotent retries preserved the event cursor and a single message. The timing excludes the subsequent history request.
 
@@ -110,6 +138,7 @@ cargo run --locked --quiet --bin export-openapi | cmp - contracts/openapi.json
 cargo test --locked
 cargo test --locked --lib -- --ignored
 cargo test --locked --test database --test identity --test catalog -- --ignored
+FINDOTRIP_CATALOG_LOAD=1 cargo test --locked --test catalog mixed_catalog_pages -- --ignored --nocapture
 STRIPE_SECRET_KEY=sk_test_findotrip_fixture STRIPE_WEBHOOK_SECRET=whsec_findotrip_fixture cargo test --locked --test inventory -- --ignored
 cargo clippy --locked --all-targets --all-features -- -D warnings
 python3 scripts/rehearse-db-restore.py
@@ -143,7 +172,7 @@ For a faster screen-only pass within the browser journey use `FINDOTRIP_SCREENS_
 
 ## Release image rehearsal
 
-The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed at schema 41. The new report build used web image `d6c96da0c5a2` and backend image `918e6add560c` on schema 42. Both pairs passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
+The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed at schema 41. The new report build used web image `d6c96da0c5a2` and backend image `918e6add560c` on schema 42. The provider editor image `95327b9e8236` passed first against `918e6add560c` and again against the batched catalog image `98ee72e5e981` at schema 42. All pairings passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
 
 ## What local evidence cannot establish
 

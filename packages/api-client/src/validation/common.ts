@@ -60,3 +60,7 @@ export function minor(value: unknown): value is string {
 export function counts(value: unknown, keys: string[]) {
   return object(value) && keys.every((key) => count(value[key]));
 }
+
+export function resourceId(value: unknown): value is string {
+  return typeof value === "string" && /^[\w-]{1,120}$/.test(value);
+}

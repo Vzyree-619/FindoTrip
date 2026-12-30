@@ -1,6 +1,6 @@
 import { openWaitingRequest } from "./request-reports.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
+import { chooseFiles, checkDraft, checkOlderFiles } from "./listing-editor.mjs";
 import { pakistanInput } from "../app/lib/local-time.ts";
 
 export async function checkBrowserPersonas({
@@ -12,6 +12,7 @@ export async function checkBrowserPersonas({
   tour,
   endService,
   reconcileOffline,
+  fillUploadHistory,
   measureInventory,
   measureChats,
 }) {
@@ -287,6 +288,18 @@ export async function checkBrowserPersonas({
       provider: [],
       administrator: [],
     };
+    for (const path of [
+      "/manage/new/tour",
+      "/manage/new/property",
+      "/manage/new/vehicle",
+    ]) {
+      const denied = await customerPage.request.get(origin + path);
+      assert.equal(denied.status(), 403);
+      assert.doesNotMatch(
+        await denied.text(),
+        /name="media_ids"|id="listing-draft"/,
+      );
+    }
     const providers = [
       { page: guidePage, kind: "tour", title: "Browser valley tour" },
     ];
@@ -356,35 +369,8 @@ export async function checkBrowserPersonas({
 
     for (const { page: applicantPage, kind, title } of providers) {
       await applicantPage.getByRole("link", { name: "New " + kind }).click();
-      if (kind !== "tour") {
-        await applicantPage
-          .getByLabel("Upload file")
-          .setInputFiles(
-            fileURLToPath(new URL("./fixtures/photo.png", import.meta.url)),
-          );
-      }
-      const editor = applicantPage.locator("form").filter({
-        has: applicantPage.getByRole("button", {
-          name: "Save listing draft",
-        }),
-      });
-      const photo = editor
-        .getByRole("checkbox", { name: "Include photo" })
-        .first();
-      await photo.waitFor();
-      let credential = null;
-      if (kind === "vehicle") {
-        await applicantPage.getByLabel("Upload file").setInputFiles({
-          name: "vehicle-credential.pdf",
-          mimeType: "application/pdf",
-          buffer: Buffer.from("%PDF-1.7\nSynthetic vehicle credential\n%%EOF"),
-        });
-        const field = editor.locator('select[name="credential_media_id"]');
-        const option = field.locator('option:not([value=""])');
-        await option.first().waitFor({ state: "attached" });
-        credential = await option.first().getAttribute("value");
-        await field.selectOption(credential);
-      }
+      const credential = await chooseFiles(applicantPage, kind);
+      const editor = applicantPage.locator("#listing-draft");
       const fields =
         kind === "property"
           ? {
@@ -423,13 +409,21 @@ export async function checkBrowserPersonas({
       })) {
         await editor.locator(`[name="${field}"]`).fill(value);
       }
-      await photo.check();
-      await editor.getByRole("button", { name: "Save listing draft" }).click();
-      await applicantPage.waitForURL(/\/manage\/[^/]+$/);
+      await checkDraft(applicantPage, kind, title, credential);
       const editUrl = applicantPage.url();
       const listingId = new URL(editUrl).pathname.split("/").pop();
+      if (kind === "vehicle") {
+        fillUploadHistory(listingId);
+        await checkOlderFiles(applicantPage, credential);
+      }
+      if (kind !== "tour")
+        additionalScreens[kind] = [
+          "/manage/new/" + kind,
+          "/manage/" + listingId,
+          "/inventory/" + listingId,
+        ];
       await applicantPage
-        .getByRole("button", { name: "submit", exact: true })
+        .getByRole("button", { name: "Submit for review", exact: true })
         .click();
       await applicantPage.getByText(/Status: submitted/).waitFor();
 
@@ -443,7 +437,7 @@ export async function checkBrowserPersonas({
         .getByLabel("Reason for change")
         .fill("Browser listing approved");
       await listingReview
-        .getByRole("button", { name: "approved", exact: true })
+        .getByRole("button", { name: "Approve listing", exact: true })
         .click();
       await listingReview
         .getByText(new RegExp(kind + ".*approved.*Revision"))
@@ -451,10 +445,17 @@ export async function checkBrowserPersonas({
         .waitFor();
       await applicantPage.goto(editUrl);
       await applicantPage
-        .getByRole("button", { name: "publish", exact: true })
+        .getByRole("button", { name: "Publish listing", exact: true })
         .click();
       await applicantPage.getByText(/Status: approved.*Published/).waitFor();
 
+      const confirm = applicantPage.getByRole("checkbox", {
+        name: "Take this listing off the public site",
+      });
+      assert.equal(
+        await confirm.evaluate((el) => el.validity.valueMissing),
+        true,
+      );
       await applicantPage.goto(origin + "/inventory/" + listingId);
       let { start, end } = tour;
       let resourceId = listingId;
@@ -1051,6 +1052,16 @@ export async function checkBrowserPersonas({
         axePath: process.env.AXE_CORE_PATH,
         extra: additionalScreens,
         sessions: {
+          ...Object.fromEntries(
+            await Promise.all(
+              providers
+                .filter(({ kind }) => kind !== "tour")
+                .map(async ({ page, kind }) => [
+                  kind,
+                  await page.context().storageState(),
+                ]),
+            ),
+          ),
           administrator: await adminPage.context().storageState(),
           traveler: await customerPage.context().storageState(),
           provider: await guidePage.context().storageState(),
@@ -1061,7 +1072,7 @@ export async function checkBrowserPersonas({
       if (scenario.editUrl) {
         await scenario.providerPage.goto(scenario.editUrl);
         await scenario.providerPage
-          .getByRole("button", { name: "unpublish", exact: true })
+          .getByRole("button", { name: "Unpublish listing", exact: true })
           .click();
         await scenario.providerPage
           .getByText(/Status: approved.*Not public/)

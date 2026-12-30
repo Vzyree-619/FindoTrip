@@ -17,6 +17,7 @@ The web app, portable client and Rust API are already running together locally. 
 | --- | --- |
 | Which repositories should I run? | [Website](../../frontend/README.md), [shared client](../../packages/api-client/README.md) and [Rust service](https://github.com/Vzyree-619/findotrip-backend). GitHub branches are `revamp` and `main`. |
 | What should the experience look like? | [[34 - Web Interface Guide]] includes desktop, mobile, dark appearance, forms, navigation, permissions, colors, symbols and every route family. |
+| How does a provider list a service? | Open the [[34 - Web Interface Guide#Listing editor]] for a [property draft](Evidence/Web-2026-12-30/editor-property.png), room rates, vehicle documents, mobile layout and review states. |
 | Which requests need a decision? | Staff can open [Provider responses](Evidence/Web-2026-12-30/provider-responses.png) from Reports. Providers can open [Listing performance](Evidence/Web-2026-12-30/listing-performance.png) from Performance. See [[34 - Web Interface Guide#Provider responses and listing performance]]. |
 | Which numbers can we trust? | [[35 - Web Verification]] separates measured results and synthetic fixtures from open production work. |
 | What should we build next? | [[12 - Phase Ledger and Handoff]], [[09 - Implementation Plan]] and [[13 - Feature Traceability]]. |

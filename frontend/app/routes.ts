@@ -73,8 +73,11 @@ export default [
       id: "provider-reviews",
     }),
     route("workspace", "routes/workspace.tsx", { id: "workspace" }),
-    ...["manage", "manage/new/:kind", "manage/:id", "listing-review"].map(
-      (path) => route(path, "routes/catalog.tsx", { id: path }),
+    ...["manage/new/:kind", "manage/:id"].map((path) =>
+      route(path, "routes/listing-editor.tsx", { id: path }),
+    ),
+    ...["manage", "listing-review"].map((path) =>
+      route(path, "routes/catalog.tsx", { id: path }),
     ),
     route("inventory/:id", "routes/inventory.tsx", { id: "inventory/:id" }),
     route("quotes/:quoteId", "routes/availability.tsx", {

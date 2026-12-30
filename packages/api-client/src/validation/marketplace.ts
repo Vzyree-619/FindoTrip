@@ -1,3 +1,4 @@
+import { listingData } from "./listings.ts";
 import type { components } from "../schema.d.ts";
 import {
   object,
@@ -12,62 +13,6 @@ import {
   calendarDate,
 } from "./common.ts";
 type Schemas = components["schemas"];
-export function isListing(value: unknown): value is Schemas["ListingResponse"] {
-  return envelope(value) && listingData(value.data);
-}
-function listingData(v: Record<string, unknown>) {
-  return (
-    [
-      "id",
-      "owner_id",
-      "kind",
-      "title",
-      "description",
-      "city",
-      "country",
-      "currency",
-      "rate_minor",
-      "status",
-    ].every((k) => typeof v[k] === "string") &&
-    count(v.revision) &&
-    minor(v.rate_minor) &&
-    typeof v.published === "boolean" &&
-    typeof v.featured === "boolean" &&
-    Array.isArray(v.amenities) &&
-    Array.isArray(v.media_ids) &&
-    v.media_ids.every((id) => typeof id === "string") &&
-    Array.isArray(v.history) &&
-    (v.property === null || object(v.property)) &&
-    (v.vehicle === null || object(v.vehicle)) &&
-    (v.tour === null || object(v.tour))
-  );
-}
-export function isListings(
-  value: unknown,
-): value is Schemas["ListingsResponse"] {
-  return (
-    envelope(value) &&
-    Array.isArray(value.data.items) &&
-    value.data.items.every((v) => object(v) && listingData(v)) &&
-    ["total", "page", "per_page"].every((k) => count(value.data[k])) &&
-    typeof value.data.has_more === "boolean"
-  );
-}
-function mediaData(v: Record<string, unknown>) {
-  return (
-    ["id", "purpose", "content_type", "status"].every(
-      (k) => typeof v[k] === "string",
-    ) && typeof v.size === "number"
-  );
-}
-export function isMedia(value: unknown): value is Schemas["MediaResponse"] {
-  return envelope(value) && mediaData(value.data);
-}
-export function isMediaList(
-  value: unknown,
-): value is Schemas["MediaListResponse"] {
-  return list(value) && value.data.every(mediaData);
-}
 export function isProvider(
   value: unknown,
 ): value is Schemas["ProviderResponse"] {

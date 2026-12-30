@@ -15,7 +15,7 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 ## Providers
 
 1. Open `/providers` to save and submit an enrollment for your service capability. Follow the decision and requested changes there.
-2. After approval, use `/manage` to create and maintain listings, upload images, submit for review and publish approved content. Follow the actual listing state after each edit.
+2. After approval, open `/manage` and choose a service. Use the numbered sections to enter the details and rates. Add listing photos, choose a cover and save a draft. A vehicle also needs a private PDF. Submit for review, then publish once approved. Saving an edit to a published listing takes it off the public site until approval and publication. See [[34 - Web Interface Guide#Listing editor]] for conflicts and recovery.
 3. Open the listing's inventory screen to configure dates, capacity and prices. Check public availability after saving. The backend validates overlap and capacity rules across clients.
 4. Start at the requests on `/manage` or open `/bookings?provider=true` to review and decide bookings. Use `/manage/reviews` to reply to guests on your own listings.
 5. Use `/finance?mine=true` for your statement, payouts and disputes. Offline receipts go directly to you and are excluded from the platform ledger.
