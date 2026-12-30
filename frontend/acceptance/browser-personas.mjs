@@ -278,6 +278,12 @@ export async function checkBrowserPersonas({
     await adminPage.setViewportSize(originalViewport);
 
     const cases = [];
+    const additionalScreens = {
+      public: [],
+      traveler: [],
+      provider: [],
+      administrator: [],
+    };
     const providers = [
       { page: guidePage, kind: "tour", title: "Browser valley tour" },
     ];
@@ -802,7 +808,26 @@ export async function checkBrowserPersonas({
         refundReference,
       );
       const completedUrl = await book(scenario);
-      const completedId = new URL(completedUrl).pathname.split("/").pop();
+      const completedPath = new URL(completedUrl).pathname;
+      const completedId = completedPath.split("/").pop();
+      const listingPath = "/listings/" + scenario.listingId;
+      additionalScreens.public.push(
+        listingPath,
+        listingPath + "/reviews",
+        "/availability/" + scenario.listingId,
+      );
+      additionalScreens.traveler.push(
+        completedPath,
+        completedPath + "/payment",
+      );
+      additionalScreens.administrator.push(completedPath + "?view=admin");
+      if (scenario.providerPage === guidePage) {
+        additionalScreens.provider.push(
+          "/manage/" + scenario.listingId,
+          "/inventory/" + scenario.listingId,
+          completedPath + "?view=provider",
+        );
+      }
       endService(completedId);
       await scenario.providerPage.reload();
       await apply(scenario.providerPage, "complete", "completed");
@@ -901,15 +926,6 @@ export async function checkBrowserPersonas({
           restored.includes(reviewBody) && !restored.includes(evidence),
         );
       }
-      if (scenario.editUrl) {
-        await scenario.providerPage.goto(scenario.editUrl);
-        await scenario.providerPage
-          .getByRole("button", { name: "unpublish", exact: true })
-          .click();
-        await scenario.providerPage
-          .getByText(/Status: approved.*Not public/)
-          .waitFor();
-      }
     }
 
     // Move an exact synthetic adjustment into a payout reservation and
@@ -998,19 +1014,46 @@ export async function checkBrowserPersonas({
         await customerPage.evaluate(() => performance.timeOrigin),
         documentEpoch,
       );
+      await customerPage.locator("main:focus").waitFor();
+      if (path === "/workspace") {
+        const preferences = customerPage.getByRole("link", {
+          name: "Preferences",
+          exact: true,
+        });
+        await preferences.focus();
+        await customerPage.keyboard.press("Enter");
+        await customerPage.locator("#preferences:focus").waitFor();
+        await customerPage.keyboard.press("Tab");
+        await customerPage.locator("#preferences input:focus").waitFor();
+      }
     }
-    if (process.env.AXE_CORE_PATH) {
+    if (
+      process.env.AXE_CORE_PATH ||
+      process.env.FINDOTRIP_SCREENS_LOAD === "1"
+    ) {
       const { checkScreens } = await import("./screen-audit.mjs");
       await checkScreens({
         browser,
         origin,
         axePath: process.env.AXE_CORE_PATH,
+        extra: additionalScreens,
         sessions: {
           administrator: await adminPage.context().storageState(),
           traveler: await customerPage.context().storageState(),
           provider: await guidePage.context().storageState(),
         },
       });
+    }
+    for (const scenario of cases) {
+      if (scenario.editUrl) {
+        await scenario.providerPage.goto(scenario.editUrl);
+        await scenario.providerPage
+          .getByRole("button", { name: "unpublish", exact: true })
+          .click();
+        await scenario.providerPage
+          .getByText(/Status: approved.*Not public/)
+          .waitFor();
+      }
     }
     assert.deepEqual(browserErrors, []);
     assert.equal((await account(customerPage)).email, customer.email);

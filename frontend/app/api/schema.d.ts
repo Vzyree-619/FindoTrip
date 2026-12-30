@@ -2403,6 +2403,7 @@ export interface components {
         Invitation: {
             booking_id: string;
             reminder: boolean;
+            service_end: string;
             title: string;
         };
         Job: {
@@ -3399,14 +3400,23 @@ export interface components {
             favorites: components["schemas"]["Favorite"][];
             flagged: components["schemas"]["Review"][];
             invitations: components["schemas"]["Invitation"][];
+            next_eligible?: string | null;
+            /** @description Positions for independent traveler lists. An absent value means the last page. */
+            next_favorites?: string | null;
+            next_written?: string | null;
             received: components["schemas"]["Review"][];
             /** @description Up to three current or upcoming confirmed trips in service order. */
             trips: components["schemas"]["BookingSummary"][];
-            written: components["schemas"]["Review"][];
+            written: components["schemas"]["WrittenReview"][];
         };
         WorkspaceResponse: {
             data: components["schemas"]["Workspace"];
             request_id: string;
+        };
+        /** @description Private context for the author's history. Never included in a public review. */
+        WrittenReview: components["schemas"]["Review"] & {
+            booking_title: string;
+            can_edit: boolean;
         };
     };
     responses: never;
@@ -7625,6 +7635,14 @@ export interface operations {
             query?: {
                 /** @description Skip the separate provider and moderation queues */
                 traveler_only?: boolean;
+                /** @description 1–50 per traveler list. Omit for legacy limits. */
+                page_size?: number;
+                /** @description Position from next_favorites */
+                favorites_after?: string;
+                /** @description Position from next_eligible */
+                eligible_after?: string;
+                /** @description Position from next_written */
+                written_after?: string;
             };
             header?: never;
             path?: never;
@@ -7638,6 +7656,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
                 };
             };
         };

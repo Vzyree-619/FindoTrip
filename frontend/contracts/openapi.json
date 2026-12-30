@@ -6375,6 +6375,43 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "1–50 per traveler list. Omit for legacy limits.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "favorites_after",
+            "in": "query",
+            "description": "Position from next_favorites",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eligible_after",
+            "in": "query",
+            "description": "Position from next_eligible",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "written_after",
+            "in": "query",
+            "description": "Position from next_written",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6384,6 +6421,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkspaceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
                 }
               }
             }
@@ -11885,6 +11942,7 @@
       "Invitation": {
         "type": "object",
         "required": [
+          "service_end",
           "booking_id",
           "title",
           "reminder"
@@ -11895,6 +11953,9 @@
           },
           "reminder": {
             "type": "boolean"
+          },
+          "service_end": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -15816,6 +15877,25 @@
               "$ref": "#/components/schemas/Invitation"
             }
           },
+          "next_eligible": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_favorites": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Positions for independent traveler lists. An absent value means the last page."
+          },
+          "next_written": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "received": {
             "type": "array",
             "items": {
@@ -15832,7 +15912,7 @@
           "written": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Review"
+              "$ref": "#/components/schemas/WrittenReview"
             }
           }
         }
@@ -15851,6 +15931,29 @@
             "type": "string"
           }
         }
+      },
+      "WrittenReview": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Review"
+          },
+          {
+            "type": "object",
+            "required": [
+              "booking_title",
+              "can_edit"
+            ],
+            "properties": {
+              "booking_title": {
+                "type": "string"
+              },
+              "can_edit": {
+                "type": "boolean"
+              }
+            }
+          }
+        ],
+        "description": "Private context for the author's history. Never included in a public review."
       }
     },
     "securitySchemes": {

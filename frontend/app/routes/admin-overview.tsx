@@ -26,8 +26,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const days = windows.find((n) => String(n) === (query.get("days") ?? "7"));
   if (!days || query.getAll("days").length > 1)
     return data(
-      { overview: null, error: "Choose a 7, 28 or 90 day period." },
-      { status: 422 },
+      {
+        overview: null,
+        error: "Choose a 7, 28 or 90 day period.",
+        recovery: { to: "/admin/overview", label: "Show the last 7 days" },
+      },
+      { status: 422, headers: headers() },
     );
   try {
     const { data: overview } = await serverClient(request).adminOverview(days);
@@ -41,7 +45,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
         : status === 403
           ? "Administrator access is required."
           : "The overview is temporarily unavailable. Try again shortly.";
-    return data({ overview: null, error }, { status, headers: headers() });
+    const recovery =
+      status === 401
+        ? { to: "/login", label: "Sign in" }
+        : status === 403
+          ? { to: "/workspace", label: "Open your travel workspace" }
+          : { to: "/admin/overview?days=" + days, label: "Try again" };
+    return data(
+      { overview: null, error, recovery },
+      { status, headers: headers() },
+    );
   }
 }
 const localDate = new Intl.DateTimeFormat("en-GB", {
@@ -258,7 +271,8 @@ function Mix({ days }: { days: Day[] }) {
   );
 }
 export default function Overview() {
-  const { overview, error } = useLoaderData<typeof loader>();
+  const result = useLoaderData<typeof loader>();
+  const { overview, error } = result;
   if (!overview)
     return (
       <main id="main" tabIndex={-1} className="space-y-5">
@@ -266,11 +280,8 @@ export default function Overview() {
         <p role="alert" className="notice">
           {error}
         </p>
-        <Link
-          className="text-link"
-          to={error.startsWith("Sign in") ? "/login" : "/admin/overview"}
-        >
-          Continue <Arrow />
+        <Link className="text-link" to={result.recovery.to}>
+          {result.recovery.label} <Arrow />
         </Link>
       </main>
     );

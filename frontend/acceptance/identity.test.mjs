@@ -748,15 +748,20 @@ for (const mode of ["development", "production"]) {
         assert.match(overviewHtml, /name="robots" content="noindex"/);
         assert.doesNotMatch(overviewHtml, /rel="canonical"/);
         assert.doesNotMatch(overviewHtml, /Acceptance Tours/);
-        assert.equal(
-          (
-            await fetch(webOrigin + "/admin/overview?days=1", {
-              headers: { Cookie: adminCookies },
-            })
-          ).status,
-          422,
+        for (const query of ["days=1", "days=7&days=28"]) {
+          const invalid = await fetch(webOrigin + "/admin/overview?" + query, {
+            headers: { Cookie: adminCookies },
+          });
+          assert.equal(invalid.status, 422);
+          assert.match(invalid.headers.get("cache-control"), /no-store/);
+          assert.match(await invalid.text(), /Show the last 7 days/);
+        }
+        const signedOutOverview = await fetch(webOrigin + "/admin/overview");
+        assert.equal(signedOutOverview.status, 401);
+        assert.match(
+          await signedOutOverview.text(),
+          /Sign in to view the marketplace overview/,
         );
-        assert.equal((await fetch(webOrigin + "/admin/overview")).status, 401);
         for (const path of [
           "/admin",
           "/admin/accounts",
@@ -767,10 +772,15 @@ for (const mode of ["development", "production"]) {
             headers: { Cookie: cookies },
           });
           assert.equal(denied.status, 403);
-          assert.doesNotMatch(
-            await denied.text(),
-            /aria-label="Administration"/,
-          );
+          const deniedHtml = await denied.text();
+          assert.doesNotMatch(deniedHtml, /aria-label="Administration"/);
+          if (path === "/admin/overview") {
+            assert.match(
+              deniedHtml,
+              /href="\/workspace"[^>]*>Open your travel workspace/,
+            );
+            assert.doesNotMatch(deniedHtml, /Booking activity|Needs attention/);
+          }
         }
         const signedOutAdmin = await fetch(webOrigin + "/admin");
         assert.equal(signedOutAdmin.status, 401);

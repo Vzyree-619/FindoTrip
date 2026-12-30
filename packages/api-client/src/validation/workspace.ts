@@ -10,7 +10,10 @@ import {
 } from "./common.ts";
 import { bookingSummary } from "./marketplace.ts";
 type Schemas = components["schemas"];
-export function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
+export function isWorkspace(
+  v: unknown,
+  pageSize?: number,
+): v is Schemas["WorkspaceResponse"] {
   return (
     envelope(v) &&
     [
@@ -21,6 +24,20 @@ export function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
       "invitations",
       "eligible",
     ].every((key) => Array.isArray(v.data[key])) &&
+    ["favorites", "eligible", "written"].every((name) => {
+      const rows = v.data[name];
+      const cursor = v.data["next_" + name];
+      const limit = pageSize ?? (name === "favorites" ? 200 : 100);
+      return (
+        Array.isArray(rows) &&
+        rows.length <= limit &&
+        (cursor == null ||
+          (rows.length === limit &&
+            typeof cursor === "string" &&
+            cursor.length > 0 &&
+            cursor.length <= 100))
+      );
+    }) &&
     Array.isArray(v.data.favorites) &&
     v.data.favorites.every(
       (item) =>
@@ -32,7 +49,17 @@ export function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
         (item.city == null || typeof item.city === "string") &&
         (item.image_id == null || typeof item.image_id === "string"),
     ) &&
-    ["written", "received", "flagged"].every(
+    Array.isArray(v.data.written) &&
+    v.data.written.every(
+      (r) =>
+        object(r) &&
+        typeof r.booking_title === "string" &&
+        typeof r.can_edit === "boolean" &&
+        typeof r.booking_id === "string" &&
+        (!r.can_edit || r.state === "visible") &&
+        reviewData(r),
+    ) &&
+    ["received", "flagged"].every(
       (key) =>
         Array.isArray(v.data[key]) &&
         v.data[key].every((r) => object(r) && reviewData(r)),
@@ -45,6 +72,7 @@ export function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
             object(r) &&
             typeof r.title === "string" &&
             typeof r.booking_id === "string" &&
+            timestamp(r.service_end) &&
             typeof r.reminder === "boolean",
         ),
     ) &&

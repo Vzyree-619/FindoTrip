@@ -1,4 +1,6 @@
 import { Form, Link } from "react-router";
+import { WorkspacePager } from "./workspace-pager";
+import type { WorkspacePages } from "../lib/workspace-pages";
 import type { components } from "../api/schema";
 import { serviceLabel } from "../lib/listing";
 import { localTime } from "../lib/local-time";
@@ -9,9 +11,11 @@ import panorama from "../assets/karakoram.svg";
 export function TripPlan({
   workspace,
   csrf,
+  pages,
 }: {
   workspace: components["schemas"]["Workspace"];
   csrf: string;
+  pages: WorkspacePages;
 }) {
   const { trips, favorites } = workspace;
   return (
@@ -83,7 +87,7 @@ export function TripPlan({
           </div>
         )}
       </section>
-      <section className="favorites" id="favorites">
+      <section className="favorites" id="favorites" tabIndex={-1}>
         <div className="section-heading">
           <h2>Saved favorites</h2>
           <Link className="text-link" to="/catalog">
@@ -135,12 +139,23 @@ export function TripPlan({
           </div>
         ) : (
           <div className="account-card">
-            <p>
-              No saved listings yet. Open a listing and choose “Guest reviews
-              and favorites” to save it here.
-            </p>
+            {pages.favorites ? (
+              <p>
+                No older listings here. Return to your newest saved listings.
+              </p>
+            ) : (
+              <p>
+                No saved listings yet. Open a listing and choose “Guest reviews
+                and favorites” to save it here.
+              </p>
+            )}
           </div>
         )}
+        <WorkspacePager
+          list="favorites"
+          pages={pages}
+          next={workspace.next_favorites}
+        />
       </section>
     </>
   );

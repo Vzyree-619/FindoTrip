@@ -294,11 +294,28 @@ export function createApiClient(options: {
     finance: () => request("/api/v1/finance", isStatement),
     financeAction: (input: Schemas["FinanceInput"]) =>
       request("/api/v1/finance", isStatement, "POST", input),
-    workspace: (travelerOnly = false) =>
-      request(
-        "/api/v1/me/workspace" + (travelerOnly ? "?traveler_only=true" : ""),
-        isWorkspace,
-      ),
+    workspace: (
+      travelerOnly = false,
+      pages: {
+        size?: number;
+        favorites?: string;
+        eligible?: string;
+        written?: string;
+      } = {},
+    ) => {
+      const params = new URLSearchParams();
+      if (travelerOnly) params.set("traveler_only", "true");
+      if (pages.size !== undefined) params.set("page_size", String(pages.size));
+      for (const key of ["favorites", "eligible", "written"] as const) {
+        const value = pages[key];
+        if (value !== undefined) params.set(key + "_after", value);
+      }
+      return request(
+        "/api/v1/me/workspace" + (params.size ? "?" + params : ""),
+        (value): value is Schemas["WorkspaceResponse"] =>
+          isWorkspace(value, pages.size),
+      );
+    },
     adminReviews: (filter: "pending" | "hidden" = "pending", after?: string) =>
       request(
         "/api/v1/admin/reviews?" +

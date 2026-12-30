@@ -4,6 +4,7 @@ import {
   Outlet,
   useLocation,
   useNavigation,
+  useNavigationType,
   type MetaFunction,
 } from "react-router";
 import { useViewer } from "../root";
@@ -101,6 +102,26 @@ function AreaMenu({ area, viewer }: { area: Area; viewer: Viewer }) {
 export default function DashboardLayout() {
   const viewer = useViewer();
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const previousPath = useRef(location.pathname);
+  // Router links update the scroll position but leave keyboard focus behind.
+  // Keep native history restoration, inline feedback and filter controls intact.
+  useEffect(() => {
+    const changedPage = previousPath.current !== location.pathname;
+    previousPath.current = location.pathname;
+    if (
+      navigationType === "POP" ||
+      document.activeElement?.matches('[role="alert"]')
+    )
+      return;
+    const target = location.hash
+      ? document.getElementById(location.hash.slice(1))
+      : changedPage
+        ? document.getElementById("main")
+        : null;
+    if (target?.closest("main") && target.hasAttribute("tabindex"))
+      target.focus({ preventScroll: true });
+  }, [location, navigationType]);
   const pending = useNavigation().state === "loading";
   const rail = useRef<HTMLElement>(null);
   useEffect(() => {
