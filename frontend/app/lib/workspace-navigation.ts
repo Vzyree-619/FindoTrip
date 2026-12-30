@@ -51,6 +51,7 @@ const providerSections: Section[] = [
     [
       ["/manage", "My listings", "listings"],
       ["/bookings?provider=true", "Provider bookings", "booking"],
+      ["/manage/performance", "Performance", "reports"],
       ["/finance?mine=true", "Finance", "money"],
       ["/providers", "Enrollment", "approvals"],
     ],
@@ -125,7 +126,9 @@ export function workspaceSections(area: Area) {
 export function destinationActive(path: string, to: string) {
   if (to.includes("#")) return false;
   const link = to.split("?")[0];
-  if (path === "/manage/reviews") return link === path;
+  if (path === "/manage/reviews" || path === "/manage/performance")
+    return link === path;
+  if (path === "/admin/reports/providers") return link === "/admin/reports";
   return (
     path === link ||
     ([

@@ -53,6 +53,12 @@ The top-level Remix app and its dependencies remain a reference. The repository 
 
 The listing editor, support tickets and chat still combine several responsibilities. Extract components at a workflow boundary when changing a feature. For the editor, separate input parsing, media transfer and lifecycle actions. For tickets, separate the queue, thread and staff-only notes. For chat, keep network retry, subscription cleanup and thread presentation independent. Keep all authorization and validation tests through each move. In Rust, follow the smaller `administration/overview`, `workspace/dashboard`, `workspace/page` and `workspace/queues` modules. Avoid introducing generic repositories or an extra API layer for a single use.
 
+### One definition for three report views
+
+The platform, provider and listing reports use one [submission cohort](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/sql/provider_decisions.sql). A submission can occur after its hold date. Filtering it by the hold date would miss valid requests. Schema 42 indexes just submitted records. The [grouped query](https://github.com/Vzyree-619/findotrip-backend/blob/main/src/sql/provider_groups.sql) calculates the overall average from individual decisions and returns at most 12 rows plus a continuation. Its waiting filter applies to groups. The date and service filters apply to the full cohort.
+
+Staff and provider routes share [the view](../../frontend/app/routes/request-report.tsx), [date handling](../../frontend/app/lib/report-window.ts) and [export](../../frontend/app/routes/request-report-export.ts). The API uses separate permission checks. A caller cannot supply another provider ID. The [client validator](../../packages/api-client/src/validation/request-report.ts) checks scope, period, outcome sums, page continuation, waiting references and permitted fields before the loader serializes data. New optional fields need an explicit visibility review. The chart uses CSS and labeled counts, with no third-party script on public routes.
+
 ## Product plan and evidence
 
 Begin with a limited set of bookable routes and providers whose availability can be checked by hand. A successful pilot means a traveler completes a real supported journey and a provider can fulfill it. Follow up on confusing decisions before widening acquisition. The metrics below are evaluation proposals. No external tracker or product target has been enabled.

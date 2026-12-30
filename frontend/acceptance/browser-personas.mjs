@@ -1,3 +1,4 @@
+import { openWaitingRequest } from "./request-reports.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { pakistanInput } from "../app/lib/local-time.ts";
@@ -12,6 +13,7 @@ export async function checkBrowserPersonas({
   endService,
   reconcileOffline,
   measureInventory,
+  measureChats,
 }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
   const browser = await chromium.launch({
@@ -278,6 +280,7 @@ export async function checkBrowserPersonas({
     await adminPage.setViewportSize(originalViewport);
 
     const cases = [];
+    const conversationBookings = [];
     const additionalScreens = {
       public: [],
       traveler: [],
@@ -666,12 +669,14 @@ export async function checkBrowserPersonas({
       const bookingUrl = customerPage.url();
 
       await apply(customerPage, "submit", "requested");
-      assert.equal(
-        (
-          await scenario.providerPage.goto(bookingUrl + "?view=provider")
-        ).status(),
-        200,
-      );
+      await openWaitingRequest({
+        origin,
+        adminPage,
+        providerPage: scenario.providerPage,
+        bookingUrl,
+        kind,
+        listingId,
+      });
       await apply(scenario.providerPage, "accept", "confirmed");
       await scenario.providerPage
         .getByRole("navigation", { name: "Provider", exact: true })
@@ -810,6 +815,12 @@ export async function checkBrowserPersonas({
       const completedUrl = await book(scenario);
       const completedPath = new URL(completedUrl).pathname;
       const completedId = completedPath.split("/").pop();
+      for (const id of [
+        new URL(bookingUrl).pathname.split("/").pop(),
+        completedId,
+      ]) {
+        conversationBookings.push({ id, providerPage: scenario.providerPage });
+      }
       const listingPath = "/listings/" + scenario.listingId;
       additionalScreens.public.push(
         listingPath,
@@ -933,6 +944,7 @@ export async function checkBrowserPersonas({
     const finance = origin + "/finance";
     assert.equal((await visitor.goto(finance)).status(), 401);
     assert.equal((await customerPage.goto(finance)).status(), 403);
+    if (measureChats) await measureChats(conversationBookings, customerPage);
     const guideId = (await account(guidePage)).id;
     const balance = async (page) => {
       const response = await page.request.get(
@@ -1029,6 +1041,7 @@ export async function checkBrowserPersonas({
     }
     if (
       process.env.AXE_CORE_PATH ||
+      process.env.FINDOTRIP_TEXT_LOAD === "1" ||
       process.env.FINDOTRIP_SCREENS_LOAD === "1"
     ) {
       const { checkScreens } = await import("./screen-audit.mjs");

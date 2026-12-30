@@ -15,9 +15,11 @@ Start with [[33 - Web Architecture and Delivery]], [[34 - Web Interface Guide]] 
 | FindoTrip | `revamp`, tracked by local `web-foundation`. Web revisions `e2f60e0` and `f911e21` after `7b9ab78`. | Public discovery split, metadata and asset budgets, workspace navigation, dashboard design, staff controls, finance, review queues, long histories and keyboard recovery. The web app is in `frontend/` and the client in `packages/api-client/`. |
 | findotrip-backend | `main` through `384a12d` after `2644814`. | Overview and trips `be832cf`, provider paging `5b04cc2`, thumbnails `ace886b`, date rules `5fc7203`, schema 41 `575ac12`, moderation `0770adf` and `3db5e06`, scoped statements `2397b57`, traveler history `471c9d8` and recovery `384a12d`. |
 
-**Upgrade**. The two regular indexes in schema 41 can block writes. Schedule a pause, back up the database and media together, run the candidate `db migrate` and `db check`, then start matching API and worker before web. Follow the [release runbook](../../deploy/RUNBOOK.md). Never commit credentials or live user data.
+**Submission reports**. Backend `a34b075` introduces schema 42. The platform and grouped views share decision rules. Staff can compare providers and approved providers can compare their own listings. Both offer date and service filters, waiting-only groups, 12-row paging, links to the oldest unanswered booking and protected page CSV. See [[34 - Web Interface Guide#Provider responses and listing performance]] and [[35 - Web Verification]].
 
-**Next independent work**. Reconcile provider-level outcomes with the aggregate report. Extend simultaneous chat and job evidence. Keep the HTML budget and responsive suite in the release path. Check operator controls against actual mechanisms. Use [[13 - Feature Traceability]] for legacy scope.
+**Upgrade to 42**. The two regular indexes in schema 41 and the submission index in schema 42 can block writes. Schedule a pause, back up the database and media together, run the candidate `db migrate` and `db check`, then start matching API and worker before web. Follow the [release runbook](../../deploy/RUNBOOK.md). Never commit credentials or live user data.
+
+**Next independent work**. Extend simultaneous chat and job evidence. Keep the HTML budget and responsive suite in the release path. Check operator controls against actual mechanisms. Use [[13 - Feature Traceability]] for legacy scope.
 
 **External work**. Merchant terms, independently verified Stripe test capture and refund, email delivery, authorized social and geocoding clients, approved terms, physical device testing, hosted recovery and explicit legacy disposition remain open. Confirm revocation of the historical credential finding with the account owner.
 

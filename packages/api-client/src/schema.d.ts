@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_responses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/requests/{id}": {
         parameters: {
             query?: never;
@@ -1389,6 +1405,22 @@ export interface paths {
         };
         get: operations["get_config"];
         put: operations["save_config"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/reports/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listing_responses"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2927,6 +2959,56 @@ export interface components {
             /** Format: int64 */
             shared_seats_capacity: number;
         };
+        RequestGroup: {
+            id: string;
+            label: string;
+            oldest_waiting?: null | components["schemas"]["WaitingRequest"];
+            outcomes: components["schemas"]["RequestOutcomes"];
+        };
+        /** @enum {string} */
+        RequestGrouping: "providers" | "listings";
+        RequestOutcomes: {
+            /** Format: int64 */
+            accepted: number;
+            /** Format: int64 */
+            awaiting: number;
+            /** Format: int64 */
+            cancelled: number;
+            /**
+             * Format: int64
+             * @description A non-provider made the first decision, such as an administrator confirming.
+             */
+            decided_elsewhere: number;
+            /** Format: int64 */
+            declined: number;
+            /** Format: int64 */
+            expired: number;
+            /**
+             * Format: int64
+             * @description Elapsed seconds among provider acceptances and declines only.
+             */
+            mean_response_seconds?: number | null;
+            /** Format: int64 */
+            submitted: number;
+        };
+        RequestReport: {
+            as_of: string;
+            from: string;
+            grouping: components["schemas"]["RequestGrouping"];
+            groups: components["schemas"]["RequestGroup"][];
+            /**
+             * Format: int64
+             * @description Number of groups matching the selected filters across all pages.
+             */
+            matches: number;
+            next_after?: string | null;
+            outcomes: components["schemas"]["RequestOutcomes"];
+            to: string;
+        };
+        RequestReportResponse: {
+            data: components["schemas"]["RequestReport"];
+            request_id: string;
+        };
         ResetInput: {
             password: string;
             token: string;
@@ -3369,6 +3451,10 @@ export interface components {
             expires_at: string;
             id: string;
             messages: components["schemas"]["VisitorMessage"][];
+        };
+        WaitingRequest: {
+            booking_id: string;
+            submitted_at: string;
         };
         WebLoginData: {
             csrf_token: string;
@@ -4282,6 +4368,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    provider_responses: {
+        parameters: {
+            query: {
+                /** @description Inclusive timestamp, at most 93 days before the exclusive end. */
+                from: string;
+                to: string;
+                /** @description property, vehicle or tour. Omit for all services. */
+                kind?: string;
+                /** @description Limit the list to groups with an unanswered request. Totals include all groups. */
+                waiting?: boolean;
+                /** @description The next_after value from a previous page in this view. */
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestReportResponse"];
                 };
             };
             401: {
@@ -8684,6 +8823,59 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    listing_responses: {
+        parameters: {
+            query: {
+                /** @description Inclusive timestamp, at most 93 days before the exclusive end. */
+                from: string;
+                to: string;
+                /** @description property, vehicle or tour. Omit for all services. */
+                kind?: string;
+                /** @description Limit the list to groups with an unanswered request. Totals include all groups. */
+                waiting?: boolean;
+                /** @description The next_after value from a previous page in this view. */
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestReportResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

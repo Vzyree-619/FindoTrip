@@ -1554,6 +1554,110 @@
         ]
       }
     },
+    "/api/v1/admin/reports/providers": {
+      "get": {
+        "tags": [
+          "crate::administration::provider_reports"
+        ],
+        "operationId": "provider_responses",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inclusive timestamp, at most 93 days before the exclusive end.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "property, vehicle or tour. Omit for all services.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "waiting",
+            "in": "query",
+            "description": "Limit the list to groups with an unanswered request. Totals include all groups.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The next_after value from a previous page in this view.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/requests/{id}": {
       "get": {
         "tags": [
@@ -7875,6 +7979,110 @@
         ]
       }
     },
+    "/api/v1/provider/reports/requests": {
+      "get": {
+        "tags": [
+          "crate::administration::provider_reports"
+        ],
+        "operationId": "listing_responses",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inclusive timestamp, at most 93 days before the exclusive end.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "property, vehicle or tour. Omit for all services.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "waiting",
+            "in": "query",
+            "description": "Limit the list to groups with an unanswered request. Totals include all groups.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The next_after value from a previous page in this view.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestReportResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/provider/reviews": {
       "get": {
         "tags": [
@@ -13935,6 +14143,154 @@
           }
         }
       },
+      "RequestGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "outcomes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "oldest_waiting": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WaitingRequest"
+              }
+            ]
+          },
+          "outcomes": {
+            "$ref": "#/components/schemas/RequestOutcomes"
+          }
+        }
+      },
+      "RequestGrouping": {
+        "type": "string",
+        "enum": [
+          "providers",
+          "listings"
+        ]
+      },
+      "RequestOutcomes": {
+        "type": "object",
+        "required": [
+          "submitted",
+          "accepted",
+          "declined",
+          "cancelled",
+          "expired",
+          "decided_elsewhere",
+          "awaiting"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awaiting": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "decided_elsewhere": {
+            "type": "integer",
+            "format": "int64",
+            "description": "A non-provider made the first decision, such as an administrator confirming."
+          },
+          "declined": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expired": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mean_response_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Elapsed seconds among provider acceptances and declines only."
+          },
+          "submitted": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "RequestReport": {
+        "type": "object",
+        "required": [
+          "grouping",
+          "from",
+          "to",
+          "as_of",
+          "outcomes",
+          "matches",
+          "groups"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "grouping": {
+            "$ref": "#/components/schemas/RequestGrouping"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestGroup"
+            }
+          },
+          "matches": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of groups matching the selected filters across all pages."
+          },
+          "next_after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcomes": {
+            "$ref": "#/components/schemas/RequestOutcomes"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestReportResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RequestReport"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "ResetInput": {
         "type": "object",
         "required": [
@@ -15741,6 +16097,21 @@
             "items": {
               "$ref": "#/components/schemas/VisitorMessage"
             }
+          }
+        }
+      },
+      "WaitingRequest": {
+        "type": "object",
+        "required": [
+          "booking_id",
+          "submitted_at"
+        ],
+        "properties": {
+          "booking_id": {
+            "type": "string"
+          },
+          "submitted_at": {
+            "type": "string"
           }
         }
       },

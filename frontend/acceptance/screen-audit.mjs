@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { inspectTextSizing } from "./text-sizing.mjs";
 
 // Run against real sessions in the isolated production browser journey.
 // Loading axe from disk avoids a network dependency and ships no auditing code.
@@ -38,6 +39,8 @@ const screens = {
     "/admin/bookings",
     "/admin/bookings/calendar",
     "/admin/reports",
+    "/admin/reports/providers",
+    "/admin/reports/providers?kind=property&waiting=true",
     "/admin/promotions",
     "/listing-review",
     "/admin/settings",
@@ -60,6 +63,8 @@ const screens = {
     "/manage",
     "/providers",
     "/manage/new/tour",
+    "/manage/performance",
+    "/manage/performance?waiting=true",
     "/finance?mine=true",
     "/finance?mine=true&section=payouts",
     "/finance?mine=true&section=disputes",
@@ -135,6 +140,7 @@ export async function checkScreens({
   const failures = [];
   let checked = 0;
   let scanned = 0;
+  let textChecks = 0;
   for (const [role, routes] of Object.entries(screens)) {
     const context = await browser.newContext({
       storageState: sessions[role],
@@ -170,6 +176,12 @@ export async function checkScreens({
             );
             for (const issue of issues) failures.push({ ...test, ...issue });
             if (axe) scanned++;
+            if (process.env.FINDOTRIP_TEXT_LOAD === "1" && width !== 768) {
+              for (const issue of await inspectTextSizing(page, width)) {
+                failures.push({ ...test, ...issue });
+              }
+              textChecks++;
+            }
             checked++;
           } catch (error) {
             failures.push({ ...test, issue: error.message.split("\n")[0] });
@@ -180,6 +192,11 @@ export async function checkScreens({
       await context.close();
     }
   }
-  console.log("Screen checks", { checked, scanned, issues: failures.length });
+  console.log("Screen checks", {
+    checked,
+    scanned,
+    textChecks,
+    issues: failures.length,
+  });
   assert.deepEqual(failures, []);
 }

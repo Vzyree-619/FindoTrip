@@ -4,11 +4,11 @@ Local checks on 30 December 2026 · [[33 - Web Architecture and Delivery]] · [[
 
 ## What was tested
 
-The web baseline was `7b9ab78`. Public delivery and the redesigned workspaces first landed at `e2f60e0`. Traveler pagination, focus and staff error recovery landed at `f911e21` on `revamp`. Backend `384a12d` on `main` includes the companion workspace API, statement and queue changes and schema 41. The deployment target was an isolated local rehearsal.
+The web baseline was `7b9ab78`. Public delivery and the redesigned workspaces first landed at `e2f60e0`. Traveler pagination, focus and staff error recovery landed at `f911e21` on `revamp`. Backend `384a12d` on `main` includes the companion workspace API, statement and queue changes and schema 41. Reporting adds backend `a34b075`, schema 42 and the provider and listing reports. The deployment target was an isolated local rehearsal.
 
 - Used Node 24.18.0, React and React DOM 19.3.1, Vite 6.4.6, Chrome 158.0.8127.88, axe-core 4.14.1 and disposable PostgreSQL 18.7. The website and Rust API ran separately on loopback. The production web tests used the server bundle.
-- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 48 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
-- Passed Rust formatting, locked builds, export comparison, 72 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
+- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 54 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
+- Passed Rust formatting, locked builds, export comparison, 73 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
 - Passed both real-stack development and production journeys. The payment adapter used synthetic events and loopback fixtures. The in-browser journey exercised all three services, offline evidence, provider confirmation, cancellation, refund, completion, reviews, replies and staff moderation. The tests also check unauthenticated reads, unrelated users, CSRF rejection, permissions and private downloads.
 - Regenerated contract types for both web and the shared client. A stale Rust process or copied schema can invalidate these results. Confirm the running schema and rebuild both applications together.
 
@@ -34,9 +34,11 @@ Repeat with a clean build of each revision, fresh browser contexts, identical ph
 
 [Journey](../../frontend/acceptance/browser-personas.mjs) · [Screen matrix](../../frontend/acceptance/screen-audit.mjs) · [Synthetic screenshots](Evidence/Web-2026-12-30/)
 
-The expanded browser journey passed **258 screen checks** across 86 route and role combinations at 320, 768 and 1,366 CSS pixels. It ran **172 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
+The expanded browser journey passed **270 screen checks** across 90 route and role combinations at 320, 768 and 1,366 CSS pixels. It also completed 180 text-spacing and enlargement checks. It ran **180 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
 
-A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The 24 reference captures in the interface guide use 1,380 × 930 and 390 × 845 viewports. No production accounts were used.
+A separate text-sizing pass used 87 page and role combinations and 174 spacing or enlargement checks. The [test](../../frontend/acceptance/text-sizing.mjs) sets extra letter, word, line and paragraph spacing at 320 px, then doubles the original computed font size and line height at 1,366 px. It checks page overflow and selected labels and controls. The sidebar now grows with text, wraps long destinations and keeps the user name within the header. Physical zoom and assistive technology still need human review.
+
+A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The 27 reference captures in the interface guide use 1,380 × 930 and 390 × 845 viewports. No production accounts were used.
 
 | Risk | Evidence | Still to check |
 | --- | --- | --- |
@@ -44,6 +46,15 @@ A separate populated fixture passed 255 screen checks and 170 scans, including t
 | Focus and navigation | Escape returns focus from the compact menu. Skip bypasses the rail. Account → Workspace → Bookings retains one document. Preferences takes focus and Tab enters its first control. Repeated Older links focus the review section. | Large zoom, voice control, hardware keyboards and long translated strings. |
 | Long traveler history | With 174 bookings the review editor count fell from 89 to 9. HTML fell from 174,162 to 47,030 bytes. DOM nodes fell from 3,449 to 690. Height at 390 px fell from 8,199 to 3,863 px. Four pages exposed 24 different visits and kept the written list unchanged. | Repeat on production-like history distributions and monitor database latency. |
 | Unavailable and denied states | Both server modes exercise backend outages, session separation and recovery. Staff overview returns 401, 403 or 422 for the relevant failure. A duplicate period and malformed private links receive recovery paths. | Hosted proxy errors, dropped cellular connections and expired external sessions. |
+
+## Request reports and roles
+
+[Staff screen](Evidence/Web-2026-12-30/provider-responses.png) · [Listing screen](Evidence/Web-2026-12-30/listing-performance.png) · [Phone](Evidence/Web-2026-12-30/listing-performance-phone.png) · [API fixture](https://github.com/Vzyree-619/findotrip-backend/blob/main/tests/inventory/request_reports.rs) · [HTTP and browser tests](../../frontend/acceptance/request-reports.mjs)
+
+- The isolated database fixture submitted 22 requests across 15 providers. Two acceptances and one decline at 5, 15 and 100 seconds yielded a 40-second average. One cancellation, one expiry, one staff decision and 16 waiting submissions complete the cohort. Repeat events, equal timestamps, pre-submission events and exclusive boundaries are explicit cases. The platform aggregate matched. One provider saw eight submissions and a 10-second average. Giving that account staff permissions left the personal report unchanged.
+- The staff view returned pages of 12 and three. A second query limited the rows to 14 providers with outstanding requests. After the boundary provider responded, the same cursor still led to the correct last two providers. This checks the current snapshot without pinning an old copy of each page.
+- A separate populated screen fixture used 413 requests across 15 providers. Chrome at 1,380 and 320 pixels verified 12 and three disjoint groups, the correct names in both page exports and eight waiting groups. At 768 and 390 pixels the provider saw three listings and could open the correct vehicle request. The exports omitted booking references and contact columns. The dates and waiting filter survived a service change.
+- A past utilization fixture had moved the confirmation back to 2020 while leaving submission in the current period. That synthetic request correctly appeared unanswered. The test now places the hold, submission and decision in chronological order. No persisted user records were edited.
 
 ## Database and request workloads
 
@@ -56,7 +67,10 @@ These budgets were defined in the acceptance runner before measuring. Times incl
 | 24 competing vehicle requests, one hold | p95 69.2 ms | 2,000 ms |
 | 24 competing tour requests, four holds | p95 75.6 ms | 2,000 ms |
 | 24 member streams on two replicas for one conversation | p95 1,997.9 ms | 4,000 ms |
+| 24 member streams on two replicas across six conversations | p95 1,943.4 ms | 4,000 ms |
 | 30 announcements, 15,000 eligible deliveries, two workers | 15,236.7 ms | 25,000 ms |
+
+The [chat workload](../../frontend/acceptance/chat-load.mjs) uses cancelled and completed bookings for each service. Both replicas accepted both members in every conversation. Twenty-four unrelated provider reads were rejected. Each conversation's four streams carried only the refetch signal and the committed event ID. Idempotent retries preserved the event cursor and a single message. The timing excludes the subsequent history request.
 
 [Raw overview timings](Evidence/Web-2026-12-30/overview-41.json) · [PostgreSQL exercise](https://github.com/Vzyree-619/findotrip-backend/blob/384a12d/scripts/measure-overview.sh)
 
@@ -69,7 +83,18 @@ The overview exercise creates temporary tables containing 105,120 bookings from 
 | Five recent holds, custom | 0.050 | 0.047 | 0.043 |
 | Five recent holds, generic | 0.058 | 0.110 | 0.060 |
 
-The two ordinary index builds in schema 41 require a planned write pause. The local database archive rehearsal verified rollback on restore collision, archive access controls, restored records, identity sequence, schema check, API readiness, careers display and one broadcast delivery across two worker restarts. Media, hosted topology and gateway reconciliation require separate evidence.
+[Submission query timings](Evidence/Web-2026-12-30/requests-42.json) use the same 105,120-booking shape, including 79,570 submissions. Two separate local runs compare schema 41 with schema 42. For each combination the table shows the median of five executions after one warm-up. The second run overlapped other build and test work. The fixture uses temporary bookings and events and a small lookup directory. These numbers measure SQL execution only. They do not predict end-to-end latency or production averages.
+
+| Scope and plan | 7 days, ms before → after | 28 days, ms before → after | 90 days, ms before → after |
+| --- | ---: | ---: | ---: |
+| Staff, custom | 54.689 → 10.767 | 63.210 → 32.433 | 170.079 → 73.087 |
+| Staff, generic | 57.512 → 9.911 | 72.816 → 27.734 | 145.815 → 87.295 |
+| One provider, custom | 0.997 → 0.599 | 1.126 → 1.121 | 0.461 → 1.967 |
+| One provider, generic | 46.174 → 1.025 | 45.884 → 2.362 | 56.325 → 5.915 |
+
+The original generic plan read every booking. The partial index bounds the scan by submission time. The custom 90-day single-provider median increased by 1.506 ms in this run. Check actual staging traffic and plan selection before adding more indexes. A separate trial on this sample used roughly 1.7 MiB for the partial date index.
+
+The two ordinary index builds in schema 41 and the additional submission index in schema 42 require a planned write pause. A 41 to 42 rehearsal retained 174 bookings, 270 events, three users, three reviews and seven ledger transfers in each of two isolated databases. Repeating migration preserved the counts. Each mismatched binary rejected the other schema. All three indexes were ready and valid. The local database archive rehearsal verified rollback on restore collision, archive access controls, restored records, identity sequence, schema check, API readiness, careers display and one broadcast delivery across two worker restarts. Media, hosted topology and gateway reconciliation require separate evidence.
 
 
 ## Reproducing the local checks
@@ -109,7 +134,7 @@ npm test
 npm run build
 npm run test:proxy
 npm audit --audit-level=high
-FINDOTRIP_HYDRATION_LOAD=1 npm run test:identity
+FINDOTRIP_HYDRATION_LOAD=1 FINDOTRIP_TEXT_LOAD=1 npm run test:identity
 unset AXE_CORE_PATH
 FINDOTRIP_INVENTORY_LOAD=1 FINDOTRIP_CATALOG_LOAD=1 FINDOTRIP_CHAT_LOAD=1 FINDOTRIP_WORKER_LOAD=1 npm run test:identity
 ```
@@ -118,7 +143,7 @@ For a faster screen-only pass within the browser journey use `FINDOTRIP_SCREENS_
 
 ## Release image rehearsal
 
-The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
+The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed at schema 41. The new report build used web image `d6c96da0c5a2` and backend image `918e6add560c` on schema 42. Both pairs passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
 
 ## What local evidence cannot establish
 

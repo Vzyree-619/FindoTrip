@@ -4,7 +4,7 @@ The website uses React Router 7 framework mode, React 19, TypeScript and server 
 
 ## Run locally
 
-Use Node 24 and run the commands below in `frontend/`. Keep the sibling `../packages/api-client` directory. Install PostgreSQL 18 and follow the backend README to migrate the database, start the API and start the worker. The current release uses schema **41**.
+Use Node 24 and run the commands below in `frontend/`. Keep the sibling `../packages/api-client` directory. Install PostgreSQL 18 and follow the backend README to migrate the database, start the API and start the worker. The current release uses schema **42**.
 
 ```sh
 npm ci
@@ -70,8 +70,8 @@ Unit tests cover the shared transport, response shapes, dates, navigation, crede
 npm run test:identity
 ```
 
-This command creates fresh databases and media directories and starts the real API and both web modes on temporary loopback ports. It exercises accounts, role separation, listings, inventory, stays, rentals, tours, support, reviews, finance, exports and recovery. Set `PLAYWRIGHT_MODULE` to a local Playwright entry module and `CHROME_BIN` to an installed Chrome executable to include the production browser journeys. Enable `FINDOTRIP_HYDRATION_LOAD=1` for repeated early keyboard input. The independent `FINDOTRIP_CATALOG_LOAD`, `FINDOTRIP_INVENTORY_LOAD`, `FINDOTRIP_CHAT_LOAD` and `FINDOTRIP_WORKER_LOAD` switches accept `1` for extra local workload checks.
+This command creates fresh databases and media directories and starts the real API and both web modes on temporary loopback ports. It exercises accounts, role separation, listings, inventory, stays, rentals, tours, support, reviews, finance, exports and recovery. Set `PLAYWRIGHT_MODULE` to a local Playwright entry module and `CHROME_BIN` to an installed Chrome executable to include the production browser journeys. Enable `FINDOTRIP_HYDRATION_LOAD=1` for repeated early keyboard input. The independent `FINDOTRIP_CATALOG_LOAD`, `FINDOTRIP_INVENTORY_LOAD`, `FINDOTRIP_CHAT_LOAD` and `FINDOTRIP_WORKER_LOAD` switches accept `1` for extra local workload checks. The chat check uses 24 simultaneous listeners on two API instances. With Chrome enabled it repeats the measurement across six real conversations, checks each notification against PostgreSQL and checks that providers cannot read another provider's conversation.
 
-Set `FINDOTRIP_SCREENS_LOAD=1` with the browser settings for the responsive screen audit. Set `AXE_CORE_PATH` to a local axe-core `axe.min.js` to include both the screen audit and automated accessibility scans. It checks the title, main landmark, heading, private metadata and page width at 320, 768 and 1366 CSS pixels. The smallest and largest sizes also run axe with WCAG A/AA and best-practice rules. Inspect forms and real assistive technology separately.
+Set `FINDOTRIP_SCREENS_LOAD=1` with the browser settings for the responsive screen audit. Set `AXE_CORE_PATH` to a local axe-core `axe.min.js` to include both the screen audit and automated accessibility scans. It checks the title, main landmark, heading, private metadata and page width at 320, 768 and 1366 CSS pixels. The smallest and largest sizes also run axe with WCAG A/AA and best-practice rules. Enable `FINDOTRIP_TEXT_LOAD=1` to add increased spacing at 320px and twice the computed text size at 1366px. The checks look for page overflow and clipped controls, headings and definition lists. Inspect forms and real assistive technology separately.
 
 For a repeatable browser comparison, set `WEB_PUBLIC_ORIGIN` to a running local production preview and run `npm run test:performance` with the same Playwright and Chrome settings. Compare builds with identical listings and photos. See [web verification](../docs/FindoTrip%20Context%20Vault/35%20-%20Web%20Verification.md) for the methods and remaining release checks. Local results do not establish hosted performance, live gateway operation or native device compatibility.

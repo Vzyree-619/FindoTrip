@@ -1,6 +1,7 @@
 .desk {
   display: grid;
-  grid-template-columns: 242px minmax(0, 1fr);
+  /* Give the destination names room to grow with text-only zoom. */
+  grid-template-columns: clamp(242px, 16em, 27vw) minmax(0, 1fr);
   min-height: 100svh;
   background: light-dark(#f4f7f5, #101b19);
   --rail: #103a34;
@@ -10,6 +11,7 @@
 .mobile-rail {
   background: var(--rail);
   color: var(--rail-ink);
+  overflow-wrap: anywhere;
   --focus: #ffbb87;
   --paper: var(--rail);
   scrollbar-color: #66857d transparent;
@@ -25,6 +27,7 @@
 .rail .brand,
 .mobile-rail .brand {
   color: #fff;
+  white-space: normal;
   padding: 0 25px;
   min-height: 74px;
   border-bottom: 1px solid #ffffff17;
@@ -134,8 +137,9 @@
 .desk-user [data-initials] {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: max(36px, 2.35em);
+  aspect-ratio: 1;
+  flex-shrink: 0;
   border-radius: 50%;
   background: light-dark(#f6e2c8, #60391e);
   color: light-dark(#824019, #fcd3b1);
@@ -146,10 +150,8 @@
   content: attr(data-initials);
 }
 .desk-user bdi {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 160px;
+  overflow-wrap: anywhere;
+  max-width: min(11.5em, 18vw);
 }
 .area-picker {
   position: relative;
@@ -492,7 +494,7 @@
 }
 @media (max-width: 1100px) {
   .desk {
-    grid-template-columns: 212px minmax(0, 1fr);
+    grid-template-columns: clamp(212px, 14em, 28vw) minmax(0, 1fr);
   }
   .rail-group {
     padding-inline: 8px;

@@ -51,6 +51,12 @@ export default [
   // Downloads carry their own content types and access checks.
   route("bookings/:id/calendar.ics", "routes/booking-calendar-export.ts"),
   route("workspace/export", "routes/workspace-export.ts"),
+  route("admin/reports/providers/export", "routes/request-report-export.ts", {
+    id: "provider-responses-export",
+  }),
+  route("manage/performance/export", "routes/request-report-export.ts", {
+    id: "listing-responses-export",
+  }),
   route("admin/reports/export", "routes/admin-report-export.ts"),
   route("admin/audit/export", "routes/admin-audit-export.ts"),
 
@@ -109,6 +115,12 @@ export default [
     route("admin/promotions", "routes/admin-promotions.tsx"),
     route("admin/inquiries", "routes/inquiries.tsx", { id: "admin-inquiries" }),
     route("admin/chat-reports", "routes/chat-reports.tsx"),
+    route("admin/reports/providers", "routes/request-report.tsx", {
+      id: "provider-responses",
+    }),
+    route("manage/performance", "routes/request-report.tsx", {
+      id: "listing-responses",
+    }),
     route("admin/reports", "routes/admin-reports.tsx"),
     route("admin/audit", "routes/admin-audit.tsx"),
     route("admin/requests", "routes/admin-request-diagnostics.tsx"),

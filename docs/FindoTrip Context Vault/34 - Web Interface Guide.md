@@ -64,6 +64,26 @@ The administration rail groups **Marketplace**, **Support** and **Platform**. It
 
 Use `/bookings/:id/payment` for a single booking. A traveler can submit an offline reference where allowed. The provider verifies the receipt through the booking action. A gateway return alone cannot mark a charge paid. Read the server state again before taking another action. Call out pending or failed reconciliation. Live payment processing and merchant policy remain launch gates.
 
+## Provider responses and listing performance
+
+![Staff can compare response outcomes and follow up on unanswered requests](Evidence/Web-2026-12-30/provider-responses.png)
+
+[Provider desktop](Evidence/Web-2026-12-30/listing-performance.png) · [Provider phone](Evidence/Web-2026-12-30/listing-performance-phone.png) · [Web route](../../frontend/app/routes/request-report.tsx) · [API definitions](https://github.com/Vzyree-619/findotrip-backend/blob/main/docs/administration-contract.md)
+
+| User and entry | What the list contains | Follow-up |
+| --- | --- | --- |
+| Staff · Reports → View by provider · `/admin/reports/providers` | One row per provider with submissions in the period. The link from platform reports carries the dates. | The name opens the account. **Platform reports** returns to the same dates. |
+| Approved provider · Performance · `/manage/performance` | One row per listing with submissions to that provider. A provider with staff privileges sees their own listings here. | The title opens the editor. **Current requests** opens live provider bookings. |
+
+1. Set **Start date**, **End date (exclusive)** and **Service**. **Run report** starts again on the first page. A new visit includes today and the preceding 29 days in Pakistan. The start is inclusive. The end date is the first day outside the period. Choose 1 to 93 days. The update time is the latest instant considered, even if the chosen end is in the future.
+2. Read the six labeled counts alongside the colored strip. A submission belongs to one outcome. Its first confirmation, rejection, cancellation or expiry before the cutoff determines the outcome. A later cancellation leaves an earlier provider acceptance intact. **Other decision** includes a staff confirmation. **Awaiting decision** means no such event had been recorded by the cutoff.
+3. **Response rate** counts provider acceptances plus declines as a share of all submissions. **Mean time to decision** averages the elapsed time for those provider responses. The overall value comes from individual requests. No decisions is different from a decision taking zero seconds.
+4. Select **With requests waiting** to narrow the list. The totals stay visible for the full period and service. Run report keeps this choice. Open **Outcome details** to see the earliest waiting time and other dispositions. **Open oldest** takes you to the booking in your current workspace. Read the live booking before acting. An unanswered request in a historical window may have since been decided.
+5. Up to 12 groups appear in stable ID order. The next and first-page links move focus to the results. The matching count includes later pages. Changing the filter starts on the first page. If work has moved since the last visit, the next page can be empty. Use **First page** to refresh.
+6. **Export this page** uses the corresponding `/export` route. The CSV contains the displayed group IDs, names, period, service, filter, read time, counts and mean seconds, without traveler details or booking references. It runs a fresh query. Check the timestamp when reconciling. A blank mean means no sample. The export link is hidden when there are no rows.
+
+Invalid dates or repeated filters offer **Reset filters**. Failed reads offer **Retry**. Signed-out visitors see **Sign in**. A signed-in user without the relevant role can return to their workspace. The web pages and downloads are private. The API authorizes each request independently.
+
 ## Traveler workspace
 
 ![Next trips with dates and vouchers, saved places and two review lists](Evidence/Web-2026-12-30/traveler.png)
@@ -100,6 +120,8 @@ Use `/bookings/:id/payment` for a single booking. A traveler can submit an offli
 5. `/bookings?provider=true` shows provider work. Follow an item to review dates, accept or reject, verify offline evidence where offered and record completion or no-show as appropriate. `view=provider` and `view=admin` preserve the task's navigation on detail and payment links. The server derives permissions from the session and the booking.
 6. `/manage/reviews` starts with Awaiting reply. Answered and All visible show reviews on this provider's services. Read the scores and the comment together. Avoid contact and booking details in public replies. The provider queue has no moderation evidence.
 7. `/finance?mine=true` is the provider statement. Match a payable change to its booking or payout. A reservation moves funds out of available payable. Re-read balances after payout failure or an authorized adjustment. Messages and support use the same personal session as the traveler workspace.
+
+8. [Performance](Evidence/Web-2026-12-30/listing-performance.png) shows submission outcomes by listing. Use [[34 - Web Interface Guide#Provider responses and listing performance]] to interpret the period and follow up on a request.
 
 ## Public discovery
 

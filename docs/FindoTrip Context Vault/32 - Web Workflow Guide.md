@@ -20,6 +20,8 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 4. Start at the requests on `/manage` or open `/bookings?provider=true` to review and decide bookings. Use `/manage/reviews` to reply to guests on your own listings.
 5. Use `/finance?mine=true` for your statement, payouts and disputes. Offline receipts go directly to you and are excluded from the platform ledger.
 
+- `/manage/performance` shows your submitted requests by listing. Filter by dates and service, choose **With requests waiting** and use **Open oldest**. Confirm that the booking still needs a response. The export includes only the visible page.
+
 ## Staff
 
 - Start at `/admin/overview`. Choose a 7, 28 or 90 day view, read the update time and follow a queue link. Daily figures gives the exact values behind the graph. Queue counts always span all dates.
@@ -32,7 +34,7 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 - `/staff/tickets` and `/staff/support` handle tickets and visitor conversations. Ticket notes stay within the staff workflow. Filter tickets by status, priority and category; staff can also choose Assigned to me or Unassigned. Older tickets preserves the selected filters.
 - `/admin/inquiries` filters submitted inquiries by status and category. Close or reopen a record there and use its audit link to inspect the actor and outcome. The public contact form also handles feedback, partnerships and site issues. Immediate danger requires local emergency services.
 - `/staff/broadcasts` schedules announcements. `/announcements` lets recipients review their announcements and preferences.
-- `/admin/careers` manages public job postings. `/admin/reports` shows dated aggregates and the CSV export.
+- `/admin/careers` manages public job postings. `/admin/reports` shows dated aggregates and the CSV export. Choose **View by provider** to compare outcomes. The waiting filter narrows the provider rows while keeping the full-period totals. See [[34 - Web Interface Guide#Provider responses and listing performance]].
 
 ## Connection and delivery problems
 

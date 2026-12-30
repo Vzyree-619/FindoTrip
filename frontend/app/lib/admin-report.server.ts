@@ -1,33 +1,27 @@
 import { ApiResponseError } from "./api-client";
 import { serverClient } from "./client.server";
 
-const pakistanDay = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Karachi",
-});
-function isDay(day: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-  const date = new Date(`${day}T00:00:00Z`);
-  return (
-    Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day
-  );
-}
+import { reportWindow } from "./report-window";
 
 export async function readAdminReport(request: Request) {
   const q = new URL(request.url).searchParams;
-  const now = Date.now();
-  const from = q.get("from") ?? pakistanDay.format(now - 29 * 86400000);
-  const to = q.get("to") ?? pakistanDay.format(now + 86400000);
+  const { from, to, start, end, error } = reportWindow(q);
   const target = q.get("reply_target_hours") ?? "24";
-  if (!isDay(from) || !isDay(to))
+  if (error)
     return {
       from,
       to,
       target,
       report: null,
-      error: "Choose valid report dates.",
+      error,
       status: 422,
     };
-  if (!/^\d{1,3}$/.test(target) || Number(target) < 1 || Number(target) > 168)
+  if (
+    q.getAll("reply_target_hours").length > 1 ||
+    !/^\d{1,3}$/.test(target) ||
+    Number(target) < 1 ||
+    Number(target) > 168
+  )
     return {
       from,
       to,
@@ -38,13 +32,7 @@ export async function readAdminReport(request: Request) {
     };
   try {
     const client = serverClient(request);
-    const report = (
-      await client.adminReport(
-        `${from}T00:00:00+05:00`,
-        `${to}T00:00:00+05:00`,
-        Number(target),
-      )
-    ).data;
+    const report = (await client.adminReport(start, end, Number(target))).data;
     return { from, to, target, report, error: null, status: 200 };
   } catch (error) {
     const status =

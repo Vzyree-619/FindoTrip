@@ -12,6 +12,12 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApiClient } from "../../packages/api-client/src/index.ts";
+import {
+  checkChatBudget,
+  checkConversationLoad,
+  listenForChanges,
+} from "./chat-load.mjs";
+import { checkRequestReports } from "./request-reports.mjs";
 import { checkBrowserPersonas } from "./browser-personas.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const backend =
@@ -2110,39 +2116,12 @@ for (const mode of ["development", "production"]) {
           AbortSignal.timeout(12_000),
         ]);
         const streamPath = `/api/v1/conversations/${chatId}/events`;
-        const subscribe = async (index) => {
-          const server = index % 2 === 0 ? apiOrigin : replicaOrigin;
-          const response = await fetch(server + streamPath, {
-            headers: { Cookie: index % 4 < 2 ? guestCookies : cookies },
-            signal: loadSignal,
-          });
-          assert.equal(response.status, 200);
-          assert.match(
-            response.headers.get("content-type"),
-            /^text\/event-stream/,
+        const subscribe = (index) =>
+          listenForChanges(
+            (index % 2 === 0 ? apiOrigin : replicaOrigin) + streamPath,
+            index % 4 < 2 ? guestCookies : cookies,
+            loadSignal,
           );
-          const reader = response.body
-            .pipeThrough(new TextDecoderStream())
-            .getReader();
-          let buffered = "";
-          const next = async () => {
-            let delimiter;
-            while ((delimiter = buffered.indexOf("\n\n")) < 0) {
-              const chunk = await reader.read();
-              assert.equal(chunk.done, false);
-              buffered += chunk.value;
-              assert(buffered.length < 4096);
-            }
-            const event = buffered.slice(0, delimiter);
-            buffered = buffered.slice(delimiter + 2);
-            assert.match(event, /^event: changed$/m);
-            assert.match(event, /^data: refetch$/m);
-            return event.match(/^id: (.+)$/m)?.[1];
-          };
-          const initial = await next();
-          assert(initial);
-          return { initial, next };
-        };
         try {
           assert.match(
             new TextDecoder().decode((await replicaReader.read()).value),
@@ -2173,24 +2152,13 @@ for (const mode of ["development", "production"]) {
           const sentAt = performance.now();
           const first = await guest.chatCommand(chatId, draft);
           if (loadStreams) {
-            const delays = (
-              await Promise.all(
-                listeners.map(async ({ initial, next }) => {
-                  const updated = await next();
-                  assert(updated);
-                  assert.notEqual(updated, initial);
-                  return performance.now() - sentAt;
-                }),
-              )
-            ).toSorted((a, b) => a - b);
-            const p95 = delays[Math.ceil(delays.length * 0.95) - 1];
-            console.log(
-              `Chat stream load: ${delays.length} listeners, p95 ${p95.toFixed(1)} ms`,
+            const delays = await Promise.all(
+              listeners.map(async ({ initial, next }) => {
+                assert.notEqual(await next(), initial);
+                return performance.now() - sentAt;
+              }),
             );
-            assert(
-              p95 <= 4000,
-              `Chat invalidation p95 ${p95.toFixed(1)} ms exceeds 4,000 ms`,
-            );
+            checkChatBudget(delays, 1);
           }
           const replay = await guest.chatCommand(chatId, draft);
           assert.equal(first.data.id, replay.data.id);
@@ -3453,6 +3421,19 @@ for (const mode of ["development", "production"]) {
           Number.isInteger(report.provider_response.mean_response_seconds),
         );
         assert(report.provider_response.mean_response_seconds >= 0);
+        await checkRequestReports({
+          origin: webOrigin,
+          admin,
+          provider: native,
+          traveler: guest,
+          adminCookies,
+          providerCookies: cookies,
+          travelerCookies: guestCookies,
+          from: reportStart,
+          to: reportEnd,
+          listingId,
+          summary: report.provider_response,
+        });
         assert(report.support.opened >= 1 && report.support.replied >= 1);
         assert(report.support.mean_first_reply_seconds >= 0);
         execFileSync(
@@ -3563,12 +3544,18 @@ for (const mode of ["development", "production"]) {
         outbox(`
           UPDATE application_metadata SET value='2020-01-01T00:00:00Z'
           WHERE key='inventory_capacity_history_start';
-          UPDATE bookings SET service_start='2020-01-02T12:00:00Z',
+          -- Keep the hold and submission before the historical confirmation.
+          -- A current submission paired with a 2020 decision looks unanswered.
+          UPDATE bookings SET created_at='2020-01-02T09:50:00Z',
+            hold_expires_at='2020-01-02T10:05:00Z',
+            submitted_at='2020-01-02T09:52:00Z',service_start='2020-01-02T12:00:00Z',
             service_end='2020-01-02T14:00:00Z' WHERE id='${bookingId}';
           UPDATE booking_events SET created_at=CASE status
+            WHEN 'held' THEN '2020-01-02T09:50:00Z'::timestamptz
+            WHEN 'requested' THEN '2020-01-02T09:52:00Z'::timestamptz
             WHEN 'confirmed' THEN '2020-01-02T10:00:00Z'::timestamptz
             ELSE '2020-01-02T13:00:00Z'::timestamptz END
-          WHERE booking_id='${bookingId}' AND status IN ('confirmed','cancelled');
+          WHERE booking_id='${bookingId}' AND status IN ('held','requested','confirmed','cancelled');
           INSERT INTO inventory_capacity_history(resource_id,room_day,service_at,sellable_capacity,recorded_at)
           VALUES
             ('${departureId}',NULL,'2020-01-02T12:00:00Z',8,'2020-01-01T01:00:00Z'),
@@ -4026,6 +4013,22 @@ for (const mode of ["development", "production"]) {
             applicants,
             tour: { listingId, ...input },
             measureInventory: inventoryLoad ? measureInventory : undefined,
+            measureChats: loadStreams
+              ? (bookings, customerPage) =>
+                  checkConversationLoad({
+                    bookings,
+                    customerPage,
+                    traveler: guest,
+                    origins: [apiOrigin, replicaOrigin],
+                    recordedCursor: (chat) => {
+                      assert.match(chat, /^[0-9a-f-]{36}$/);
+                      return sql(
+                        `SELECT max(id)::text FROM conversation_events WHERE conversation_id='${chat}'`,
+                        name,
+                      );
+                    },
+                  })
+              : undefined,
             reconcileOffline: (id, total, evidence) => {
               assert.match(id, /^[0-9a-f-]{36}$/);
               const record = JSON.parse(

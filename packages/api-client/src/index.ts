@@ -62,6 +62,7 @@ import {
   isAdminReport,
   isPlatformSettings,
 } from "./validation/administration.ts";
+import { isRequestReport } from "./validation/request-report.ts";
 type Schemas = components["schemas"];
 type Fetch = typeof globalThis.fetch;
 
@@ -498,6 +499,33 @@ export function createApiClient(options: {
       ),
     adminOperations: () =>
       request("/api/v1/admin/operations", isAdminOperations),
+    requestReport: (
+      grouping: Schemas["RequestGrouping"],
+      filters: {
+        from: string;
+        to: string;
+        kind?: "property" | "vehicle" | "tour";
+        waiting?: boolean;
+        after?: string;
+      },
+    ) => {
+      const path =
+        grouping === "providers"
+          ? "/api/v1/admin/reports/providers"
+          : "/api/v1/provider/reports/requests";
+      const params = new URLSearchParams({
+        from: filters.from,
+        to: filters.to,
+      });
+      if (filters.kind) params.set("kind", filters.kind);
+      if (filters.waiting) params.set("waiting", "true");
+      if (filters.after) params.set("after", filters.after);
+      return request(
+        path + "?" + params,
+        (value): value is Schemas["RequestReportResponse"] =>
+          isRequestReport(value, grouping, filters),
+      );
+    },
     adminReport: (from: string, to: string, replyTargetHours = 24) =>
       request(
         `/api/v1/admin/reports?${new URLSearchParams({ from, to, reply_target_hours: String(replyTargetHours) })}`,

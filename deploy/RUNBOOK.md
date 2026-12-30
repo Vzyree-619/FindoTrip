@@ -25,12 +25,12 @@ Retain references to secrets in the release system. Keep values, cookie headers,
 
 ## Migrate and verify
 
-Schema 41 adds two ordinary indexes on bookings and booking events. Both can block writes. Test the lock window with representative data. A booking-hold pause alone leaves other writers active.
+Schema 41 adds two ordinary indexes on bookings and booking events. Schema 42 adds the partial index on booking submission time. All three can block writes. An upgrade from 41 creates only the last index. Test the lock window with representative data. A booking-hold pause alone leaves other writers active.
 
 1. Drain sessions and active uploads, then stop API and worker writes. Allow existing streams to end. The local stop budgets are 150 seconds for API, 30 for worker and 15 for web. Recheck outstanding payment callbacks and due jobs.
 2. Follow [database recovery](https://github.com/Vzyree-619/findotrip-backend/blob/main/docs/database-recovery.md). Take a consistent database archive and corresponding media snapshot. Restore into a fresh private database and read a representative protected image before proceeding.
-3. Run the candidate backend image once with command `db migrate`, then run `db check`. Verify schema, both valid indexes, application grants and sampled row counts. On failure keep traffic closed and preserve migration logs.
-4. Start the matching API, worker and then web. The API must support all new response fields consumed by web. Keep the matching artifacts and older recovery point available through verification.
+3. Run the candidate backend image once with command `db migrate`, then run `db check`. Verify schema 42, three ready and valid indexes, application grants and sampled row counts. On failure keep traffic closed and preserve migration logs.
+4. Start the matching API, worker and then web. The API must support all new response fields consumed by web. Keep the matching artifacts and older recovery point available through verification. Open the platform report, provider breakdown and an approved provider’s personal report with separate test accounts. Check a filtered export and the denied paths before opening traffic.
 5. Use the public hostname and internal service endpoints from their intended networks. The readiness payload must report `ready` and the candidate schema. The status path is `/status`. The machine endpoints are `/api/v1/health/live` and `/api/v1/health/ready`.
 6. Confirm authenticated access, email verification, logout and rejection of the old session, including after a restart. Check that anonymous visitors cannot retrieve a private booking, voucher, payment record, export or attachment. Inspect private cache headers and public metadata through the actual edge.
 7. Run a controlled trip for each service in staging. Verify price, allocation, receipt, cancellation or completion, a provider action and the staff queue. Confirm the affected dates and ledger entries. Check a real test-gateway charge and refund independently with the merchant. Do not use live payment instruments in the rehearsal.

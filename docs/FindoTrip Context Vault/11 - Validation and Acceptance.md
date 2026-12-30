@@ -199,7 +199,17 @@ Twenty-four streams split across two API replicas subscribe as the traveler or
 provider of one conversation. A real message must change every subscriber's
 cursor with p95 at or below 4,000 ms. An unrelated administrator must receive
 404 from both replicas. The latency budget allows for the two-second polling
-interval. Multi-conversation and hosted loads remain open.
+interval.
+
+With Chrome configured, repeat this test across six independent booking
+conversations, using a cancelled and completed booking for each service. Two
+API processes must each accept a traveler and the correct provider in each
+conversation, for 24 streams total. Both processes must deny every unrelated
+provider. Send to all six concurrently and apply the same 4,000 ms p95 limit.
+Each of the four listeners for a conversation must see its exact database
+event ID. Verify that the provider can fetch the correct message and that a
+retry creates no second copy. Keep session values and message contents out
+of the timing log. Hosted traffic remains a separate exercise.
 
 ## Local announcement worker target
 

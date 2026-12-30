@@ -2,7 +2,7 @@
 
 ## Verified stack · 30 December 2026
 
-The [rehearsal](../../deploy/README.md) and [on-call instructions](../../deploy/RUNBOOK.md) are current. Web `f911e21` and Rust `384a12d` passed an isolated Linux Compose test on PostgreSQL 18.6 with schema 41 and Caddy 2.11.7. The web image used Node 24.18.0 and React 19.3.1 under UID 1000. The Rust image ran as UID 10001. An online Cargo build stalled at registry fetch. The successful run copied only lockfile-matched crate archives and the public index into a disposable, network-disabled build stage with Rust 1.99.1. The release command and final runtime stage were unchanged.
+The [rehearsal](../../deploy/README.md) and [on-call instructions](../../deploy/RUNBOOK.md) are current. The web reporting build and Rust `a34b075` passed an isolated Linux Compose test on PostgreSQL 18.6 with schema 42 and Caddy 2.11.7. The earlier web `f911e21` and Rust `384a12d` pair passed at schema 41. The web image used Node 24.18.0 and React 19.3.1 under UID 1000. The Rust image ran as UID 10001. An online Cargo build stalled at registry fetch. The successful run copied only lockfile-matched crate archives and the public index into a disposable, network-disabled build stage with Rust 1.99.1. The release command and final runtime stage were unchanged.
 
 The startup probes wait for readiness, which can briefly return 502 while the upstream starts or restarts. The test verified the HTTPS origin, catalog, compressed stylesheet contents, private HTML with and without a session, captured verification mail, Secure and HttpOnly session behavior, twelve fresh worker jobs and another set after restart. The pre-restart session survived. Invalid CSRF could not log out the account. After valid logout the saved session failed authentication. The test removed its disposable stack and volumes.
 
@@ -18,7 +18,7 @@ Native verification used Caddy 2.11.7 with the exact rehearsal Caddyfile, a clea
 
 The pinned images and Compose rehearsal passed locally on Linux with schema 40. The migration, API, worker, web and Caddy containers started, and the smoke script verified trusted HTTPS, registration, captured verification, Secure cookies, twelve fresh worker jobs, restart recovery, CSRF rejection and logout revocation. Backend runtime commands and writable media passed as UID 10001, and the web image runs as UID 1000. Remote CI remains unverified. Hosted staging still needs real certificates, storage, provider credentials, and outbound reconciliation. See [[30 - Mail Delivery and Recovery]] and [[22 - Phase 7 Finance Report]].
 
-After building both images, pass the schema version declared by the backend checkout to the smoke script. The current schema uses `bash deploy/smoke-rehearsal.sh 41`. It verifies trusted HTTPS, API readiness, catalog rendering, and fresh worker results. The local Docker execution passed, including teardown.
+After building both images, pass the schema version declared by the backend checkout to the smoke script. The current schema uses `bash deploy/smoke-rehearsal.sh 42`. It verifies trusted HTTPS, API readiness, catalog rendering, and fresh worker results. The local Docker execution passed, including teardown.
 
 The Compose smoke script now includes registration, captured email verification, login cookie attributes, and an authenticated API request. The local harness passed and rejected a session cookie missing Secure while still tearing down the test project.
 

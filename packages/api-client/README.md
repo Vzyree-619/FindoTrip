@@ -13,6 +13,8 @@ const status = await api.live();
 
 Use the client for health, identity, enrollment, listings, inventory, bookings, finance, traveler, moderation and staff operations. The transport lives in `src/index.ts`. Runtime checks live under `src/validation/` in common, identity, marketplace, workspace and administration modules. A generated type describes a payload at compile time. A validator checks the JSON that actually arrived. Web SSR can pass an explicit cookie instead. Selecting cookie and bearer transports together is rejected; native bearer requests omit ambient cookies.
 
+Use `requestReport("listings", filters)` for a provider’s own listings and `requestReport("providers", filters)` for staff comparisons. Supply offset-bearing `from` and `to` instants and optional `kind`, `waiting` and `after` values. Pass `next_after` unchanged to continue the same query. The server selects the account scope. The client verifies the grouping, period, visible fields, totals and oldest waiting references before rendering.
+
 Token acquisition/refresh/revocation belongs to the auth layer. Never embed a client secret or save refresh tokens in AsyncStorage. A future native app should use the platform's secure credential storage. The package never persists or logs credentials and does not automatically retry mutations or refresh tokens.
 
 `schema.d.ts` is generated from the same OpenAPI document as the frontend; run `npm run api:generate` and `npm run api:check` from `frontend/` to write and check both copies. Frontend CI must check out the `packages/` directory along with `frontend/`.

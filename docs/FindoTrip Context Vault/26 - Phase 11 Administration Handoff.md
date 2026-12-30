@@ -9,6 +9,8 @@ tags: [findotrip, administration, rewrite]
 
 > This report preserves the original implementation. Start at `/admin/overview` for the current staff dashboard. [[34 - Web Interface Guide]] covers queues, reports and money. [[35 - Web Verification]] records the latest checks. Request diagnostics are now shared across API replicas with 24-hour retention.
 
+The schema 42 reporting follow-up is in [[34 - Web Interface Guide#Provider responses and listing performance]]. Staff can follow unanswered requests by provider. Providers can compare their own listings. [[35 - Web Verification]] records the reconciliation checks, load samples and migration evidence.
+
 Account management, listing moderation, and the booking queue and calendar are verified locally. The Rust administration contract is available in the backend repository at `docs/administration-contract.md`.
 
 ## Accounts and provider approvals

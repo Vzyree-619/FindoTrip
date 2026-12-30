@@ -6,6 +6,7 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import { readAdminReport } from "../lib/admin-report.server";
+import { Arrow } from "../components/brand";
 import { percentage } from "../lib/report-rate";
 import { useFeedbackFocus } from "../lib/feedback-focus";
 
@@ -232,6 +233,15 @@ export default function AdminReports() {
                   ? "No provider decisions recorded"
                   : `${report.provider_response.mean_response_seconds} seconds`}
               </p>
+              <Link
+                className="text-link"
+                to={
+                  "/admin/reports/providers?" +
+                  new URLSearchParams({ from, to })
+                }
+              >
+                View by provider <Arrow />
+              </Link>
             </section>
             <section className="account-card space-y-3">
               <h2 className="text-xl font-semibold">
