@@ -19,6 +19,7 @@ import {
 
 type S = components["schemas"];
 const api = "/api/v1/visitor-support";
+export const meta = () => [{ title: "Visitor support · FindoTrip" }];
 export const headers = () => ({ "Cache-Control": "no-store" });
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -218,23 +219,11 @@ export default function Support() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-4 px-6 py-8"
     >
-      <nav className="flex flex-wrap gap-4">
-        <Link className="underline" to="/chat">
-          Booking messages
+      {!staff && (
+        <Link className="back-link" to="/tickets">
+          Sign-in support tickets
         </Link>
-        {staff ? (
-          <Link className="underline" to="/staff/support">
-            Staff inbox
-          </Link>
-        ) : (
-          <Link className="underline" to="/staff/support">
-            Staff inbox
-          </Link>
-        )}
-        <Link className="underline" to={staff ? "/staff/tickets" : "/tickets"}>
-          {staff ? "Staff ticket queue" : "Sign-in support tickets"}
-        </Link>
-      </nav>
+      )}
       <h1 className="text-3xl font-semibold">
         {staff ? "Visitor support inbox" : "Visitor support"}
       </h1>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { createServer, get } from "node:http";
+import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { once } from "node:events";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,80 @@ import { test } from "node:test";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function asset(origin, path, accept) {
+  // fetch would transparently inflate the body, obscuring what went over HTTP.
+  const headers = accept ? { "Accept-Encoding": accept } : {};
+  const [response] = await once(get(origin + path, { headers }), "response");
+  const chunks = [];
+  for await (const part of response) chunks.push(part);
+  return {
+    status: response.statusCode,
+    headers: response.headers,
+    body: Buffer.concat(chunks),
+  };
+}
+
+async function checkDiscoveryDelivery(origin) {
+  const response = await fetch(origin + "/");
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-encoding"), null);
+  const assets = new Set(
+    [...html.matchAll(/(?:href|src)="(\/assets\/[\w.-]+)"/g)].map(
+      ([, url]) => url,
+    ),
+  );
+  assert(assets.size > 0);
+  const budget = {
+    js: 105 * 1024,
+    css: 10 * 1024,
+    woff2: 40 * 1024,
+    svg: 4 * 1024,
+  };
+  const sizes = { js: 0, css: 0, woff2: 0, svg: 0 };
+  for (const path of assets) {
+    assert.doesNotMatch(
+      path,
+      /\/(?:admin-|dashboard-|catalog-|workspace-|symbol-)/,
+    );
+    const resource = await asset(origin, path, "gzip, deflate, br, zstd");
+    assert.equal(resource.status, 200);
+    assert.match(resource.headers["cache-control"], /immutable/);
+    const ext = path.split(".").at(-1);
+    assert(Object.hasOwn(sizes, ext), "Set a delivery budget for " + ext);
+    sizes[ext] += resource.body.length;
+  }
+  for (const [ext, limit] of Object.entries(budget)) {
+    assert(
+      sizes[ext] > 0 && sizes[ext] <= limit,
+      `${ext} used ${sizes[ext]} bytes, expected 1–${limit}`,
+    );
+  }
+  const css = [...assets].find((url) => url.endsWith(".css"));
+  const original = await asset(origin, css);
+  assert.equal(original.headers["content-encoding"], undefined);
+  for (const [accept, encoding, decode] of [
+    ["br, gzip", "br", brotliDecompressSync],
+    ["gzip, deflate, br, zstd", "br", brotliDecompressSync],
+    ["br;q=0.4, gzip;q=0.8", "gzip", gunzipSync],
+    ["br;q=0, *;q=1", "gzip", gunzipSync],
+    ["br;q=0, gzip", "gzip", gunzipSync],
+    ["identity, gzip;q=0.2", undefined, (value) => value],
+  ]) {
+    const variant = await asset(origin, css + "?v=1", accept);
+    assert.equal(variant.status, 200);
+    assert.match(variant.headers.vary, /Accept-Encoding/i);
+    assert.match(variant.headers["content-type"], /^text\/css/);
+    assert.equal(variant.headers["content-encoding"], encoding);
+    if (encoding) {
+      assert(variant.body.length < original.body.length);
+      assert.notEqual(variant.headers.etag, original.headers.etag);
+    }
+    assert.deepEqual(decode(variant.body), original.body);
+  }
+  assert.equal((await asset(origin, css, "identity;q=0, *;q=0")).status, 406);
+}
 async function listen(server) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -352,6 +427,7 @@ for (const mode of ["development", "production"]) {
         }
         assert(started, `Frontend did not start: ${output}`);
         if (mode === "production") {
+          await checkDiscoveryDelivery(origin);
           const signIn = await fetch(origin + "/login", {
             method: "POST",
             redirect: "manual",

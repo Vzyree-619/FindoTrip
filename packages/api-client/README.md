@@ -11,11 +11,11 @@ const api = createApiClient({
 const status = await api.live();
 ```
 
-Phase 3 implements registration, native login/refresh, current user/profile, password reset/change, device revocation, provider applications and admin decisions, alongside health/version calls. These are backed by real Rust identity endpoints. Web SSR can pass an explicit cookie instead. Selecting cookie and bearer transports together is rejected; native bearer requests omit ambient cookies.
+Use the client for health, identity, enrollment, listings, inventory, bookings, finance, traveler, moderation and staff operations. The transport lives in `src/index.ts`. Runtime checks live under `src/validation/` in common, identity, marketplace, workspace and administration modules. A generated type describes a payload at compile time. A validator checks the JSON that actually arrived. Web SSR can pass an explicit cookie instead. Selecting cookie and bearer transports together is rejected; native bearer requests omit ambient cookies.
 
 Token acquisition/refresh/revocation belongs to the auth layer. Never embed a client secret or save refresh tokens in AsyncStorage. A future native app should use the platform's secure credential storage. The package never persists or logs credentials and does not automatically retry mutations or refresh tokens.
 
-`schema.d.ts` is generated from the same OpenAPI document as the frontend; `frontend/npm run api:generate` writes both copies and `api:check` detects drift. Frontend CI must check out the `packages/` directory along with `frontend/`.
+`schema.d.ts` is generated from the same OpenAPI document as the frontend; run `npm run api:generate` and `npm run api:check` from `frontend/` to write and check both copies. Frontend CI must check out the `packages/` directory along with `frontend/`.
 
 Development currently imports the package's TypeScript source directly. A future mobile workspace can link it as a local dependency and configure Metro watch folders/resolution; actual iOS/Android builds and device networking are part of mobile-app acceptance, not proven by a web build. A release package/build pipeline can be added when that app exists.
 
@@ -44,15 +44,15 @@ Access expires after 10 minutes; the device family after 30 days absolute. Refre
 
 Web SSR may supply a `cookie` and `csrfToken` getter; cookie mutations also need an exact configured Origin, so the web server uses its dedicated fixed-origin action adapter and forwards separate Set-Cookie values. This generic native client deliberately does not manufacture browser Origin headers. Browser UI talks through its web action/proxy. Unknown identity enum values remain strings so future native UI can present a fallback.
 
-See the backend `docs/identity-contract.md` and vault `17 - Phase 3 Identity Report.md` for endpoint details, permission/retention decisions, limits and test results. The contract does not promise an OAuth, MFA, production mail, booking or mobile UI implementation yet.
+See the backend `docs/identity-contract.md` and vault `17 - Phase 3 Identity Report.md` for endpoint details, permission/retention decisions, limits and test results. See the current identity and mail contracts before adding an adapter. Native UI and real device testing remain open.
 
 ## Catalog and media (Phase 4)
 
-The client now exposes `catalog`, `listing`, `provider`, owned listing reads/create/update/actions, admin list/review, upload metadata/initiation, `uploadBytes(id, Uint8Array)` and completion. The same endpoints and generated DTOs serve web and future mobile. All amounts remain decimal-string minor units; Phase 4 create/update rates are PKR-only informational base rates.
+The client now exposes `catalog`, `listing`, `provider`, owned listing reads/create/update/actions, admin list/review, upload metadata/initiation, `uploadBytes(id, Uint8Array)` and completion. The same endpoints and generated DTOs serve web and future mobile. All amounts remain decimal-string minor units; listing rates are informational PKR base rates. Obtain a quote before checkout.
 
 Upload metadata includes purpose, declared MIME and byte size. Send raw bytes exactly once, then complete validation. Attach only your completed listing images; private provider PDFs remain separate and access-controlled. No DOM File object or bucket secret enters the backend contract. Use an appropriate request timeout for image/storage latency (the web upload control uses 30 seconds); the package does not automatically retry mutations or refresh credentials.
 
-Listing writes/commands require `expected_revision`. Edits invalidate publication/approval. Read the backend catalog contract for visibility, limits, numbered pagination, rating absence and S3/local storage policy. Actual native byte-adapter/device tests remain required; the Node transport test proves standard fetch Uint8Array handling, not every iOS/Android networking implementation.
+Listing writes/commands require `expected_revision`. Edits invalidate publication/approval. Read the backend catalog contract for visibility, limits, numbered pagination, ratings and S3/local storage policy. Actual native byte-adapter/device tests remain required; the Node transport test proves standard fetch Uint8Array handling, not every iOS/Android networking implementation.
 
 ## Inventory and quotes (Phase 5)
 
@@ -64,8 +64,16 @@ Use `createHold`, `booking`, `bookings`, `changeBooking` and `bookingNotificatio
 
 ## Payments and finance
 
-Use `payment`, `startCardCheckout`, `submitOfflinePayment`, `requestRefund`, `finance` and `financeAction`. Open the Stripe test checkout URL externally, then read payment status again. A return or deep link alone does not confirm payment. Retain the original idempotency key when retrying a refund, payout or finance action. Values are PKR minor-unit decimal strings.
+Use `payment`, `startCardCheckout`, `submitOfflinePayment`, `requestRefund`, `financePage` and `financeAction`. The original `finance()` endpoint retains its provider balance semantics. Open the Stripe test checkout URL externally, then read payment status again. A return or deep link alone does not confirm payment. Retain the original idempotency key when retrying a refund, payout or finance action. Values are PKR minor-unit decimal strings.
 
 ## Customer workspace
 
 Use `workspace`, `saveSettings`, `setFavorite`, `reviews`, `review`, `exportPrivacy` and `requestDeletion`. The review command uses the private booking ID for author/provider/admin actions and the public review ID for reporting. Upload review photos as `review_photo` using the existing upload flow. The privacy export is returned in the reauthenticated request and has no reusable download link.
+
+## Reading a dashboard
+
+- `adminOverview(7 | 28 | 90)` reads a single snapshot. Each booking belongs to its creation day in Pakistan. The five queue counts are current across all dates. Treat zero as a real value and a failed read as unavailable.
+- `adminEnrollments({status, before, limit})` filters decisions on the server. Carry the opaque cursor into the next page and reset it when the status changes.
+- `workspace(true)` requests traveler-only data for the personal workspace. `providerReviews("unanswered" | "replied" | "all", after)` is scoped to the provider. `adminReviews("pending" | "hidden", after)` is permission-checked separately. Keep private report evidence out of public and provider data.
+- `financePage("ledger" | "payouts" | "disputes", {state, before, mine})` returns totals for the selected scope, alongside a bounded page. A provider who is also an administrator passes `mine: true` for personal records. Reset the cursor when switching scope, section or filter. Keep signed minor units as decimal strings until exact formatting.
+- Treat validation failure as an error, even if an upstream HTTP response was successful. Do not reuse a previous user's result, a stale permission decision or a fabricated fallback. Avoid logging response bodies, account mail, tokens and cookies.

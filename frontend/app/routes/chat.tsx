@@ -429,13 +429,6 @@ export default function Chat() {
       tabIndex={-1}
       className="mx-auto max-w-6xl space-y-4 px-5 py-8"
     >
-      <Link className="underline" to="/bookings">
-        Bookings
-      </Link>
-      {" · "}
-      <Link className="underline" to="/support">
-        Visitor support
-      </Link>
       <h1 className="text-3xl font-semibold">Booking messages</h1>
       {(error ?? result?.error) && (
         <p role="alert" className="notice">

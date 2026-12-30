@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import { randomUUID } from "node:crypto";
 import {
   Form,
@@ -40,7 +39,17 @@ const isStaff = (request: Request) =>
 import { useFeedbackFocus } from "../lib/feedback-focus";
 
 export const headers = () => ({ "Cache-Control": "private, no-store" });
-export const meta = () => [{ title: "Contact · FindoTrip" }];
+export const meta = ({ location }: { location: { pathname: string } }) =>
+  location.pathname.startsWith("/admin/")
+    ? [{ title: "Inquiry queue · FindoTrip" }]
+    : [
+        { title: "Contact FindoTrip" },
+        {
+          name: "description",
+          content:
+            "Contact FindoTrip about a trip, partnership or site issue, or send feedback to our team.",
+        },
+      ];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const staff = isStaff(request);
@@ -166,13 +175,6 @@ export default function Inquiries() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-6 px-6 py-10"
     >
-      {staff ? (
-        !error && <AdminNavigation />
-      ) : (
-        <Link className="underline" to="/">
-          FindoTrip home
-        </Link>
-      )}
       <h1 className="text-3xl font-semibold">
         {staff ? "Inquiry queue" : "Contact FindoTrip"}
       </h1>

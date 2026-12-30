@@ -1,0 +1,113 @@
+.booking-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.booking-detail .account-card {
+  margin: 0;
+}
+.booking-detail > .account-card:first-child {
+  grid-row: span 2;
+}
+.booking-detail .account-form:has([value="open"]) {
+  margin: 20px 0 10px;
+}
+.booking-detail .account-form:has([value="open"]) button {
+  justify-self: start;
+}
+.booking-timeline ol {
+  margin: 16px 0 0 6px;
+}
+.booking-timeline li {
+  position: relative;
+  padding: 0 0 18px 20px;
+  border-left: 1px solid var(--line);
+  line-height: 1.5;
+  text-transform: capitalize;
+}
+.booking-timeline li::before {
+  position: absolute;
+  top: 6px;
+  left: -5px;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--accent);
+  content: "";
+  background: var(--paper);
+}
+.booking-timeline li:last-child::before {
+  background: var(--accent);
+}
+.booking-timeline li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.booking-timeline time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.booking-voucher .voucher-details {
+  overflow: hidden;
+  border-top: 5px solid var(--deep);
+}
+.booking-voucher .section-heading h2 {
+  font-size: clamp(22px, 2.7vw, 30px);
+}
+.booking-voucher bdi {
+  font-family: monospace;
+  color: var(--ink);
+  padding-left: 0.35em;
+}
+.voucher-details p + p {
+  margin-top: 6px;
+}
+.service-interval {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 22px 0;
+  margin: 20px 0;
+  border-block: 1px dashed var(--edge);
+}
+.service-interval span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.service-interval strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 4px;
+}
+.print-only {
+  display: none;
+}
+@media (max-width: 1060px) {
+  .booking-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  .service-interval {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking-voucher bdi {
+    display: block;
+    padding: 0;
+  }
+}
+@media print {
+  .print-only {
+    display: block;
+  }
+  .booking-voucher .voucher-details {
+    border-color: #232723;
+  }
+  .booking-voucher :is(p, span, strong, bdi, h2) {
+    color: #111 !important;
+  }
+  .service-interval {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -60,7 +59,6 @@ export default function AdminAudit() {
       tabIndex={-1}
       className="mx-auto max-w-5xl space-y-5 px-6 py-8"
     >
-      {page && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Audit history</h1>
       {error && (
         <p className="notice" role="alert">

@@ -15,7 +15,7 @@ import { createApiClient } from "../../packages/api-client/src/index.ts";
 import { checkBrowserPersonas } from "./browser-personas.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const backend =
-  process.env.BACKEND_ROOT ?? path.resolve(root, "../../Findo Trip Backend");
+  process.env.BACKEND_ROOT ?? path.resolve(root, "../../findotrip-backend");
 const psql = process.env.PSQL_BIN ?? "psql";
 const adminUrl = process.env.TEST_DATABASE_ADMIN_URL;
 if (!adminUrl)
@@ -70,7 +70,20 @@ async function wait(url, child) {
 for (const mode of ["development", "production"]) {
   test(
     `${mode}: real Rust identity, listing/media lifecycle and SSR`,
-    { timeout: 120000 },
+    // Audit runs visit the same real routes at three viewport widths. Keep
+    // this overall ceiling separate from the individual journey deadlines.
+    {
+      timeout:
+        mode === "production" && process.env.AXE_CORE_PATH
+          ? 600_000
+          : mode === "production" &&
+              (process.env.PLAYWRIGHT_MODULE ||
+                Object.keys(process.env).some((key) =>
+                  /^FINDOTRIP_.*_LOAD$/.test(key),
+                ))
+            ? 300_000
+            : 120_000,
+    },
     async () => {
       const name = `findotrip_e2e_${randomUUID().replaceAll("-", "")}`;
       sql(`CREATE DATABASE ${name}`);
@@ -270,6 +283,8 @@ for (const mode of ["development", "production"]) {
           locations,
           [
             "/",
+            "/catalog",
+            "/contact",
             "/date-search",
             "/about",
             "/careers",
@@ -291,6 +306,8 @@ for (const mode of ["development", "production"]) {
         const rules = (await robots.text()).split("\n");
         assert(rules.includes("Sitemap: " + webOrigin + "/sitemap.xml"));
         assert(rules.includes("Disallow: /admin"));
+        assert(rules.includes("Allow: /api/v1/media/"));
+        assert(rules.includes("Disallow: /api/v1/media/uploads"));
         assert(rules.includes("Disallow: /bookings"));
         const email = `${mode}@example.test`;
         const password = "acceptance password 123";
@@ -721,7 +738,31 @@ for (const mode of ["development", "production"]) {
         assert.match(adminDashboard, /Acceptance Tours/);
         assert.match(adminDashboard, /aria-label="Administration"/);
         assert.match(adminDashboard, /aria-current="page"[^>]*href="\/admin"/);
-        for (const path of ["/admin", "/admin/accounts", "/admin/operations"]) {
+        const overview = await fetch(webOrigin + "/admin/overview", {
+          headers: { Cookie: adminCookies },
+        });
+        assert.equal(overview.status, 200);
+        assert.match(overview.headers.get("cache-control"), /no-store/);
+        const overviewHtml = await overview.text();
+        assert.match(overviewHtml, /Marketplace overview/);
+        assert.match(overviewHtml, /name="robots" content="noindex"/);
+        assert.doesNotMatch(overviewHtml, /rel="canonical"/);
+        assert.doesNotMatch(overviewHtml, /Acceptance Tours/);
+        assert.equal(
+          (
+            await fetch(webOrigin + "/admin/overview?days=1", {
+              headers: { Cookie: adminCookies },
+            })
+          ).status,
+          422,
+        );
+        assert.equal((await fetch(webOrigin + "/admin/overview")).status, 401);
+        for (const path of [
+          "/admin",
+          "/admin/accounts",
+          "/admin/operations",
+          "/admin/overview",
+        ]) {
           const denied = await fetch(webOrigin + path, {
             headers: { Cookie: cookies },
           });
@@ -779,13 +820,14 @@ for (const mode of ["development", "production"]) {
           (await r.text()).includes('name="duration_minutes"'),
           "Tour editor renders its fields",
         );
+        const acceptedTitle =
+          "Acceptance Valley Tour, Hunza; وادی ہنزہ وادی ہنزہ وادی ہنزہ";
         r = await form(
           "/manage/new/tour",
           {
             intent: "save",
             csrf,
-            title:
-              "Acceptance Valley Tour, Hunza; وادی ہنزہ وادی ہنزہ وادی ہنزہ",
+            title: acceptedTitle,
             description: "A genuine database-backed acceptance tour fixture.",
             city: "Hunza",
             country: "Pakistan",
@@ -856,7 +898,103 @@ for (const mode of ["development", "production"]) {
         );
         r = await fetch(webOrigin + "/listings/" + listingId);
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /Meeting point/);
+        const listingHtml = await r.text();
+        assert.match(listingHtml, /Meeting point/);
+        assert.match(listingHtml, /<title>Acceptance Valley Tour/);
+        assert.ok(
+          listingHtml.includes(
+            'rel="canonical" href="' +
+              webOrigin +
+              "/listings/" +
+              listingId +
+              '"',
+          ),
+        );
+        assert.match(listingHtml, /property="og:image"/);
+        const structured = (html) =>
+          JSON.parse(
+            html.match(
+              /<script type="application\/ld\+json">([^<]+)<\/script>/,
+            )?.[1] ?? "null",
+          );
+        const trail = structured(listingHtml);
+        assert.equal(trail["@type"], "BreadcrumbList");
+        assert.deepEqual(
+          trail.itemListElement.map((step) => [
+            step.position,
+            step.name,
+            step.item,
+          ]),
+          [
+            [1, "All listings", webOrigin + "/catalog"],
+            [2, acceptedTitle, webOrigin + "/listings/" + listingId],
+          ],
+        );
+        const publicHome = await fetch(webOrigin + "/?utm_source=example", {
+          headers: { "X-Forwarded-Host": "untrusted.example" },
+        });
+        assert.deepEqual(structured(await publicHome.text()), {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "FindoTrip",
+          url: webOrigin + "/",
+        });
+        assert.doesNotMatch(listingHtml, /name="robots" content="noindex"/);
+        const campaign = await fetch(
+          webOrigin +
+            "/CATALOG/?utm_source=campaign&email=exclude-example&session=ignored",
+        );
+        assert.equal(campaign.status, 200);
+        const baseHtml = await campaign.text();
+        assert.ok(
+          baseHtml.includes('rel="canonical" href="' + webOrigin + '/catalog"'),
+        );
+        assert.ok(
+          baseHtml.includes(
+            'property="og:url" content="' + webOrigin + '/catalog"',
+          ),
+        );
+        assert.doesNotMatch(
+          baseHtml,
+          /name="robots" content="noindex"|exclude-example|Clear filters/,
+        );
+        // The first photo must be requested once at high priority. A second
+        // preload cannot upgrade a low-priority request already in flight.
+        const leadImages =
+          baseHtml.match(
+            /<link[^>]+rel="preload"[^>]+as="image"[^>]+variant=card[^>]*>/gi,
+          ) ?? [];
+        assert.equal(leadImages.length, 1);
+        assert.match(leadImages[0], /fetchpriority="high"/i);
+        const filtered = await fetch(
+          webOrigin + "/catalog?city=Hunza&utm_source=hidden",
+        );
+        const filterHtml = await filtered.text();
+        assert.equal(filtered.status, 200);
+        assert.match(filterHtml, /name="robots" content="noindex"/);
+        assert.ok(
+          filterHtml.includes(
+            'rel="canonical" href="' + webOrigin + '/catalog"',
+          ),
+        );
+        for (const path of [
+          "/listings/nonexistent",
+          "/route-that-does-not-exist",
+        ]) {
+          const response = await fetch(webOrigin + path);
+          assert.equal(response.status, 404);
+          const html = await response.text();
+          assert.match(html, /name="robots" content="noindex"/);
+          assert.doesNotMatch(html, /rel="canonical"/);
+          assert.match(html, /<title>[^<]+ · FindoTrip<\/title>/);
+          assert.equal(structured(html), null);
+        }
+        const preview = await fetch(
+          webOrigin + "/api/v1/media/" + image.id + "?variant=card",
+        );
+        assert.equal(preview.status, 200);
+        assert.equal(preview.headers.get("content-type"), "image/jpeg");
+        assert((await preview.arrayBuffer()).byteLength > 0);
         const sitemapIndex = await (
           await fetch(webOrigin + "/sitemap.xml")
         ).text();
@@ -922,6 +1060,57 @@ for (const mode of ["development", "production"]) {
         assert.equal(
           (await publicApi.availability(listingId, input)).data.total_minor,
           "316050",
+        );
+        for (const invalid of [
+          "kind=property&start=2027-02-30&end=2027-03-01&city=NoSuchCity",
+          "kind=vehicle&start=2027-01-01&end=2027-01-02",
+          "kind=boat",
+          "kind=property&kind=tour",
+          "page=0",
+        ]) {
+          const response = await fetch(webOrigin + "/date-search?" + invalid);
+          assert.equal(response.status, 422);
+          assert.match(
+            await response.text(),
+            /name="robots" content="noindex"/,
+          );
+        }
+        const resumeResponse = await form("/availability/" + listingId, {
+          intent: "sign-in",
+          ...input,
+          quantity: "2",
+          promotion_code: "NOT_IN_URL",
+        });
+        assert.equal(resumeResponse.status, 303);
+        const resumePath = resumeResponse.headers.get("location");
+        assert.ok(resumePath.startsWith("/login?listing=" + listingId));
+        assert.ok(!resumePath.includes("NOT_IN_URL"));
+        const resumeLogin = await form(resumePath, {
+          intent: "login",
+          email,
+          password,
+        });
+        assert.equal(resumeLogin.status, 302);
+        const resumed = new URL(resumeLogin.headers.get("location"), webOrigin);
+        assert.equal(resumed.pathname, "/availability/" + listingId);
+        assert.equal(resumed.searchParams.get("resource_id"), departureId);
+        assert.equal(resumed.searchParams.get("quantity"), "2");
+        assert.equal(resumed.searchParams.get("from"), input.start);
+        const legacySearch = await form("/date-search?kind=tour", {
+          ...input,
+          listing_ids: "ignored",
+          quantity: "2",
+        });
+        assert.equal(legacySearch.status, 303);
+        const searchPath = legacySearch.headers.get("location");
+        assert.ok(!searchPath.includes("ignored"));
+        const match = await fetch(webOrigin + searchPath);
+        assert.equal(match.status, 200);
+        assert.match(
+          await match.text(),
+          new RegExp(
+            "/availability/" + listingId + "\\?resource_id=" + departureId,
+          ),
         );
         const cal = await publicApi.calendar(
           listingId,
@@ -2586,6 +2775,17 @@ for (const mode of ["development", "production"]) {
           ),
         );
         await assert.rejects(guest.adminBookings(), (e) => e.status === 403);
+        await assert.rejects(guest.adminOverview(), (e) => e.status === 403);
+        const activity = (await admin.adminOverview(28)).data;
+        assert.equal(activity.days.length, 28);
+        assert(
+          activity.recent.some(
+            (b) => b.id === bookingId && b.status === "confirmed",
+          ),
+        );
+        assert(
+          (await guest.workspace()).data.trips.some((b) => b.id === bookingId),
+        );
         const calendarRoute =
           "/admin/bookings/calendar?kind=tour&status=confirmed&week=" +
           new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Karachi" }).format(
@@ -4169,6 +4369,28 @@ for (const mode of ["development", "production"]) {
           `,
             name,
           );
+          const page2 = await fetch(
+            webOrigin +
+              "/date-search?" +
+              new URLSearchParams({
+                kind: "property",
+                city: "Hunza",
+                page: "2",
+                start: serviceDate,
+                end: new Date(Date.parse(serviceDate) + 86400000)
+                  .toISOString()
+                  .slice(0, 10),
+                quantity: "1",
+              }),
+          );
+          assert.equal(page2.status, 200);
+          const markup = (await page2.text()).replaceAll("<!-- -->", "");
+          assert.match(
+            markup,
+            /Page 2 · Checked 20 of 8[0-9]{2} published listings/,
+          );
+          assert.match(markup, /href="[^"]*page=3"[^>]*>Next/);
+          assert.match(markup, /href="[^"]*page=1"[^>]*>Previous/);
           const latencies = [];
           const search = async (index) => {
             const city = ["Gilgit", "Hunza", "Islamabad"][index % 3];

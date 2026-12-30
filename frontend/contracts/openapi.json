@@ -44,7 +44,7 @@
         "tags": [
           "crate::appeals"
         ],
-        "operationId": "decide",
+        "operationId": "decide_account_appeal",
         "parameters": [
           {
             "name": "id",
@@ -696,13 +696,44 @@
           "identity"
         ],
         "operationId": "admin_enrollments",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by application status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Cursor from the preceding page in the same filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size, 1 to 100. Defaults to 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnrollmentsResponse"
+                  "$ref": "#/components/schemas/EnrollmentQueueResponse"
                 }
               }
             }
@@ -1368,6 +1399,76 @@
         ]
       }
     },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "crate::administration::overview"
+        ],
+        "operationId": "overview",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "7 (default), 28 or 90 calendar days including today in Asia/Karachi",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "tags": [
@@ -1501,6 +1602,94 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/reviews": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "operationId": "moderate_reviews",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "pending (default) or hidden",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "next_after from the same filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1–50, default 12",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -3191,7 +3380,7 @@
         "tags": [
           "crate::finance"
         ],
-        "operationId": "detail",
+        "operationId": "payment_detail",
         "parameters": [
           {
             "name": "id",
@@ -3757,7 +3946,7 @@
         "tags": [
           "catalog"
         ],
-        "operationId": "detail",
+        "operationId": "catalog_detail",
         "parameters": [
           {
             "name": "listing_id",
@@ -3867,7 +4056,7 @@
         "tags": [
           "crate::chat"
         ],
-        "operationId": "list",
+        "operationId": "list_conversations",
         "parameters": [
           {
             "name": "before",
@@ -4167,6 +4356,102 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StatementResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/finance/statement": {
+      "get": {
+        "tags": [
+          "crate::finance::statements"
+        ],
+        "operationId": "finance_page",
+        "parameters": [
+          {
+            "name": "section",
+            "in": "query",
+            "description": "ledger (default), payouts or disputes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Payouts accept pending, requested, approved, paid or failed. Disputes accept open or resolved.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Continuation of the selected section",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "description": "An administrator with a provider account can request just their own records",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancePageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
                 }
               }
             }
@@ -6081,6 +6366,17 @@
           "crate::workspace"
         ],
         "operationId": "workspace",
+        "parameters": [
+          {
+            "name": "traveler_only",
+            "in": "query",
+            "description": "Skip the separate provider and moderation queues",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -6345,6 +6641,7 @@
           {
             "name": "variant",
             "in": "query",
+            "description": "Omit for the full image. Use thumbnail for image previews or card for the small listing crop.",
             "required": false,
             "schema": {
               "type": "string"
@@ -7521,6 +7818,94 @@
         ]
       }
     },
+    "/api/v1/provider/reviews": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "operationId": "provider_reviews",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "unanswered (default), replied or all",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "next_after from the same filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1–50, default 12",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSession": []
+          },
+          {
+            "mobileBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/providers/{provider_id}": {
       "get": {
         "tags": [
@@ -7920,7 +8305,7 @@
         "tags": [
           "crate::tickets"
         ],
-        "operationId": "staff_list",
+        "operationId": "staff_ticket_list",
         "parameters": [
           {
             "name": "state",
@@ -8122,7 +8507,7 @@
         "tags": [
           "crate::visitor"
         ],
-        "operationId": "inbox",
+        "operationId": "visitor_inbox",
         "responses": {
           "200": {
             "description": "",
@@ -8294,7 +8679,7 @@
         "tags": [
           "crate::tickets"
         ],
-        "operationId": "create",
+        "operationId": "create_ticket",
         "requestBody": {
           "content": {
             "application/json": {
@@ -9064,6 +9449,52 @@
           }
         }
       },
+      "AdminOverview": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "queues",
+          "days",
+          "recent"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingDay"
+            }
+          },
+          "queues": {
+            "$ref": "#/components/schemas/ReviewQueues",
+            "description": "All queues are current, independent of the chart period."
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBooking"
+            },
+            "description": "Five most recently created holds in the selected period, newest first."
+          }
+        }
+      },
+      "AdminOverviewResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminOverview"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "Announcement": {
         "type": "object",
         "required": [
@@ -9569,6 +10000,49 @@
           "report_offline_payment"
         ]
       },
+      "BookingDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "holds",
+          "submitted",
+          "confirmed",
+          "properties",
+          "vehicles",
+          "tours"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Includes later cancellations, counted only once per booking."
+          },
+          "date": {
+            "type": "string",
+            "description": "Local date on which the hold was created, in Asia/Karachi."
+          },
+          "holds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "properties": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submitted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tours": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vehicles": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "BookingResponse": {
         "type": "object",
         "required": [
@@ -9614,6 +10088,16 @@
             "type": "string"
           }
         }
+      },
+      "BookingUnit": {
+        "type": "string",
+        "description": "The quantity a traveler can request. One private group occupies a departure.",
+        "enum": [
+          "room",
+          "vehicle",
+          "seat",
+          "group"
+        ]
       },
       "BookingsResponse": {
         "type": "object",
@@ -10566,6 +11050,31 @@
         },
         "additionalProperties": false
       },
+      "EnrollmentQueueResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentDto"
+            }
+          },
+          "next_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass this value as before with the same status filter."
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
       "EnrollmentsResponse": {
         "type": "object",
         "required": [
@@ -10772,8 +11281,20 @@
           "available": {
             "type": "boolean"
           },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
+          },
+          "image_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "kind": {
             "type": "string"
@@ -10994,6 +11515,59 @@
           }
         },
         "additionalProperties": false
+      },
+      "FinancePage": {
+        "type": "object",
+        "required": [
+          "as_of",
+          "commission_minor",
+          "pending_payouts",
+          "open_disputes",
+          "statement"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "commission_minor": {
+            "type": "string",
+            "description": "Sums and open counts cover the whole selected scope, independent of filtering."
+          },
+          "next_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opaque position in the current section. Preserve the filter and role."
+          },
+          "open_disputes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pending_payouts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/Statement",
+            "description": "Only the selected collection is populated. Admin balances cover all providers."
+          }
+        }
+      },
+      "FinancePageResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FinancePage"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
       },
       "FinanceRefund": {
         "type": "object",
@@ -12257,12 +12831,16 @@
         "type": "object",
         "required": [
           "id",
+          "created_at",
           "provider_id",
           "amount_minor",
           "state"
         ],
         "properties": {
           "amount_minor": {
+            "type": "string"
+          },
+          "created_at": {
             "type": "string"
           },
           "evidence": {
@@ -12687,6 +13265,21 @@
             "$ref": "#/components/schemas/ProviderDto"
           },
           "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "QueuedReview": {
+        "type": "object",
+        "required": [
+          "title",
+          "review"
+        ],
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "title": {
             "type": "string"
           }
         }
@@ -13316,6 +13909,7 @@
       "ResourceOption": {
         "type": "object",
         "required": [
+          "unit",
           "id",
           "kind",
           "label"
@@ -13341,6 +13935,9 @@
               "string",
               "null"
             ]
+          },
+          "unit": {
+            "$ref": "#/components/schemas/BookingUnit"
           }
         }
       },
@@ -13352,6 +13949,21 @@
           "resources"
         ],
         "properties": {
+          "max_stay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "min_stay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Local nights, present for configured properties only."
+          },
           "resources": {
             "type": "array",
             "items": {
@@ -13650,6 +14262,74 @@
           }
         }
       },
+      "ReviewPage": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedReview"
+            }
+          },
+          "next_after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReviewPageResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReviewPage"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewQueues": {
+        "type": "object",
+        "required": [
+          "submitted_providers",
+          "submitted_listings",
+          "open_tickets",
+          "pending_reviews",
+          "new_inquiries"
+        ],
+        "properties": {
+          "new_inquiries": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "open_tickets": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pending_reviews": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique guest reviews with at least one unresolved report."
+          },
+          "submitted_listings": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submitted_providers": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ReviewResponse": {
         "type": "object",
         "required": [
@@ -13811,6 +14491,7 @@
         "type": "object",
         "required": [
           "listing_id",
+          "unit",
           "availability"
         ],
         "properties": {
@@ -13819,6 +14500,9 @@
           },
           "listing_id": {
             "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/BookingUnit"
           }
         }
       },
@@ -14725,6 +15409,7 @@
         "type": "object",
         "required": [
           "id",
+          "created_at",
           "provider_id",
           "debit",
           "credit",
@@ -14732,6 +15417,9 @@
         ],
         "properties": {
           "amount_minor": {
+            "type": "string"
+          },
+          "created_at": {
             "type": "string"
           },
           "credit": {
@@ -15088,6 +15776,7 @@
         "type": "object",
         "required": [
           "favorites",
+          "trips",
           "written",
           "received",
           "flagged",
@@ -15132,6 +15821,13 @@
             "items": {
               "$ref": "#/components/schemas/Review"
             }
+          },
+          "trips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingSummary"
+            },
+            "description": "Up to three current or upcoming confirmed trips in service order."
           },
           "written": {
             "type": "array",

@@ -1,4 +1,6 @@
-import { AdminNavigation } from "../lib/admin-navigation";
+import { BookingRows } from "../components/booking-rows";
+import { Arrow } from "../components/brand";
+import { bookingLink } from "../lib/booking-links";
 import {
   Form,
   Link,
@@ -272,7 +274,10 @@ function BookingList({ bookings }: { bookings: S["AdminBooking"][] }) {
     <ul className="space-y-4">
       {bookings.map((b) => (
         <li key={b.id}>
-          <Link className="underline font-semibold" to={`/bookings/${b.id}`}>
+          <Link
+            className="underline font-semibold"
+            to={bookingLink(b.id, "admin")}
+          >
             {b.title}
           </Link>
           <p>
@@ -393,7 +398,6 @@ export default function Administration() {
       tabIndex={-1}
       className="mx-auto max-w-5xl space-y-5 px-6 py-8"
     >
-      {!error && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">
         {record?.display_name ??
           (week
@@ -414,7 +418,11 @@ export default function Administration() {
       )}
       {!error && !detail && (
         <>
-          <Form method="get" className="account-card account-form">
+          <Form
+            method="get"
+            className="account-card account-form"
+            key={JSON.stringify(filters)}
+          >
             <Filter
               name="status"
               label="Status"
@@ -499,23 +507,32 @@ export default function Administration() {
                   filters={filters}
                 />
               ) : (
-                <BookingList bookings={bookings} />
+                <BookingRows rows={bookings} area="admin" showTime />
               )
             ) : (
-              <ul className="space-y-4">
+              <ul className="account-rows">
                 {accounts.map((a) => (
                   <li key={a.id}>
-                    <Link
-                      className="underline font-semibold"
-                      to={`/admin/accounts/${a.id}`}
-                    >
-                      {a.display_name}
+                    <Link to={`/admin/accounts/${a.id}`}>
+                      <span className="row-title">
+                        <strong>
+                          <bdi>{a.display_name}</bdi>
+                        </strong>
+                        <small>
+                          <bdi>{a.email}</bdi>
+                        </small>
+                      </span>
+                      <span>
+                        {a.is_admin ? "Administrator" : "Standard account"}
+                      </span>
+                      <span>
+                        {a.email_verified ? "Verified" : "Unverified"}
+                      </span>
+                      <span className="state-label" data-state={a.status}>
+                        {a.status}
+                      </span>
+                      <Arrow />
                     </Link>
-                    <p>
-                      {a.email} · {a.status} ·{" "}
-                      {a.is_admin ? "Administrator" : "Account"} ·{" "}
-                      {a.email_verified ? "Verified" : "Unverified"}
-                    </p>
                   </li>
                 ))}
               </ul>

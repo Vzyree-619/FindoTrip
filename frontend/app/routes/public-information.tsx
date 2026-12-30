@@ -274,9 +274,6 @@ export default function PublicInformation() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-6 px-6 py-10"
     >
-      <Link to="/" className="underline">
-        FindoTrip home
-      </Link>
       <h1 className="text-3xl font-semibold">{page.title}</h1>
       <p>{page.description}</p>
       {page.sections.map((section) => (

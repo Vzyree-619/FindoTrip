@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import { randomUUID } from "node:crypto";
 import {
   Form,
@@ -23,7 +22,17 @@ const adminPath = "/admin/careers";
 const isAdmin = (request: Request) =>
   new URL(request.url).pathname.toLowerCase().replace(/\/+$/, "") === adminPath;
 export const headers = () => ({ "Cache-Control": "no-store" });
-export const meta = () => [{ title: "Careers · FindoTrip" }];
+export const meta = ({ location }: { location: { pathname: string } }) =>
+  location.pathname.startsWith("/admin/")
+    ? [{ title: "Job postings · FindoTrip" }]
+    : [
+        { title: "Careers at FindoTrip" },
+        {
+          name: "description",
+          content:
+            "See open positions at FindoTrip and apply through each listing.",
+        },
+      ];
 
 function errorMessage(status: number) {
   if (status === 401) return "Sign in to manage job postings.";
@@ -186,13 +195,6 @@ export default function Careers() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-6 px-6 py-10"
     >
-      {admin ? (
-        !error && <AdminNavigation />
-      ) : (
-        <Link className="underline" to="/">
-          FindoTrip home
-        </Link>
-      )}
       <h1 className="text-3xl font-semibold">
         {admin ? "Manage job postings" : "Careers at FindoTrip"}
       </h1>

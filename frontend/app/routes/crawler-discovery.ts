@@ -5,6 +5,8 @@ import { publicOrigin } from "../lib/identity.server";
 
 const publicPages = [
   "/",
+  "/catalog",
+  "/contact",
   "/date-search",
   "/about",
   "/careers",
@@ -49,6 +51,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return new Response(
       [
         "User-agent: *",
+        // Catalog photos live under the API prefix. Access to each image
+        // still depends on publication and the API's media policy.
+        "Allow: /api/v1/media/",
+        "Disallow: /api/v1/media/uploads",
         ...disallowedPaths.map((path) => "Disallow: " + path),
         "",
         "Sitemap: " + origin + "/sitemap.xml",

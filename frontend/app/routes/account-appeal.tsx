@@ -13,6 +13,7 @@ import {
   readIdentityForm,
 } from "../lib/identity.server";
 
+export const meta = () => [{ title: "Account appeal · FindoTrip" }];
 export const headers = () => ({ "Cache-Control": "private, no-store" });
 
 const states: Record<string, string> = {

@@ -16,24 +16,7 @@ export async function loader() {
 export default function Foundation() {
   const status = useLoaderData<typeof loader>();
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="border-b border-black/5 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <img
-            src="/brand/FindoTripLogo.png"
-            width="146"
-            height="42"
-            alt="FindoTrip"
-            className="h-10 w-auto"
-          />
-          <a
-            href="/account"
-            className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-forest"
-          >
-            Your account
-          </a>
-        </div>
-      </header>
+    <div className="route-body">
       <main
         id="main"
         tabIndex={-1}
@@ -87,12 +70,6 @@ export default function Foundation() {
           </Form>
         </div>
       </main>
-      <footer className="mx-auto max-w-6xl px-6 pb-8 text-sm text-slate-500">
-        FindoTrip ·{" "}
-        <a href="/api/v1/version" className="underline">
-          API version endpoint
-        </a>
-      </footer>
     </div>
   );
 }

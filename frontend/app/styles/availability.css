@@ -1,0 +1,211 @@
+.date-discovery,
+.availability-page {
+  padding-block: 42px 76px;
+}
+.date-discovery h1,
+.availability-page h1 {
+  margin: 18px 0 24px;
+}
+.service-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.service-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 18px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.service-tabs a:hover {
+  background: var(--wash);
+}
+.service-tabs [aria-current],
+.service-tabs [aria-current]:hover {
+  color: #fff;
+  background: var(--deep);
+}
+.travel-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.travel-dates .field {
+  flex: 1 1 152px;
+}
+.travel-dates .field:has([type="datetime-local"]) {
+  flex: 1 1 245px;
+}
+.travel-dates .field:has([name="quantity"]) {
+  flex: 0 1 125px;
+}
+.travel-dates p {
+  flex-basis: 100%;
+}
+.date-summary {
+  padding: 24px 0;
+  max-width: 65ch;
+}
+.date-summary p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.date-cards {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(min(306px, 100%), 1fr));
+}
+.date-match.account-card {
+  overflow: hidden;
+  padding: 0;
+}
+.date-match img {
+  aspect-ratio: 1.7;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.date-match > div {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+}
+.date-match h3 a:hover {
+  text-decoration: underline;
+}
+.date-match strong {
+  font-size: 20px;
+}
+@media (max-width: 620px) {
+  .date-discovery,
+  .availability-page {
+    padding-block: 24px 44px;
+  }
+  .service-tabs a {
+    padding-inline: 12px;
+  }
+  .travel-dates .field,
+  .travel-dates .field:has([name="quantity"]),
+  .travel-dates button {
+    flex: 1 1 100%;
+  }
+}
+.availability-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 20px;
+  margin: 22px 0;
+}
+.availability-page .account-card {
+  min-width: 0;
+}
+.availability-page .account-card .account-form.timed-fields {
+  margin-top: 0;
+}
+.availability-page .account-form button.secondary {
+  background: var(--paper);
+  color: var(--accent);
+  border: 1px solid var(--edge);
+}
+.availability-page .account-form button.secondary:hover {
+  background: var(--wash);
+}
+.paired-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(177px, 100%), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.time-note,
+.calendar-preview > p,
+.calendar-preview .section-heading p,
+.service-range h2 + p,
+.quote-detail > p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.calendar-preview {
+  margin-top: 22px;
+}
+.calendar-preview ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.calendar-preview li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.calendar-preview strong,
+.breakdown h2 {
+  text-transform: capitalize;
+}
+.calendar-preview [data-state="available"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.calendar-preview time {
+  font-weight: 600;
+  color: var(--ink);
+}
+.calendar-preview li[data-state="sold_out"] strong,
+.calendar-preview li[data-state="blocked"] strong {
+  color: light-dark(#8d3b21, #ffba96);
+}
+.availability-result,
+.quote-detail {
+  max-width: 810px;
+}
+.availability-result article {
+  margin-top: 12px;
+}
+.breakdown .section-heading {
+  margin-bottom: 12px;
+}
+.breakdown .section-heading strong {
+  font-size: 24px;
+  color: var(--accent);
+}
+.breakdown summary {
+  font-weight: 650;
+  margin-top: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.price-line {
+  padding: 12px 0;
+}
+.price-line dl {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.price-line dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.price-line dl > div:last-child {
+  font-weight: 700;
+  border: none;
+}
+@media (max-width: 880px) {
+  .availability-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

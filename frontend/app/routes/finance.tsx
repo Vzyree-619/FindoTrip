@@ -1,210 +1,69 @@
-import { AdminNavigation } from "../lib/admin-navigation";
+import { bookingLink, bookingArea } from "../lib/booking-links";
 import {
   Form,
   Link,
-  data,
-  redirect,
-  useActionData,
   useLoaderData,
+  useActionData,
   useNavigation,
-  type LoaderFunctionArgs,
-  type ActionFunctionArgs,
+  useLocation,
+  type MetaFunction,
 } from "react-router";
-import type { components } from "../api/schema";
+import { loader, action } from "../lib/finance.server";
+import { price } from "../lib/listing";
+import { localTime } from "../lib/local-time";
 import { useFeedbackFocus } from "../lib/feedback-focus";
-import {
-  csrfCookie,
-  identityRequest,
-  publicOrigin,
-  readIdentityForm,
-} from "../lib/identity.server";
-
-type S = components["schemas"];
+import { Arrow } from "../components/brand";
+import { useViewer } from "../root";
+import styles from "../styles/finance.css?url";
+export { action, loader };
+export const links = () => [{ rel: "stylesheet", href: styles }];
 export const headers = () => ({ "Cache-Control": "no-store" });
-export const meta = () => [{ title: "Payments and finance · FindoTrip" }];
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  {
+    title:
+      (data?.id
+        ? "Payment and refunds"
+        : data?.page?.statement.admin
+          ? "Platform finance"
+          : "Provider finance") + " · FindoTrip",
+  },
+];
 
-const issues: Record<string, string> = {
-  GATEWAY_UNAVAILABLE:
-    "Card checkout is unavailable. If you already opened checkout, check its status before trying again.",
-  PAYMENT_ALREADY_SELECTED:
-    "A payment method is already selected for this booking.",
-  BOOKING_NOT_PAYABLE:
-    "Payment opens when the provider confirms the booking and closes when service starts.",
-  INSUFFICIENT_PAYABLE: "The available provider balance is too low.",
-  REFUND_UNAVAILABLE:
-    "Check the remaining refundable amount and settlement status.",
-  PAYMENT_REQUIRES_REVIEW:
-    "The previous checkout attempt needs administrator review.",
-};
-function errorMessage(status: number, body: unknown) {
-  const code =
-    (body as { error?: { code?: string } } | null)?.error?.code ?? "";
+const money = (value: string) => "PKR " + price(value);
+
+function link(mine: boolean, section: string, state?: string, before?: string) {
   return (
-    issues[code] ??
-    (
-      {
-        401: "Sign in to view payments and finance.",
-        403: "Your account cannot perform this finance action.",
-        404: "This record could not be found.",
-        409: "The finance record changed. Refresh before retrying.",
-        422: "Check the amount, reference, and required fields.",
-      } as Record<number, string>
-    )[status] ??
-    "Finance is temporarily unavailable."
+    "/finance?" +
+    new URLSearchParams({
+      section,
+      ...(mine ? { mine: "true" } : {}),
+      ...(state ? { state } : {}),
+      ...(before ? { before } : {}),
+    })
   );
 }
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
-  const base = {
-    id: params.id ?? null,
-    csrf: csrfCookie(request),
-    key: crypto.randomUUID(),
-    payment: null as S["PaymentView"] | null,
-    statement: null as S["Statement"] | null,
-    error: null as string | null,
-    signIn: false,
-  };
-  try {
-    const path = params.id
-      ? `/api/v1/bookings/${encodeURIComponent(params.id)}/payment`
-      : "/api/v1/finance";
-    const { response, body } = await identityRequest(request, path);
-    if (!response.ok)
-      return data(
-        {
-          ...base,
-          error: errorMessage(response.status, body),
-          signIn: response.status === 401,
-        },
-        { status: response.status },
-      );
-    return data(
-      params.id
-        ? { ...base, payment: (body as S["PaymentResponse"]).data }
-        : { ...base, statement: (body as S["StatementResponse"]).data },
-    );
-  } catch {
-    return data({ ...base, error: errorMessage(503, null) }, { status: 503 });
-  }
-}
-
-function minor(value: string | null) {
-  const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(value?.trim() ?? "");
-  return match
-    ? (
-        BigInt(match[1]) * 100n +
-        BigInt((match[2] ?? "").padEnd(2, "0"))
-      ).toString()
-    : "";
-}
-
-export async function action({ request, params }: ActionFunctionArgs) {
-  if (request.headers.get("Origin") !== publicOrigin())
-    return data({ error: "Security check failed." }, { status: 403 });
-  try {
-    const f = await readIdentityForm(request, 8192);
-    const intent = f.get("intent");
-    const idempotency_key = f.get("key");
-    const amount_minor = minor(f.get("amount"));
-    const reason = f.get("reason");
-    let path = "/api/v1/finance";
-    let input: unknown;
-    if (params.id && intent === "confirm_offline_refund") {
-      input = {
-        idempotency_key,
-        command: {
-          action: intent,
-          refund_id: f.get("refund_id"),
-          evidence: f.get("evidence"),
-        },
-      };
-    } else if (params.id) {
-      if (intent !== "stripe" && intent !== "offline" && intent !== "refunds")
-        return data({ error: "Unknown payment action." }, { status: 422 });
-      path = `/api/v1/bookings/${encodeURIComponent(params.id)}/payment/${intent}`;
-      input =
-        intent === "stripe"
-          ? undefined
-          : intent === "offline"
-            ? { reference: f.get("reference") }
-            : { idempotency_key, amount_minor, reason };
-    } else {
-      const payout_id = f.get("payout_id");
-      const booking_id = f.get("booking_id");
-      const command =
-        intent === "request_payout"
-          ? { action: intent, amount_minor }
-          : intent === "record_payout"
-            ? { action: intent, payout_id, evidence: f.get("evidence") }
-            : intent === "approve_payout" || intent === "fail_payout"
-              ? { action: intent, payout_id, reason }
-              : intent === "resolve"
-                ? { action: intent, booking_id, resolution: reason }
-                : intent === "dispute"
-                  ? { action: intent, booking_id, reason }
-                  : intent === "adjust"
-                    ? {
-                        action: intent,
-                        provider_id: f.get("provider_id"),
-                        amount_minor,
-                        increase: f.get("direction") === "increase",
-                        reason,
-                      }
-                    : null;
-      if (!command)
-        return data({ error: "Unknown finance action." }, { status: 422 });
-      input = { idempotency_key, command };
-    }
-    const { response, body } = await identityRequest(
-      request,
-      path,
-      "POST",
-      input,
-      false,
-      f.get("csrf") ?? "",
-    );
-    if (!response.ok)
-      return data(
-        { error: errorMessage(response.status, body) },
-        { status: response.status },
-      );
-    if (intent === "stripe") {
-      const checkout = (body as S["PaymentResponse"]).data.payment
-        ?.checkout_url;
-      if (checkout) {
-        const url = new URL(checkout);
-        if (
-          url.protocol === "https:" &&
-          url.host === "checkout.stripe.com" &&
-          !url.username &&
-          !url.password
-        )
-          return redirect(url.href, 303);
-      }
-    }
-    return redirect(
-      params.id
-        ? `/bookings/${encodeURIComponent(params.id)}/payment`
-        : "/finance",
-      303,
-    );
-  } catch {
-    return data({ error: errorMessage(503, null) }, { status: 503 });
-  }
-}
-
-function money(value: string) {
-  const n = BigInt(value),
-    absolute = n < 0n ? -n : n;
-  return `PKR ${n < 0n ? "−" : ""}${absolute / 100n}.${String(absolute % 100n).padStart(2, "0")}`;
-}
 function label(value: string) {
   return value.replaceAll("_", " ");
 }
 
 export default function FinancePage() {
-  const { id, csrf, key, payment, statement, error, signIn } =
-    useLoaderData<typeof loader>();
+  const {
+    id,
+    csrf,
+    key,
+    payment,
+    page,
+    section,
+    state,
+    before,
+    mine,
+    error,
+    signIn,
+  } = useLoaderData<typeof loader>();
+  const statement = page?.statement;
+  const viewer = useViewer();
+  const area = bookingArea(useLocation().search);
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
@@ -231,27 +90,54 @@ export default function FinancePage() {
     <main
       id="main"
       tabIndex={-1}
-      className="mx-auto max-w-4xl space-y-5 px-6 py-10"
+      className={
+        id ? "mx-auto max-w-3xl space-y-5 px-6 py-10" : "finance-page space-y-5"
+      }
     >
-      {statement?.admin && <AdminNavigation />}
-      <nav className="flex flex-wrap gap-4">
-        <Link className="underline" to={id ? `/bookings/${id}` : "/bookings"}>
-          {id ? "Booking" : "Bookings"}
+      {id && (
+        <Link className="back-link" to={bookingLink(id, area)}>
+          Back to booking
         </Link>
-        <Link className="underline" to="/finance">
-          Provider finance
-        </Link>
-      </nav>
-      <h1 className="text-3xl font-semibold">
-        {id
-          ? "Payment and refunds"
-          : statement?.admin
-            ? "Platform finance"
-            : "Provider finance"}
-      </h1>
+      )}
+      <div className="page-heading">
+        <div>
+          <h1>
+            {id
+              ? "Payment and refunds"
+              : statement?.admin
+                ? "Platform finance"
+                : "Provider finance"}
+          </h1>
+          {page && (
+            <p>
+              {page.statement.admin ? "All providers" : "Your provider account"}{" "}
+              · As of <time dateTime={page.as_of}>{localTime(page.as_of)}</time>
+            </p>
+          )}
+        </div>
+        {page && (
+          <div className="wrap-actions">
+            {viewer?.admin && viewer.provider && (
+              <Link className="text-link" to={link(!mine, "ledger")}>
+                {mine ? "View platform" : "View my account"} <Arrow />
+              </Link>
+            )}
+            {page.statement.admin && (
+              <Link className="action secondary" to="/admin/reports">
+                Platform reports <Arrow />
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
       {(error || result?.error) && (
         <p ref={feedback} tabIndex={-1} role="alert" className="notice">
-          {error || result?.error}
+          {error || result?.error}{" "}
+          {error && !id && !signIn && (
+            <Link className="underline" to={link(mine, "ledger")}>
+              Back to ledger
+            </Link>
+          )}
         </p>
       )}
       {signIn && (
@@ -361,32 +247,230 @@ export default function FinancePage() {
             )}
         </>
       )}
-      {statement && (
+      {page && statement && (
         <>
-          <section className="account-card">
-            <p>Available {money(statement.available_minor)}</p>
-            <p>Reserved for payouts {money(statement.reserved_minor)}</p>
+          <section
+            className="account-card ledger-balances"
+            aria-label="Account balances"
+          >
+            <div>
+              <h2>
+                {statement.admin
+                  ? "Net provider payable"
+                  : "Available for payout"}
+              </h2>
+              <strong>{money(statement.available_minor)}</strong>
+            </div>
+            <div>
+              <h2>Reserved for payouts</h2>
+              <strong>{money(statement.reserved_minor)}</strong>
+            </div>
+            <div>
+              <h2>Commission posted</h2>
+              <strong>{money(page.commission_minor)}</strong>
+            </div>
+            <p>
+              All-time ledger balances in PKR. Offline payments go directly to
+              providers and do not add to these balances.
+            </p>
           </section>
-          {statement.can_request_payout && (
-            <Form method="post" className="account-card account-form">
-              {hidden("request_payout")}
-              {amount}
-              <button disabled={busy}>Request payout</button>
-            </Form>
+          <div className="finance-links">
+            <nav aria-label="Finance activity">
+              <Link
+                aria-current={section === "ledger" ? "page" : undefined}
+                to={link(mine, "ledger")}
+              >
+                Ledger
+              </Link>
+              <Link
+                aria-current={section === "payouts" ? "page" : undefined}
+                to={link(mine, "payouts")}
+              >
+                Payouts
+              </Link>
+              <Link
+                aria-current={section === "disputes" ? "page" : undefined}
+                to={link(mine, "disputes")}
+              >
+                Disputes
+              </Link>
+            </nav>
+            <div className="wrap-actions">
+              <Link className="text-link" to={link(mine, "payouts", "pending")}>
+                {page.pending_payouts} pending{" "}
+                {page.pending_payouts === 1 ? "payout" : "payouts"} <Arrow />
+              </Link>
+              <Link className="text-link" to={link(mine, "disputes", "open")}>
+                {page.open_disputes} open{" "}
+                {page.open_disputes === 1 ? "dispute" : "disputes"} <Arrow />
+              </Link>
+            </div>
+          </div>
+          {section === "ledger" && statement.admin && (
+            <details className="account-card finance-command">
+              <summary>Record a provider adjustment</summary>
+              <Form method="post" className="account-form">
+                {hidden("adjust")}
+                <label className="field">
+                  Provider ID
+                  <input name="provider_id" required />
+                </label>
+                <label className="field">
+                  Adjustment
+                  <select name="direction" required defaultValue="">
+                    <option value="" disabled>
+                      Choose a direction
+                    </option>
+                    <option value="increase">Increase payable</option>
+                    <option value="decrease">Decrease payable</option>
+                  </select>
+                </label>
+                {amount}
+                {reason}
+                <button disabled={busy}>Record adjustment</button>
+              </Form>
+            </details>
           )}
-          {statement.payouts.length > 0 && (
-            <section className="account-card space-y-3">
-              <h2 className="text-xl font-semibold">Payouts</h2>
-              {statement.payouts.map((p) => (
-                <article key={p.id} className="space-y-2 border-t pt-3">
+          {section === "payouts" && statement.can_request_payout && (
+            <section className="account-card finance-command">
+              <h2>Request a payout</h2>
+              {BigInt(statement.available_minor) > 0n ? (
+                <Form className="account-form" method="post">
+                  {hidden("request_payout")}
+                  {amount}
+                  <button disabled={busy}>Request payout</button>
+                </Form>
+              ) : (
+                <p>
+                  You can request a payout once a positive payable balance is
+                  posted.
+                </p>
+              )}
+            </section>
+          )}
+          {section === "disputes" && !statement.admin && (
+            <details className="account-card finance-command">
+              <summary>Dispute a commission</summary>
+              <p>Use the booking ID of a captured card payment.</p>
+              <Form className="account-form" method="post">
+                {hidden("dispute")}
+                <label className="field">
+                  Booking ID
+                  <input name="booking_id" required />
+                </label>
+                {reason}
+                <button disabled={busy}>Dispute commission</button>
+              </Form>
+            </details>
+          )}
+          <section className="account-card finance-entries">
+            <div className="section-heading">
+              <h2>
+                {section === "ledger"
+                  ? "Recent ledger entries"
+                  : section === "payouts"
+                    ? "Payouts"
+                    : "Commission disputes"}
+              </h2>
+              {section !== "ledger" && (
+                <Form
+                  method="get"
+                  className="entry-filter"
+                  key={section + state}
+                >
+                  {mine && <input type="hidden" name="mine" value="true" />}
+                  <input type="hidden" name="section" value={section} />
+                  <label className="field">
+                    <span className="sr-only">Status</span>
+                    <select name="state" defaultValue={state}>
+                      <option value="">All statuses</option>
+                      {(section === "payouts"
+                        ? ["pending", "requested", "approved", "paid", "failed"]
+                        : ["open", "resolved"]
+                      ).map((value) => (
+                        <option key={value} value={value}>
+                          {value === "pending"
+                            ? "Requested or approved"
+                            : value.charAt(0).toUpperCase() + value.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="secondary" disabled={busy}>
+                    Filter
+                  </button>
+                </Form>
+              )}
+            </div>
+            {section === "ledger" && statement.transfers.length > 0 && (
+              <ol className="ledger-list">
+                {statement.transfers.map((t) => (
+                  <li key={t.id}>
+                    <div>
+                      <time dateTime={t.created_at}>
+                        {localTime(t.created_at)}
+                      </time>
+                      {statement.admin && (
+                        <small>
+                          Provider <bdi>{t.provider_id}</bdi>
+                        </small>
+                      )}
+                    </div>
+                    <div className="money-path">
+                      <span>
+                        <span className="sr-only">Debit </span>
+                        {label(t.debit)}
+                      </span>
+                      <Arrow />
+                      <span>
+                        <span className="sr-only">Credit </span>
+                        {label(t.credit)}
+                      </span>
+                    </div>
+                    <strong>{money(t.amount_minor)}</strong>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {statement.transfers.length > 0 && (
+              <p className="ledger-key">
+                The arrow runs from the debited account to the credited account.
+              </p>
+            )}
+            {statement.payouts.map((p) => (
+              <article className="statement-row" key={p.id}>
+                <div>
+                  <h3>
+                    {money(p.amount_minor)}{" "}
+                    <span className="state-label" data-state={p.state}>
+                      {label(p.state)}
+                    </span>
+                  </h3>
                   <p>
-                    {money(p.amount_minor)} · {label(p.state)}
-                    {statement.admin ? ` · Provider ${p.provider_id}` : ""}
+                    Requested{" "}
+                    <time dateTime={p.created_at}>
+                      {localTime(p.created_at)}
+                    </time>
                   </p>
+                  <p>
+                    Payout <bdi>{p.id}</bdi>
+                  </p>
+                  {statement.admin && (
+                    <p>
+                      Provider <bdi>{p.provider_id}</bdi>
+                    </p>
+                  )}
                   {p.evidence && <p>Evidence {p.evidence}</p>}
-                  {statement.admin &&
-                    ["requested", "approved"].includes(p.state) && (
-                      <>
+                </div>
+                {statement.admin &&
+                  (p.state === "requested" || p.state === "approved") && (
+                    <div className="statement-decisions">
+                      <details>
+                        <summary>
+                          {p.state === "requested"
+                            ? "Review request"
+                            : "Record settlement"}
+                        </summary>
                         <Form method="post" className="account-form">
                           {hidden(
                             p.state === "requested"
@@ -395,7 +479,10 @@ export default function FinancePage() {
                           )}
                           <input type="hidden" name="payout_id" value={p.id} />
                           {p.state === "requested" ? (
-                            reason
+                            <label className="field">
+                              Approval reason
+                              <input name="reason" maxLength={200} required />
+                            </label>
                           ) : (
                             <label className="field">
                               External settlement reference
@@ -408,84 +495,104 @@ export default function FinancePage() {
                               : "Record external settlement"}
                           </button>
                         </Form>
+                      </details>
+                      <details>
+                        <summary>Release a failed payout</summary>
                         <Form method="post" className="account-form">
                           {hidden("fail_payout")}
                           <input type="hidden" name="payout_id" value={p.id} />
-                          {reason}
-                          <button disabled={busy}>Release failed payout</button>
+                          <label className="field">
+                            Failure reason
+                            <input name="reason" maxLength={200} required />
+                          </label>
+                          <button className="danger" disabled={busy}>
+                            Release failed payout
+                          </button>
                         </Form>
-                      </>
-                    )}
-                </article>
-              ))}
-            </section>
-          )}
-          {statement.admin && (
-            <Form method="post" className="account-card account-form">
-              {hidden("adjust")}
-              <label className="field">
-                Provider ID
-                <input name="provider_id" required />
-              </label>
-              <label className="field">
-                Adjustment
-                <select name="direction">
-                  <option value="increase">Increase payable</option>
-                  <option value="decrease">Decrease payable</option>
-                </select>
-              </label>
-              {amount}
-              {reason}
-              <button disabled={busy}>Record adjustment</button>
-            </Form>
-          )}
-          {(statement.can_request_payout || statement.admin) && (
-            <Form method="post" className="account-card account-form">
-              {hidden(statement.admin ? "resolve" : "dispute")}
-              <label className="field">
-                Booking ID
-                <input name="booking_id" required />
-              </label>
-              {reason}
-              <button disabled={busy}>
-                {statement.admin
-                  ? "Resolve commission dispute"
-                  : "Dispute commission"}
-              </button>
-            </Form>
-          )}
-          {statement.disputes.length > 0 && (
-            <section className="account-card">
-              <h2 className="text-xl font-semibold">Commission disputes</h2>
-              <ul>
-                {statement.disputes.map((d) => (
-                  <li key={d.booking_id}>
+                      </details>
+                    </div>
+                  )}
+              </article>
+            ))}
+            {statement.disputes.map((d) => (
+              <article className="statement-row" key={d.booking_id}>
+                <div>
+                  <h3>
                     <Link
-                      className="underline"
-                      to={`/bookings/${d.booking_id}/payment`}
+                      className="text-link"
+                      to={bookingLink(
+                        d.booking_id,
+                        statement.admin ? "admin" : "provider",
+                        "payment",
+                      )}
                     >
-                      {d.booking_id}
-                    </Link>{" "}
-                    · {d.reason} · {d.resolution ?? "Awaiting review"}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section className="account-card">
-            <h2 className="text-xl font-semibold">Recent ledger entries</h2>
-            {statement.transfers.length ? (
-              <ul className="divide-y">
-                {statement.transfers.map((t) => (
-                  <li key={t.id} className="py-2">
-                    {money(t.amount_minor)} · Debit {label(t.debit)} · Credit{" "}
-                    {label(t.credit)}
-                    {statement.admin ? ` · Provider ${t.provider_id}` : ""}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No entries yet.</p>
+                      Booking payment <Arrow />
+                    </Link>
+                  </h3>
+                  <p>
+                    Booking <bdi>{d.booking_id}</bdi>
+                  </p>
+                  {statement.admin && (
+                    <p>
+                      Provider <bdi>{d.provider_id}</bdi>
+                    </p>
+                  )}
+                  <p>{d.reason}</p>
+                  <p>
+                    {d.resolution ? (
+                      <>Resolution · {d.resolution}</>
+                    ) : (
+                      "Awaiting review"
+                    )}
+                  </p>
+                </div>
+                {statement.admin && !d.resolution && (
+                  <Form method="post" className="account-form">
+                    {hidden("resolve")}
+                    <input
+                      type="hidden"
+                      name="booking_id"
+                      value={d.booking_id}
+                    />
+                    <label className="field">
+                      Resolution
+                      <textarea name="reason" maxLength={400} required />
+                    </label>
+                    <button disabled={busy}>Resolve commission dispute</button>
+                  </Form>
+                )}
+              </article>
+            ))}
+            {statement.payouts.length +
+              statement.transfers.length +
+              statement.disputes.length ===
+              0 && (
+              <p className="ledger-key">
+                {before
+                  ? "No more records in this view."
+                  : state
+                    ? "No records match this status."
+                    : section === "ledger"
+                      ? "No entries yet."
+                      : section === "payouts"
+                        ? "No payouts requested yet."
+                        : "No commission disputes recorded."}
+              </p>
+            )}
+            {(before || page.next_before) && (
+              <nav className="pagination" aria-label="Finance pages">
+                {before && (
+                  <Link to={link(mine, section, state)}>First page</Link>
+                )}
+                {page.next_before && (
+                  <Link
+                    rel="next"
+                    to={link(mine, section, state, page.next_before)}
+                  >
+                    More {section === "ledger" ? "entries" : section} <Arrow />
+                  </Link>
+                )}
+              </nav>
             )}
           </section>
         </>

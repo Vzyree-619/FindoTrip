@@ -29,7 +29,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["decide"];
+        post: operations["decide_account_appeal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports": {
         parameters: {
             query?: never;
@@ -316,6 +332,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["request_diagnostic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderate_reviews"];
         put?: never;
         post?: never;
         delete?: never;
@@ -619,7 +651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail"];
+        get: operations["payment_detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -747,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail"];
+        get: operations["catalog_detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -763,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_conversations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -830,6 +862,22 @@ export interface paths {
         get: operations["statement"];
         put?: never;
         post: operations["finance_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["finance_page"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1348,6 +1396,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/provider/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_reviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/providers/{provider_id}": {
         parameters: {
             query?: never;
@@ -1435,7 +1499,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["staff_list"];
+        get: operations["staff_ticket_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1483,7 +1547,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["inbox"];
+        get: operations["visitor_inbox"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1517,7 +1581,7 @@ export interface paths {
         };
         get: operations["customer_list"];
         put?: never;
-        post: operations["create"];
+        post: operations["create_ticket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1722,6 +1786,18 @@ export interface components {
             data: components["schemas"]["AdminBooking"][];
             request_id: string;
         };
+        AdminOverview: {
+            as_of: string;
+            days: components["schemas"]["BookingDay"][];
+            /** @description All queues are current, independent of the chart period. */
+            queues: components["schemas"]["ReviewQueues"];
+            /** @description Five most recently created holds in the selected period, newest first. */
+            recent: components["schemas"]["AdminBooking"][];
+        };
+        AdminOverviewResponse: {
+            data: components["schemas"]["AdminOverview"];
+            request_id: string;
+        };
         Announcement: {
             body: string;
             delivered_at: string;
@@ -1843,6 +1919,25 @@ export interface components {
         };
         /** @enum {string} */
         BookingAction: "submit" | "accept" | "reject" | "cancel" | "complete" | "no_show" | "admin_cancel" | "admin_confirm" | "report_offline_payment";
+        BookingDay: {
+            /**
+             * Format: int64
+             * @description Includes later cancellations, counted only once per booking.
+             */
+            confirmed: number;
+            /** @description Local date on which the hold was created, in Asia/Karachi. */
+            date: string;
+            /** Format: int64 */
+            holds: number;
+            /** Format: int64 */
+            properties: number;
+            /** Format: int64 */
+            submitted: number;
+            /** Format: int64 */
+            tours: number;
+            /** Format: int64 */
+            vehicles: number;
+        };
         BookingResponse: {
             data: components["schemas"]["Booking"];
             request_id: string;
@@ -1855,6 +1950,11 @@ export interface components {
             status: string;
             title: string;
         };
+        /**
+         * @description The quantity a traveler can request. One private group occupies a departure.
+         * @enum {string}
+         */
+        BookingUnit: "room" | "vehicle" | "seat" | "group";
         BookingsResponse: {
             data: components["schemas"]["BookingSummary"][];
             request_id: string;
@@ -2086,6 +2186,12 @@ export interface components {
             phone: string;
             submit: boolean;
         };
+        EnrollmentQueueResponse: {
+            data: components["schemas"]["EnrollmentDto"][];
+            /** @description Pass this value as before with the same status filter. */
+            next_before?: string | null;
+            request_id: string;
+        };
         EnrollmentsResponse: {
             data: components["schemas"]["EnrollmentDto"][];
             request_id: string;
@@ -2142,7 +2248,9 @@ export interface components {
         };
         Favorite: {
             available: boolean;
+            city?: string | null;
             id: string;
+            image_id?: string | null;
             kind: string;
             title: string;
         };
@@ -2194,6 +2302,23 @@ export interface components {
         FinanceInput: {
             command: components["schemas"]["FinanceCommand"];
             idempotency_key: string;
+        };
+        FinancePage: {
+            as_of: string;
+            /** @description Sums and open counts cover the whole selected scope, independent of filtering. */
+            commission_minor: string;
+            /** @description Opaque position in the current section. Preserve the filter and role. */
+            next_before?: string | null;
+            /** Format: int64 */
+            open_disputes: number;
+            /** Format: int64 */
+            pending_payouts: number;
+            /** @description Only the selected collection is populated. Admin balances cover all providers. */
+            statement: components["schemas"]["Statement"];
+        };
+        FinancePageResponse: {
+            data: components["schemas"]["FinancePage"];
+            request_id: string;
         };
         FinanceRefund: {
             amount_minor: string;
@@ -2513,6 +2638,7 @@ export interface components {
         };
         Payout: {
             amount_minor: string;
+            created_at: string;
             evidence?: string | null;
             id: string;
             provider_id: string;
@@ -2622,6 +2748,10 @@ export interface components {
         ProviderResponse: {
             data: components["schemas"]["ProviderDto"];
             request_id: string;
+        };
+        QueuedReview: {
+            review: components["schemas"]["Review"];
+            title: string;
         };
         QuoteDto: {
             configuration_changed: boolean;
@@ -2810,8 +2940,16 @@ export interface components {
             kind: string;
             label: string;
             start?: string | null;
+            unit: components["schemas"]["BookingUnit"];
         };
         ResourceOptions: {
+            /** Format: int32 */
+            max_stay?: number | null;
+            /**
+             * Format: int32
+             * @description Local nights, present for configured properties only.
+             */
+            min_stay?: number | null;
             resources: components["schemas"]["ResourceOption"][];
             timezone: string;
             /** Format: int32 */
@@ -2887,6 +3025,29 @@ export interface components {
             data: components["schemas"]["Review"][];
             request_id: string;
         };
+        ReviewPage: {
+            items: components["schemas"]["QueuedReview"][];
+            next_after?: string | null;
+        };
+        ReviewPageResponse: {
+            data: components["schemas"]["ReviewPage"];
+            request_id: string;
+        };
+        ReviewQueues: {
+            /** Format: int64 */
+            new_inquiries: number;
+            /** Format: int64 */
+            open_tickets: number;
+            /**
+             * Format: int64
+             * @description Unique guest reviews with at least one unresolved report.
+             */
+            pending_reviews: number;
+            /** Format: int64 */
+            submitted_listings: number;
+            /** Format: int64 */
+            submitted_providers: number;
+        };
         ReviewResponse: {
             data: components["schemas"]["Review"];
             request_id: string;
@@ -2930,6 +3091,7 @@ export interface components {
         SearchMatch: {
             availability: components["schemas"]["Availability"];
             listing_id: string;
+            unit: components["schemas"]["BookingUnit"];
         };
         SearchResponse: {
             data: components["schemas"]["SearchMatch"][];
@@ -3138,6 +3300,7 @@ export interface components {
         };
         Transfer: {
             amount_minor: string;
+            created_at: string;
             credit: string;
             debit: string;
             id: string;
@@ -3237,6 +3400,8 @@ export interface components {
             flagged: components["schemas"]["Review"][];
             invitations: components["schemas"]["Invitation"][];
             received: components["schemas"]["Review"][];
+            /** @description Up to three current or upcoming confirmed trips in service order. */
+            trips: components["schemas"]["BookingSummary"][];
             written: components["schemas"]["Review"][];
         };
         WorkspaceResponse: {
@@ -3275,7 +3440,7 @@ export interface operations {
             };
         };
     };
-    decide: {
+    decide_account_appeal: {
         parameters: {
             query?: never;
             header?: never;
@@ -3603,7 +3768,14 @@ export interface operations {
     };
     admin_enrollments: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Filter by application status */
+                status?: string;
+                /** @description Cursor from the preceding page in the same filter */
+                before?: string;
+                /** @description Page size, 1 to 100. Defaults to 100. */
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3615,7 +3787,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EnrollmentsResponse"];
+                    "application/json": components["schemas"]["EnrollmentQueueResponse"];
                 };
             };
             400: {
@@ -4035,6 +4207,52 @@ export interface operations {
             };
         };
     };
+    overview: {
+        parameters: {
+            query?: {
+                /** @description 7 (default), 28 or 90 calendar days including today in Asia/Karachi */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverviewResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
     reports: {
         parameters: {
             query: {
@@ -4118,6 +4336,56 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
+    moderate_reviews: {
+        parameters: {
+            query?: {
+                /** @description pending (default) or hidden */
+                filter?: string;
+                /** @description next_after from the same filter */
+                after?: string;
+                /** @description 1–50, default 12 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5340,7 +5608,7 @@ export interface operations {
             };
         };
     };
-    detail: {
+    payment_detail: {
         parameters: {
             query?: never;
             header?: never;
@@ -5666,7 +5934,7 @@ export interface operations {
             };
         };
     };
-    detail: {
+    catalog_detail: {
         parameters: {
             query?: never;
             header?: never;
@@ -5751,7 +6019,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_conversations: {
         parameters: {
             query?: {
                 before?: string;
@@ -5927,6 +6195,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatementResponse"];
+                };
+            };
+        };
+    };
+    finance_page: {
+        parameters: {
+            query?: {
+                /** @description ledger (default), payouts or disputes */
+                section?: string;
+                /** @description Payouts accept pending, requested, approved, paid or failed. Disputes accept open or resolved. */
+                state?: string;
+                /** @description Continuation of the selected section */
+                before?: string;
+                /** @description An administrator with a provider account can request just their own records */
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinancePageResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
                 };
             };
         };
@@ -7302,7 +7622,10 @@ export interface operations {
     };
     workspace: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Skip the separate provider and moderation queues */
+                traveler_only?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7492,6 +7815,7 @@ export interface operations {
     download: {
         parameters: {
             query?: {
+                /** @description Omit for the full image. Use thumbnail for image previews or card for the small listing crop. */
                 variant?: string;
             };
             header?: never;
@@ -8335,6 +8659,56 @@ export interface operations {
             };
         };
     };
+    provider_reviews: {
+        parameters: {
+            query?: {
+                /** @description unanswered (default), replied or all */
+                filter?: string;
+                /** @description next_after from the same filter */
+                after?: string;
+                /** @description 1–50, default 12 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityErrorResponse"];
+                };
+            };
+        };
+    };
     provider: {
         parameters: {
             query?: never;
@@ -8610,7 +8984,7 @@ export interface operations {
             };
         };
     };
-    staff_list: {
+    staff_ticket_list: {
         parameters: {
             query?: {
                 state?: string;
@@ -8706,7 +9080,7 @@ export interface operations {
             };
         };
     };
-    inbox: {
+    visitor_inbox: {
         parameters: {
             query?: never;
             header?: never;
@@ -8795,7 +9169,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_ticket: {
         parameters: {
             query?: never;
             header?: never;

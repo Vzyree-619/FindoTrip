@@ -1,4 +1,5 @@
 import express from "express";
+import { immutableAssets } from "./immutable-assets.mjs";
 import { createRequestHandler } from "@react-router/express";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { writeProxyUnavailable } from "./proxy-error.mjs";
@@ -44,10 +45,7 @@ app.use(
     },
   }),
 );
-app.use(
-  "/assets",
-  express.static("build/client/assets", { immutable: true, maxAge: "1y" }),
-);
+app.use("/assets", immutableAssets);
 app.use(express.static("build/client", { maxAge: "1h" }));
 const build = await import("../build/server/index.js");
 app.all("*", createRequestHandler({ build, mode: "production" }));

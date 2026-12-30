@@ -10,7 +10,6 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import { useFeedbackFocus } from "../lib/feedback-focus";
-import { AdminNavigation } from "../lib/admin-navigation";
 import {
   csrfCookie,
   identityRequest,
@@ -182,7 +181,6 @@ export default function AdminPromotions() {
       )}
       {list && (
         <>
-          <AdminNavigation />
           {result?.message && (
             <p ref={feedback} tabIndex={-1} role="alert" className="notice">
               {result.message}

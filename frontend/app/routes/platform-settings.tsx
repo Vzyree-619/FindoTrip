@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -10,7 +9,13 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
-import type { components } from "../api/schema";
+import { serverClient } from "../lib/client.server";
+import { ApiResponseError } from "../lib/api-client";
+import { localTime } from "../lib/local-time";
+import { SymbolIcon } from "../components/symbol";
+import styles from "../styles/settings.css?url";
+export const links = () => [{ rel: "stylesheet", href: styles }];
+export const meta = () => [{ title: "Platform settings · FindoTrip" }];
 import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
@@ -53,6 +58,7 @@ const historyLabels: Record<string, string> = {
   listing_submissions_resumed: "Listing submissions resumed",
   inquiry_alerts_paused: "Inquiry alerts paused",
   inquiry_alerts_resumed: "Inquiry alerts resumed",
+  account_email_template_updated: "Account email template updated",
   active_session_limit_changed: "Active session limit changed",
 };
 export const headers = () => ({ "Cache-Control": "no-store" });
@@ -76,21 +82,18 @@ function message(status: number) {
 export async function loader({ request }: LoaderFunctionArgs) {
   const csrf = csrfCookie(request);
   try {
-    const { response, body } = await identityRequest(request, endpoint);
-    if (response.ok) {
-      return data({
-        csrf,
-        settings: (body as components["schemas"]["PlatformSettingsResponse"])
-          .data,
-        error: null,
-      });
-    }
+    const { data: settings } = await serverClient(request).platformSettings();
     return data(
-      { csrf, settings: null, error: message(response.status) },
-      { status: response.status },
+      { settings, csrf, error: null, signIn: false },
+      { headers: headers() },
     );
-  } catch {
-    return data({ csrf, settings: null, error: message(503) }, { status: 503 });
+  } catch (e) {
+    const status =
+      e instanceof ApiResponseError && e.status >= 400 ? e.status : 503;
+    return data(
+      { csrf, settings: null, error: message(status), signIn: status === 401 },
+      { status, headers: headers() },
+    );
   }
 }
 
@@ -173,274 +176,311 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 
+function SettingFields({ csrf, revision }: { csrf: string; revision: number }) {
+  return (
+    <>
+      <input type="hidden" name="csrf" value={csrf} />
+      <input type="hidden" name="revision" value={revision} />
+    </>
+  );
+}
+function Reason() {
+  return (
+    <label className="field">
+      Reason for change
+      <textarea name="reason" required minLength={3} maxLength={800} rows={2} />
+    </label>
+  );
+}
+const limits = [
+  {
+    name: "duration",
+    key: "booking_hold_minutes",
+    heading: "Booking hold duration",
+    label: "Duration in minutes",
+    min: 5,
+    max: 30,
+    unit: "minutes",
+    button: "Save hold duration",
+    help: "Applies to new holds. A hold can also expire when the service begins.",
+  },
+  {
+    name: "session_limit",
+    key: "active_session_limit",
+    heading: "Active sign-in sessions",
+    label: "Maximum active sessions per account",
+    min: 1,
+    max: 20,
+    unit: "per account",
+    button: "Save session limit",
+    help: "The limit covers web and mobile. At the next sign-in the oldest extra sessions are signed out.",
+  },
+] as const;
+const notes = {
+  booking_holds_paused:
+    "Existing bookings can still be managed while new holds are paused.",
+  registration_paused:
+    "Existing accounts can still sign in while new registration is paused.",
+  listing_submissions_paused:
+    "Pausing submissions stops providers sending listings for review.",
+  inquiry_alerts_paused:
+    "Inquiries remain in the staff queue while email alerts are paused.",
+};
+
 export default function PlatformSettings() {
-  const { csrf, settings, error } = useLoaderData<typeof loader>();
+  const { csrf, settings, error, signIn } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const feedback = useFeedbackFocus<HTMLParagraphElement>(result);
   const busy = useNavigation().state !== "idle";
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="mx-auto max-w-3xl space-y-5 px-6 py-8"
-    >
-      {settings && <AdminNavigation />}
-      <h1 className="text-3xl font-semibold">Platform settings</h1>
+    <main id="main" tabIndex={-1} className="platform-settings">
+      <div className="page-heading">
+        <div>
+          <h1>Platform settings</h1>
+          {settings && (
+            <p>
+              Revision {settings.revision} · Changes take effect when you save.
+              Each change requires a reason.
+            </p>
+          )}
+        </div>
+        {settings && (
+          <Link to="/admin/audit" className="action secondary">
+            <SymbolIcon name="audit" /> Audit history
+          </Link>
+        )}
+      </div>
       {(error ?? result?.error) && (
         <p ref={feedback} tabIndex={-1} className="notice" role="alert">
-          {error ?? result?.error}
+          {error ?? result?.error}{" "}
+          {signIn && (
+            <Link className="underline" to="/login">
+              Sign in
+            </Link>
+          )}
         </p>
       )}
       {settings && (
-        <>
-          {pauseControls.map(({ key, heading, label }) => (
-            <section className="account-card space-y-4" key={key}>
-              <h2 className="text-xl font-semibold">{heading}</h2>
-              <p>
-                Status:{" "}
-                {settings[key]
-                  ? "Paused"
-                  : key === "inquiry_alerts_paused"
-                    ? "Enabled"
-                    : "Open"}
-              </p>
-              {key === "inquiry_alerts_paused" && (
-                <>
-                  <p>
-                    Inquiries still appear in the staff queue while their email
-                    alerts are paused.
-                  </p>
-                  {!settings.integrations.inquiry_alerts_configured && (
-                    <p>No inquiry alert recipient is configured.</p>
-                  )}
-                </>
-              )}
-              {key === "booking_holds_paused" && (
-                <p>
-                  Existing bookings can still be managed while new holds are
-                  paused.
-                </p>
-              )}
-
-              <Form
-                method="post"
-                className="account-form"
-                key={settings.revision}
-              >
-                <input type="hidden" name="csrf" value={csrf} />
-                <input
-                  type="hidden"
-                  name="revision"
-                  value={settings.revision}
-                />
-                <input type="hidden" name="control" value={key} />
-                <input
-                  type="hidden"
-                  name="paused"
-                  value={String(!settings[key])}
-                />
-                <label className="field">
-                  Reason for change
-                  <textarea
-                    name="reason"
-                    required
-                    minLength={3}
-                    maxLength={800}
-                    rows={3}
-                  />
-                </label>
-                <button disabled={busy}>
-                  {settings[key] ? "Resume " + label : "Pause " + label}
-                </button>
-              </Form>
+        <div className="settings-grid">
+          <div>
+            <section className="account-card settings-panel">
+              <h2>Service access</h2>
+              {pauseControls.map(({ key, heading, label }) => {
+                const paused = settings[key];
+                const unconfigured =
+                  key === "inquiry_alerts_paused" &&
+                  !settings.integrations.inquiry_alerts_configured;
+                return (
+                  <details key={key + "-" + settings.revision}>
+                    <summary>
+                      <span>{heading}</span>
+                      <strong
+                        data-state={
+                          paused
+                            ? "paused"
+                            : unconfigured
+                              ? "unconfigured"
+                              : "open"
+                        }
+                      >
+                        {paused
+                          ? "Paused"
+                          : unconfigured
+                            ? "No recipient"
+                            : key === "inquiry_alerts_paused"
+                              ? "Enabled"
+                              : "Open"}
+                      </strong>
+                      <SymbolIcon name="down" size={17} />
+                    </summary>
+                    <p>{notes[key]}</p>
+                    {unconfigured && (
+                      <p>No inquiry alert recipient is configured.</p>
+                    )}
+                    <Form method="post" className="account-form">
+                      <SettingFields csrf={csrf} revision={settings.revision} />
+                      <input type="hidden" name="control" value={key} />
+                      <input
+                        type="hidden"
+                        name="paused"
+                        value={String(!paused)}
+                      />
+                      <Reason />
+                      <button
+                        className={paused ? "" : "danger"}
+                        disabled={busy}
+                      >
+                        {(paused ? "Resume " : "Pause ") + label}
+                      </button>
+                    </Form>
+                  </details>
+                );
+              })}
             </section>
-          ))}
-          <section className="account-card space-y-4">
-            <h2 className="text-xl font-semibold">Booking hold duration</h2>
-            <p>
-              Changes apply to new holds. A hold may still expire at the service
-              start time.
-            </p>
-            <Form
-              method="post"
-              className="account-form"
-              key={settings.revision}
+            <section className="account-card settings-panel">
+              <h2>Booking and account limits</h2>
+              {limits.map(
+                ({
+                  key,
+                  heading,
+                  name,
+                  label,
+                  min,
+                  max,
+                  help,
+                  button,
+                  unit,
+                }) => (
+                  <details key={key + "-" + settings.revision}>
+                    <summary>
+                      <span>{heading}</span>
+                      <strong>
+                        {settings[key]} {unit}
+                      </strong>
+                      <SymbolIcon name="down" size={17} />
+                    </summary>
+                    <p>{help}</p>
+                    <Form method="post" className="account-form">
+                      <SettingFields csrf={csrf} revision={settings.revision} />
+                      <label className="field">
+                        {label} ({min}–{max})
+                        <input
+                          name={name}
+                          type="number"
+                          min={min}
+                          max={max}
+                          step={1}
+                          defaultValue={settings[key]}
+                          required
+                        />
+                      </label>
+                      <Reason />
+                      <button disabled={busy}>{button}</button>
+                    </Form>
+                  </details>
+                ),
+              )}
+            </section>
+            <section
+              className="account-card settings-panel"
+              id="account-emails"
             >
-              <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="revision" value={settings.revision} />
-              <label className="field">
-                Duration in minutes
-                <input
-                  name="duration"
-                  type="number"
-                  min={5}
-                  max={30}
-                  step={1}
-                  required
-                  defaultValue={settings.booking_hold_minutes}
-                />
-              </label>
-              <label className="field">
-                Reason for change
-                <textarea
-                  name="reason"
-                  required
-                  minLength={3}
-                  maxLength={800}
-                  rows={3}
-                />
-              </label>
-              <button disabled={busy}>Save hold duration</button>
-            </Form>
-          </section>
-          <section className="account-card space-y-4">
-            <h2 className="text-xl font-semibold">Active sign-in sessions</h2>
-            <p>
-              The limit applies across web and mobile. On the next sign-in, the
-              oldest active sessions above the limit are signed out.
-            </p>
-            <Form
-              method="post"
-              className="account-form"
-              key={settings.revision}
-            >
-              <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="revision" value={settings.revision} />
-              <label className="field">
-                Maximum active sessions per account
-                <input
-                  type="number"
-                  name="session_limit"
-                  min={1}
-                  max={20}
-                  step={1}
-                  defaultValue={settings.active_session_limit}
-                  required
-                />
-              </label>
-              <label className="field">
-                Reason for change
-                <textarea
-                  name="reason"
-                  rows={2}
-                  minLength={3}
-                  maxLength={800}
-                  required
-                />
-              </label>
-              <button disabled={busy}>Save session limit</button>
-            </Form>
-          </section>
-          <section className="account-card space-y-4" id="account-emails">
-            <h2 className="text-xl font-semibold">Account email templates</h2>
-            <p>
-              Every message includes the account link, single-use token, and
-              expiry instructions.
-            </p>
-            {settings.email_templates.map((template) => (
-              <Form
-                method="post"
-                className="account-form"
-                key={`${template.kind}-${template.revision}`}
-              >
-                <h3>
-                  {template.kind === "verify"
-                    ? "Verify email address"
-                    : "Reset password"}
-                </h3>
-                <input type="hidden" name="csrf" value={csrf} />
-                <input
-                  type="hidden"
-                  name="email_template"
-                  value={template.kind}
-                />
-                <input
-                  type="hidden"
-                  name="revision"
-                  value={template.revision}
-                />
-                <label className="field">
-                  Subject
-                  <input
-                    name="subject"
-                    defaultValue={template.subject}
-                    minLength={3}
-                    maxLength={120}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  Additional instructions
-                  <textarea
-                    name="introduction"
-                    rows={3}
-                    maxLength={1000}
-                    defaultValue={template.introduction}
-                  />
-                </label>
-                <label className="field">
-                  Reason for change
-                  <textarea
-                    name="reason"
-                    rows={2}
-                    minLength={3}
-                    maxLength={800}
-                    required
-                  />
-                </label>
-                <button disabled={busy}>Save email template</button>
-              </Form>
-            ))}
-          </section>
-          <section className="account-card space-y-3">
-            <h2 className="text-xl font-semibold">Runtime integrations</h2>
-            <dl>
-              <dt>Stripe test checkout</dt>
-              <dd>
-                {settings.integrations.stripe_test_checkout_configured
-                  ? "Configured"
-                  : "Unavailable"}
-              </dd>
-              <dt>Account email</dt>
-              <dd>
-                {settings.integrations.email_delivery_configured
-                  ? "Delivery provider configured"
-                  : "Development mailbox"}
-              </dd>
-              <dt>Media storage</dt>
-              <dd>
-                {settings.integrations.media_object_storage_configured
-                  ? "Private object storage"
-                  : "Local filesystem"}
-              </dd>
-            </dl>
-          </section>
-          <section className="account-card space-y-3">
-            <h2 className="text-xl font-semibold">Recent changes</h2>
-            {settings.history.length === 0 && <p>No changes recorded.</p>}
-            <ol className="space-y-3">
-              {settings.history.map((event, i) => (
-                <li key={i}>
-                  <p>
-                    {historyLabels[event.action] ?? event.action} ·{" "}
-                    <time dateTime={event.created_at}>
-                      {event.created_at.slice(0, 10)}
-                    </time>
-                  </p>
-                  <p className="break-words">{event.reason}</p>
-                  {event.actor_id && (
-                    <Link
-                      className="underline"
-                      to={`/admin/accounts/${event.actor_id}`}
-                    >
-                      Administrator account
-                    </Link>
-                  )}
-                </li>
+              <h2>Account email templates</h2>
+              <p>
+                Every message includes the account link, single-use token and
+                expiry instructions.
+              </p>
+              {settings.email_templates.map((t) => (
+                <details key={t.kind + "-" + t.revision}>
+                  <summary>
+                    <span>
+                      {t.kind === "verify"
+                        ? "Verify email address"
+                        : "Reset password"}
+                    </span>
+                    <strong>Revision {t.revision}</strong>
+                    <SymbolIcon name="down" size={17} />
+                  </summary>
+                  <Form method="post" className="account-form">
+                    <SettingFields csrf={csrf} revision={t.revision} />
+                    <input type="hidden" name="email_template" value={t.kind} />
+                    <label className="field">
+                      Subject
+                      <input
+                        name="subject"
+                        defaultValue={t.subject}
+                        minLength={3}
+                        maxLength={120}
+                        required
+                      />
+                    </label>
+                    <label className="field">
+                      Additional instructions
+                      <textarea
+                        name="introduction"
+                        rows={3}
+                        maxLength={1000}
+                        defaultValue={t.introduction}
+                      />
+                    </label>
+                    <Reason />
+                    <button disabled={busy}>Save email template</button>
+                  </Form>
+                </details>
               ))}
-            </ol>
-          </section>
-        </>
+            </section>
+          </div>
+          <div>
+            <section className="account-card settings-runtime">
+              <h2>Runtime integrations</h2>
+              <dl>
+                {[
+                  [
+                    "Stripe test checkout",
+                    settings.integrations.stripe_test_checkout_configured
+                      ? "Configured"
+                      : "Unavailable",
+                  ],
+                  [
+                    "Account email",
+                    settings.integrations.email_delivery_configured
+                      ? "Delivery provider configured"
+                      : "Development mailbox",
+                  ],
+                  [
+                    "Media storage",
+                    settings.integrations.media_object_storage_configured
+                      ? "Private object storage"
+                      : "Local filesystem",
+                  ],
+                  [
+                    "Inquiry alerts",
+                    settings.integrations.inquiry_alerts_configured
+                      ? "Recipient configured"
+                      : "No recipient configured",
+                  ],
+                ].map(([name, status]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{status}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link to="/admin/operations" className="text-link">
+                View operations
+              </Link>
+            </section>
+            <section className="account-card settings-history">
+              <h2>Recent changes</h2>
+              {settings.history.length === 0 && <p>No changes recorded.</p>}
+              <ol>
+                {settings.history.map((event, i) => (
+                  <li key={i}>
+                    <strong>
+                      {historyLabels[event.action] ??
+                        event.action.replaceAll("_", " ")}
+                    </strong>
+                    <time dateTime={event.created_at}>
+                      {localTime(event.created_at)}
+                    </time>
+                    <p>{event.reason}</p>
+                    {event.actor_id && (
+                      <Link
+                        className="text-link"
+                        to={
+                          "/admin/accounts/" +
+                          encodeURIComponent(event.actor_id)
+                        }
+                      >
+                        Administrator account
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
       )}
     </main>
   );

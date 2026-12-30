@@ -1,8 +1,68 @@
 import type { components } from "./schema.d.ts";
-
-type Health = components["schemas"]["HealthResponse"];
-type Ready = components["schemas"]["ReadyResponse"];
-type Version = components["schemas"]["VersionResponse"];
+import { object } from "./validation/common.ts";
+import {
+  isHealth,
+  isReady,
+  isVersion,
+  isMessage,
+  isMe,
+  isTokens,
+  isSessions,
+  isEnrollments,
+  isEnrollmentQueue,
+} from "./validation/identity.ts";
+import {
+  isListing,
+  isListings,
+  isMedia,
+  isMediaList,
+  isProvider,
+  isAvailability,
+  isCalendar,
+  isInventory,
+  isQuote,
+  isBooking,
+  isBookings,
+  isBookingNotifications,
+  isPayment,
+  isStatement,
+  isFinancePage,
+  type FinanceSection,
+  isResources,
+  isAvailableSearch,
+} from "./validation/marketplace.ts";
+import {
+  isReviewPage,
+  isWorkspace,
+  isReview,
+  isReviewList,
+  isPrivacyExport,
+  isConversations,
+  isMessages,
+  isChatCommand,
+  isPresence,
+  isVisitorInbox,
+  isVisitorThread,
+  isTicketList,
+  isTicket,
+  isStaffTicket,
+  isTemplates,
+  isAnnouncementInbox,
+  isBroadcast,
+  isBroadcasts,
+} from "./validation/workspace.ts";
+import {
+  isAdminAccounts,
+  isAdminAccount,
+  isAdminBookings,
+  isAdminOverview,
+  isAdminAudit,
+  isDiagnostic,
+  isAdminOperations,
+  isAdminReport,
+  isPlatformSettings,
+} from "./validation/administration.ts";
+type Schemas = components["schemas"];
 type Fetch = typeof globalThis.fetch;
 
 export class ApiUnavailableError extends Error {
@@ -23,627 +83,6 @@ export class ApiResponseError extends Error {
   }
 }
 
-function object(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function envelope(
-  value: unknown,
-): value is { data: Record<string, unknown>; request_id: string } {
-  return (
-    object(value) && object(value.data) && typeof value.request_id === "string"
-  );
-}
-function isHealth(value: unknown): value is Health {
-  return (
-    envelope(value) &&
-    value.data.status === "ok" &&
-    typeof value.data.service === "string" &&
-    typeof value.data.version === "string"
-  );
-}
-function isReady(value: unknown): value is Ready {
-  return (
-    envelope(value) &&
-    value.data.status === "ready" &&
-    value.data.database === "up" &&
-    typeof value.data.schema_version === "string"
-  );
-}
-function isVersion(value: unknown): value is Version {
-  return (
-    envelope(value) &&
-    ["service", "version", "api_version", "contract_version"].every(
-      (key) => typeof value.data[key] === "string",
-    )
-  );
-}
-
-type Schemas = components["schemas"];
-function isMessage(value: unknown): value is Schemas["MessageResponse"] {
-  return envelope(value) && typeof value.data.message === "string";
-}
-function isMe(value: unknown): value is Schemas["MeResponse"] {
-  return (
-    envelope(value) &&
-    ["id", "email", "display_name"].every(
-      (key) => typeof value.data[key] === "string",
-    ) &&
-    typeof value.data.email_verified === "boolean" &&
-    typeof value.data.is_admin === "boolean" &&
-    Array.isArray(value.data.capabilities) &&
-    value.data.capabilities.every((v) => typeof v === "string") &&
-    object(value.data.preferences) &&
-    typeof value.data.preferences.language === "string" &&
-    typeof value.data.preferences.marketing === "boolean"
-  );
-}
-function isTokens(value: unknown): value is Schemas["TokensResponse"] {
-  return (
-    envelope(value) &&
-    ["access_token", "refresh_token", "session_id"].every(
-      (key) => typeof value.data[key] === "string",
-    ) &&
-    value.data.token_type === "Bearer" &&
-    typeof value.data.expires_in === "number"
-  );
-}
-function list(
-  value: unknown,
-): value is { data: Record<string, unknown>[]; request_id: string } {
-  return (
-    object(value) &&
-    typeof value.request_id === "string" &&
-    Array.isArray(value.data) &&
-    value.data.every(object)
-  );
-}
-function isSessions(value: unknown): value is Schemas["SessionsResponse"] {
-  return (
-    list(value) &&
-    value.data.every(
-      (v) =>
-        ["id", "kind", "device_name", "expires_at", "created_at"].every(
-          (key) => typeof v[key] === "string",
-        ) && typeof v.current === "boolean",
-    )
-  );
-}
-function isEnrollments(
-  value: unknown,
-): value is Schemas["EnrollmentsResponse"] {
-  return (
-    list(value) &&
-    value.data.every(
-      (v) =>
-        [
-          "id",
-          "user_id",
-          "capability",
-          "status",
-          "legal_name",
-          "business_name",
-          "phone",
-          "address",
-          "updated_at",
-        ].every((key) => typeof v[key] === "string") &&
-        Array.isArray(v.history) &&
-        v.history.every(
-          (h) =>
-            object(h) &&
-            ["action", "reason", "at"].every(
-              (key) => typeof h[key] === "string",
-            ),
-        ),
-    )
-  );
-}
-
-function isListing(value: unknown): value is Schemas["ListingResponse"] {
-  return envelope(value) && listingData(value.data);
-}
-function listingData(v: Record<string, unknown>) {
-  return (
-    [
-      "id",
-      "owner_id",
-      "kind",
-      "title",
-      "description",
-      "city",
-      "country",
-      "currency",
-      "rate_minor",
-      "status",
-    ].every((k) => typeof v[k] === "string") &&
-    typeof v.revision === "number" &&
-    typeof v.published === "boolean" &&
-    typeof v.featured === "boolean" &&
-    Array.isArray(v.amenities) &&
-    Array.isArray(v.media_ids) &&
-    Array.isArray(v.history) &&
-    (v.property === null || object(v.property)) &&
-    (v.vehicle === null || object(v.vehicle)) &&
-    (v.tour === null || object(v.tour))
-  );
-}
-function isListings(value: unknown): value is Schemas["ListingsResponse"] {
-  return (
-    envelope(value) &&
-    Array.isArray(value.data.items) &&
-    value.data.items.every((v) => object(v) && listingData(v)) &&
-    ["total", "page", "per_page"].every(
-      (k) => typeof value.data[k] === "number",
-    ) &&
-    typeof value.data.has_more === "boolean"
-  );
-}
-function mediaData(v: Record<string, unknown>) {
-  return (
-    ["id", "purpose", "content_type", "status"].every(
-      (k) => typeof v[k] === "string",
-    ) && typeof v.size === "number"
-  );
-}
-function isMedia(value: unknown): value is Schemas["MediaResponse"] {
-  return envelope(value) && mediaData(value.data);
-}
-function isMediaList(value: unknown): value is Schemas["MediaListResponse"] {
-  return list(value) && value.data.every(mediaData);
-}
-function isProvider(value: unknown): value is Schemas["ProviderResponse"] {
-  return (
-    envelope(value) &&
-    typeof value.data.id === "string" &&
-    typeof value.data.display_name === "string" &&
-    Array.isArray(value.data.capabilities) &&
-    value.data.capabilities.every((v) => typeof v === "string")
-  );
-}
-
-function availabilityData(v: Record<string, unknown>) {
-  return (
-    [
-      "listing_id",
-      "state",
-      "resource_id",
-      "start",
-      "end",
-      "timezone",
-      "currency",
-    ].every((k) => typeof v[k] === "string") &&
-    typeof v.listing_revision === "number" &&
-    typeof v.quantity === "number" &&
-    typeof v.configuration_version === "number" &&
-    typeof v.available_units === "number" &&
-    Array.isArray(v.lines) &&
-    (v.total_minor === null || typeof v.total_minor === "string")
-  );
-}
-function isAvailability(v: unknown): v is Schemas["AvailabilityResponse"] {
-  return envelope(v) && availabilityData(v.data);
-}
-function isCalendar(v: unknown): v is Schemas["CalendarResponse"] {
-  return list(v) && v.data.every(availabilityData);
-}
-function isInventory(v: unknown): v is Schemas["ConfigResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.version === "number" &&
-    object(v.data.listing) &&
-    listingData(v.data.listing) &&
-    (v.data.configuration === null || object(v.data.configuration))
-  );
-}
-function isQuote(v: unknown): v is Schemas["QuoteResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.id === "string" &&
-    typeof v.data.expires_at === "string" &&
-    typeof v.data.configuration_version === "number" &&
-    typeof v.data.current_configuration_version === "number" &&
-    typeof v.data.configuration_changed === "boolean" &&
-    object(v.data.snapshot) &&
-    availabilityData(v.data.snapshot)
-  );
-}
-function isBooking(v: unknown): v is Schemas["BookingResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.id === "string" &&
-    typeof v.data.title === "string" &&
-    typeof v.data.status === "string" &&
-    typeof v.data.payment_state === "string" &&
-    typeof v.data.hold_expires_at === "string" &&
-    object(v.data.details) &&
-    object(v.data.policy) &&
-    Array.isArray(v.data.actions) &&
-    Array.isArray(v.data.history) &&
-    object(v.data.snapshot) &&
-    availabilityData(v.data.snapshot)
-  );
-}
-function isBookings(v: unknown): v is Schemas["BookingsResponse"] {
-  return (
-    list(v) &&
-    v.data.every((row) =>
-      ["id", "title", "kind", "status", "service_start", "service_end"].every(
-        (key) => typeof row[key] === "string",
-      ),
-    )
-  );
-}
-function isBookingNotifications(
-  v: unknown,
-): v is Schemas["NotificationResponse"] {
-  return (
-    list(v) &&
-    v.data.every((row) =>
-      ["booking_id", "status", "created_at"].every(
-        (key) => typeof row[key] === "string",
-      ),
-    )
-  );
-}
-function isPayment(v: unknown): v is Schemas["PaymentResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.card_available === "boolean" &&
-    typeof v.data.may_pay === "boolean" &&
-    typeof v.data.admin === "boolean" &&
-    Array.isArray(v.data.refunds) &&
-    (v.data.payment === null || object(v.data.payment))
-  );
-}
-function isStatement(v: unknown): v is Schemas["StatementResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.available_minor === "string" &&
-    typeof v.data.reserved_minor === "string" &&
-    Array.isArray(v.data.transfers) &&
-    Array.isArray(v.data.payouts) &&
-    Array.isArray(v.data.disputes)
-  );
-}
-function isWorkspace(v: unknown): v is Schemas["WorkspaceResponse"] {
-  return (
-    envelope(v) &&
-    [
-      "favorites",
-      "written",
-      "received",
-      "flagged",
-      "invitations",
-      "eligible",
-    ].every((key) => Array.isArray(v.data[key])) &&
-    typeof v.data.deletion_requested === "boolean" &&
-    typeof v.data.admin === "boolean"
-  );
-}
-function reviewData(v: Record<string, unknown>) {
-  return (
-    typeof v.id === "string" &&
-    (v.booking_id === null || typeof v.booking_id === "string") &&
-    typeof v.listing_id === "string" &&
-    typeof v.author === "string" &&
-    typeof v.body === "string" &&
-    Array.isArray(v.photo_ids)
-  );
-}
-function isReview(v: unknown): v is Schemas["ReviewResponse"] {
-  return envelope(v) && reviewData(v.data);
-}
-function isReviewList(v: unknown): v is Schemas["ReviewList"] {
-  return list(v) && v.data.every(reviewData);
-}
-function isPrivacyExport(v: unknown): v is {
-  account: Record<string, unknown>;
-  bookings: unknown[];
-  favorites: unknown[];
-  reviews: unknown[];
-  payment_records: unknown[];
-} {
-  return (
-    object(v) &&
-    object(v.account) &&
-    Array.isArray(v.bookings) &&
-    Array.isArray(v.favorites) &&
-    Array.isArray(v.reviews) &&
-    Array.isArray(v.payment_records)
-  );
-}
-function isConversations(v: unknown): v is Schemas["ConversationsResponse"] {
-  return (
-    list(v) &&
-    v.data.every(
-      (row) =>
-        typeof row.id === "string" &&
-        typeof row.title === "string" &&
-        typeof row.unread === "number" &&
-        typeof row.archived === "boolean",
-    )
-  );
-}
-function chatMessage(v: Record<string, unknown>) {
-  return (
-    typeof v.id === "string" &&
-    typeof v.mine === "boolean" &&
-    (v.body === null || typeof v.body === "string") &&
-    typeof v.created_at === "string"
-  );
-}
-function isMessages(v: unknown): v is Schemas["MessagesResponse"] {
-  return (
-    object(v) &&
-    typeof v.messaging_blocked === "boolean" &&
-    list(v) &&
-    v.data.every(chatMessage)
-  );
-}
-function isChatCommand(v: unknown): v is Schemas["MessageResponse"] {
-  return (
-    object(v) &&
-    typeof v.request_id === "string" &&
-    (v.data === null || (object(v.data) && chatMessage(v.data)))
-  );
-}
-function isPresence(v: unknown): v is Schemas["PresenceResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.online === "boolean" &&
-    typeof v.data.typing === "boolean"
-  );
-}
-function visitorThread(v: Record<string, unknown>) {
-  return (
-    typeof v.id === "string" &&
-    typeof v.expires_at === "string" &&
-    Array.isArray(v.messages)
-  );
-}
-function isVisitorInbox(v: unknown): v is Schemas["VisitorInbox"] {
-  return list(v) && v.data.every(visitorThread);
-}
-function isVisitorThread(v: unknown): v is Schemas["VisitorResponse"] {
-  return envelope(v) && visitorThread(v.data);
-}
-function ticketSummary(v: Record<string, unknown>) {
-  return ["id", "subject", "category", "priority", "state", "updated_at"].every(
-    (k) => typeof v[k] === "string",
-  );
-}
-function ticketData(v: Record<string, unknown>) {
-  return (
-    object(v.ticket) && ticketSummary(v.ticket) && Array.isArray(v.messages)
-  );
-}
-function isTicketList(v: unknown): v is Schemas["TicketSummaries"] {
-  return list(v) && v.data.every(ticketSummary);
-}
-function isTicket(v: unknown): v is Schemas["TicketResponse"] {
-  return envelope(v) && ticketData(v.data);
-}
-function isStaffTicket(v: unknown): v is Schemas["StaffTicketResponse"] {
-  return (
-    envelope(v) &&
-    object(v.data.detail) &&
-    ticketData(v.data.detail) &&
-    Array.isArray(v.data.notes) &&
-    Array.isArray(v.data.events)
-  );
-}
-function isTemplates(v: unknown): v is Schemas["TemplatesResponse"] {
-  return (
-    list(v) &&
-    v.data.every(
-      (t) =>
-        typeof t.id === "string" &&
-        typeof t.name === "string" &&
-        typeof t.body === "string" &&
-        typeof t.active === "boolean",
-    )
-  );
-}
-function isAnnouncementInbox(v: unknown): v is Schemas["InboxResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.opted_in === "boolean" &&
-    typeof v.data.unread === "number" &&
-    Array.isArray(v.data.items) &&
-    v.data.items.every(
-      (row) =>
-        object(row) &&
-        ["id", "subject", "body", "delivered_at"].every(
-          (k) => typeof row[k] === "string",
-        ),
-    )
-  );
-}
-function broadcastData(v: Record<string, unknown>) {
-  return (
-    ["id", "subject", "body", "status", "audience", "scheduled_at"].every(
-      (k) => typeof v[k] === "string",
-    ) &&
-    typeof v.recipients === "number" &&
-    typeof v.reads === "number"
-  );
-}
-function isBroadcast(v: unknown): v is Schemas["BroadcastResponse"] {
-  return envelope(v) && broadcastData(v.data);
-}
-function isBroadcasts(v: unknown): v is Schemas["BroadcastsResponse"] {
-  return list(v) && v.data.every(broadcastData);
-}
-function accountData(v: Record<string, unknown>) {
-  return (
-    ["id", "display_name", "email", "status", "created_at"].every(
-      (k) => typeof v[k] === "string",
-    ) &&
-    typeof v.is_admin === "boolean" &&
-    typeof v.email_verified === "boolean"
-  );
-}
-function isAdminAccounts(v: unknown): v is Schemas["AdminAccountsResponse"] {
-  return list(v) && v.data.every(accountData);
-}
-function isAdminAccount(v: unknown): v is Schemas["AdminAccountResponse"] {
-  return (
-    envelope(v) &&
-    object(v.data.account) &&
-    accountData(v.data.account) &&
-    typeof v.data.caller_id === "string" &&
-    Array.isArray(v.data.audit) &&
-    Array.isArray(v.data.enrollments)
-  );
-}
-function isAdminBookings(v: unknown): v is Schemas["AdminBookingsResponse"] {
-  return (
-    list(v) &&
-    v.data.every((b) =>
-      ["id", "title", "kind", "status", "service_start", "service_end"].every(
-        (k) => typeof b[k] === "string",
-      ),
-    )
-  );
-}
-function isAdminAudit(v: unknown): v is Schemas["AuditResponse"] {
-  return (
-    envelope(v) &&
-    (v.data.next_before == null || typeof v.data.next_before === "string") &&
-    Array.isArray(v.data.events) &&
-    v.data.events.every(
-      (event) =>
-        object(event) &&
-        ["id", "subject_id", "action", "category", "created_at"].every(
-          (key) => typeof event[key] === "string",
-        ) &&
-        (event.actor_id == null || typeof event.actor_id === "string"),
-    )
-  );
-}
-function isDiagnostic(v: unknown): v is Schemas["DiagnosticResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.request_id === "string" &&
-    typeof v.data.method === "string" &&
-    (v.data.route == null || typeof v.data.route === "string") &&
-    Number.isInteger(v.data.status) &&
-    Number.isInteger(v.data.elapsed_ms) &&
-    typeof v.data.observed_at === "string"
-  );
-}
-function isAdminOperations(v: unknown): v is Schemas["OperationsResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.as_of === "string" &&
-    Number.isInteger(v.data.booking_notifications_due) &&
-    Array.isArray(v.data.jobs) &&
-    v.data.jobs.every(
-      (job) =>
-        object(job) &&
-        typeof job.job === "string" &&
-        (job.outcome == null ||
-          ["ok", "error", "timeout"].includes(String(job.outcome))) &&
-        (job.last_finished_at == null ||
-          typeof job.last_finished_at === "string") &&
-        (job.last_succeeded_at == null ||
-          typeof job.last_succeeded_at === "string") &&
-        typeof job.stale === "boolean",
-    )
-  );
-}
-function isAdminReport(v: unknown): v is Schemas["ReportResponse"] {
-  if (!envelope(v)) return false;
-  const d = v.data;
-  const minor = (value: unknown) =>
-    typeof value === "string" && /^-?\d+$/.test(value);
-  return (
-    ["from", "to", "as_of", "currency"].every(
-      (key) => typeof d[key] === "string",
-    ) &&
-    minor(d.gross_confirmed_minor) &&
-    Array.isArray(d.payments) &&
-    d.payments.every(
-      (row) =>
-        object(row) &&
-        typeof row.method === "string" &&
-        minor(row.collected_minor) &&
-        minor(row.refunded_minor) &&
-        minor(row.net_minor) &&
-        Number.isInteger(row.undated_refunds),
-    ) &&
-    object(d.bookings) &&
-    ["holds_created", "submitted", "confirmed", "cancelled"].every((key) =>
-      Number.isInteger((d.bookings as Record<string, unknown>)[key]),
-    ) &&
-    object(d.provider_response) &&
-    Number.isInteger(d.provider_response.submitted) &&
-    Number.isInteger(d.provider_response.responded) &&
-    (d.provider_response.mean_response_seconds == null ||
-      Number.isInteger(d.provider_response.mean_response_seconds)) &&
-    object(d.utilization) &&
-    [
-      "room_nights_capacity",
-      "room_nights_booked",
-      "shared_seats_capacity",
-      "shared_seats_booked",
-    ].every((key) =>
-      Number.isInteger((d.utilization as Record<string, unknown>)[key]),
-    ) &&
-    object(d.support) &&
-    Number.isInteger(d.support.opened) &&
-    Number.isInteger(d.support.replied) &&
-    Number.isInteger(d.support.reply_target_hours) &&
-    Number.isInteger(d.support.within_target) &&
-    Number.isInteger(d.support.missed_target) &&
-    Number.isInteger(d.support.awaiting_deadline) &&
-    (d.support.mean_first_reply_seconds == null ||
-      Number.isInteger(d.support.mean_first_reply_seconds))
-  );
-}
-function isPlatformSettings(
-  v: unknown,
-): v is Schemas["PlatformSettingsResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.booking_holds_paused === "boolean" &&
-    Number.isInteger(v.data.revision) &&
-    Array.isArray(v.data.history) &&
-    v.data.history.every(
-      (event) =>
-        object(event) &&
-        (event.actor_id === null ||
-          event.actor_id === undefined ||
-          typeof event.actor_id === "string") &&
-        typeof event.action === "string" &&
-        typeof event.reason === "string" &&
-        typeof event.created_at === "string",
-    )
-  );
-}
-function isResources(v: unknown): v is Schemas["OptionsResponse"] {
-  return (
-    envelope(v) &&
-    typeof v.data.timezone === "string" &&
-    typeof v.data.version === "number" &&
-    Array.isArray(v.data.resources) &&
-    v.data.resources.every(
-      (r) =>
-        object(r) &&
-        ["id", "kind", "label"].every((k) => typeof r[k] === "string"),
-    )
-  );
-}
-function isAvailableSearch(v: unknown): v is Schemas["SearchResponse"] {
-  return (
-    list(v) &&
-    v.data.every(
-      (r) =>
-        typeof r.listing_id === "string" &&
-        object(r.availability) &&
-        availabilityData(r.availability),
-    )
-  );
-}
 export function createApiClient(options: {
   origin: string;
   cookie?: string | null;
@@ -838,10 +277,43 @@ export function createApiClient(options: {
         "POST",
         input,
       ),
+    financePage: (
+      section: FinanceSection = "ledger",
+      filters: { state?: string; before?: string; mine?: boolean } = {},
+    ) => {
+      const params = new URLSearchParams({ section });
+      if (filters.state) params.set("state", filters.state);
+      if (filters.before) params.set("before", filters.before);
+      if (filters.mine) params.set("mine", "true");
+      return request(
+        "/api/v1/finance/statement?" + params,
+        (value): value is Schemas["FinancePageResponse"] =>
+          isFinancePage(value, section, !!filters.mine),
+      );
+    },
     finance: () => request("/api/v1/finance", isStatement),
     financeAction: (input: Schemas["FinanceInput"]) =>
       request("/api/v1/finance", isStatement, "POST", input),
-    workspace: () => request("/api/v1/me/workspace", isWorkspace),
+    workspace: (travelerOnly = false) =>
+      request(
+        "/api/v1/me/workspace" + (travelerOnly ? "?traveler_only=true" : ""),
+        isWorkspace,
+      ),
+    adminReviews: (filter: "pending" | "hidden" = "pending", after?: string) =>
+      request(
+        "/api/v1/admin/reviews?" +
+          new URLSearchParams({ filter, ...(after ? { after } : {}) }),
+        isReviewPage,
+      ),
+    providerReviews: (
+      filter: "unanswered" | "replied" | "all" = "unanswered",
+      after?: string,
+    ) =>
+      request(
+        "/api/v1/provider/reviews?" +
+          new URLSearchParams({ filter, ...(after ? { after } : {}) }),
+        isReviewPage,
+      ),
     saveSettings: (input: Schemas["SettingsInput"]) =>
       request("/api/v1/me/settings", isMe, "PUT", input),
     setFavorite: (id: string, saved: boolean) =>
@@ -1002,6 +474,11 @@ export function createApiClient(options: {
       request(`/api/v1/admin/audit${query ? `?${query}` : ""}`, isAdminAudit),
     adminRequestDiagnostic: (id: string) =>
       request(`/api/v1/admin/requests/${encodeURIComponent(id)}`, isDiagnostic),
+    adminOverview: (days: 7 | 28 | 90 = 7) =>
+      request(
+        `/api/v1/admin/overview?days=${days}`,
+        (v): v is Schemas["AdminOverviewResponse"] => isAdminOverview(v, days),
+      ),
     adminOperations: () =>
       request("/api/v1/admin/operations", isAdminOperations),
     adminReport: (from: string, to: string, replyTargetHours = 24) =>
@@ -1103,7 +580,20 @@ export function createApiClient(options: {
     enrollments: () => request("/api/v1/me/enrollments", isEnrollments),
     saveEnrollment: (input: components["schemas"]["EnrollmentInput"]) =>
       request("/api/v1/me/enrollments", isEnrollments, "PUT", input),
-    adminEnrollments: () => request("/api/v1/admin/enrollments", isEnrollments),
+    adminEnrollments: (
+      options: { status?: string; before?: string; limit?: number } = {},
+    ) => {
+      const params = new URLSearchParams();
+      if (options.status !== undefined) params.set("status", options.status);
+      if (options.before !== undefined) params.set("before", options.before);
+      if (options.limit !== undefined)
+        params.set("limit", String(options.limit));
+      const query = params.toString();
+      return request(
+        "/api/v1/admin/enrollments" + (query ? "?" + query : ""),
+        isEnrollmentQueue,
+      );
+    },
     decideEnrollment: (
       id: string,
       input: components["schemas"]["DecisionInput"],

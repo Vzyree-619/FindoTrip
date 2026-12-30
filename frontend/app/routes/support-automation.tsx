@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   Link,
@@ -143,7 +142,6 @@ export default function SupportAutomation() {
   const actionError = result && "error" in result ? result.error : null;
   return (
     <main id="main" tabIndex={-1} className="account-shell space-y-4">
-      {automation && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Support automation</h1>
       {(error || actionError) && (
         <p ref={feedback} tabIndex={-1} role="alert">

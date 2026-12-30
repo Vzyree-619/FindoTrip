@@ -7,7 +7,10 @@ const eslint = new ESLint({
     new URL("../eslint.config.mjs", import.meta.url),
   ),
 });
-const results = await eslint.lintFiles(["packages/api-client/src/index.ts"]);
+const results = await eslint.lintFiles([
+  "packages/api-client/src/index.ts",
+  "packages/api-client/src/validation/*.ts",
+]);
 const formatted = (await eslint.loadFormatter("stylish")).format(results);
 if (formatted) console.log(formatted);
 if (results.some((result) => result.errorCount || result.warningCount))

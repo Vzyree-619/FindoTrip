@@ -149,16 +149,6 @@ export default function Announcements() {
       tabIndex={-1}
       className="mx-auto max-w-4xl space-y-5 px-6 py-8"
     >
-      <nav className="flex gap-4">
-        <Link className="underline" to={staff ? "/staff/tickets" : "/account"}>
-          {staff ? "Staff ticket queue" : "My account"}
-        </Link>
-        {staff && (
-          <Link className="underline" to="/announcements">
-            Personal announcements
-          </Link>
-        )}
-      </nav>
       <h1 className="text-3xl font-semibold">
         {staff ? "Scheduled broadcasts" : "Announcements"}
       </h1>

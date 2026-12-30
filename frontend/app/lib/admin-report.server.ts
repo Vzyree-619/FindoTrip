@@ -1,5 +1,5 @@
-import { createApiClient, ApiResponseError } from "./api-client";
-import { readBackendOrigin } from "../../server/config.mjs";
+import { ApiResponseError } from "./api-client";
+import { serverClient } from "./client.server";
 
 const pakistanDay = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Karachi",
@@ -37,10 +37,7 @@ export async function readAdminReport(request: Request) {
       status: 422,
     };
   try {
-    const client = createApiClient({
-      origin: readBackendOrigin(process.env.API_INTERNAL_ORIGIN),
-      cookie: request.headers.get("Cookie"),
-    });
+    const client = serverClient(request);
     const report = (
       await client.adminReport(
         `${from}T00:00:00+05:00`,
@@ -50,7 +47,10 @@ export async function readAdminReport(request: Request) {
     ).data;
     return { from, to, target, report, error: null, status: 200 };
   } catch (error) {
-    const status = error instanceof ApiResponseError ? error.status : 503;
+    const status =
+      error instanceof ApiResponseError && error.status >= 400
+        ? error.status
+        : 503;
     const message =
       status === 401
         ? "Sign in to view reports."

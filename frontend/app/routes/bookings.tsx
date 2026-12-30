@@ -1,179 +1,38 @@
+import { bookingActions as labels, bookingLink } from "../lib/booking-links";
+import { BookingRows } from "../components/booking-rows";
+import { Arrow } from "../components/brand";
+import { rangeLabel } from "../components/availability";
+import { dateValue, localTime } from "../lib/local-time";
 import { useEffect, useState } from "react";
 import {
   Form,
   Link,
-  data,
-  redirect,
   useActionData,
   useLoaderData,
   useNavigation,
-  type LoaderFunctionArgs,
-  type ActionFunctionArgs,
+  type MetaFunction,
 } from "react-router";
-import type { components } from "../api/schema";
 import { useFeedbackFocus } from "../lib/feedback-focus";
-import {
-  csrfCookie,
-  identityRequest,
-  publicOrigin,
-  readIdentityForm,
-} from "../lib/identity.server";
+import { loader, action } from "../lib/bookings.server";
+import styles from "../styles/booking.css?url";
 
-type S = components["schemas"];
+export { loader, action };
 export const headers = () => ({ "Cache-Control": "no-store" });
-export const meta = () => [{ title: "Bookings · FindoTrip" }];
-
-const errorMessages: Record<string, string> = {
-  BOOKING_HOLDS_PAUSED:
-    "New booking holds are temporarily paused. Please try again later.",
-  PROMOTION_UNAVAILABLE:
-    "This promotion is no longer available. Request a new quote.",
-  QUOTE_CHANGED:
-    "The quote has changed. Check availability and request a new quote.",
-  QUOTE_EXPIRED: "This quote has expired. Request a new quote.",
-  QUOTE_USED:
-    "This quote already has a booking. Open your bookings to find it.",
-  HOLD_EXPIRED: "Your hold expired. Request a new quote to try again.",
-  INVENTORY_UNAVAILABLE: "The requested capacity is no longer available.",
-  IDEMPOTENCY_MISMATCH:
-    "This request key was already used. Open your bookings before trying again.",
-  LISTING_UNAVAILABLE: "The listing is no longer available.",
-};
-
-function errorText(status: number, body: unknown) {
-  const code =
-    (body as { error?: { code?: string } } | null)?.error?.code ?? "";
-  return (
-    errorMessages[code] ??
-    (
-      {
-        401: "Sign in to manage your bookings.",
-        403: "This action is unavailable to your account or booking state.",
-        404: "This booking or quote could not be found.",
-        409: "The booking changed. Reload to see the latest state.",
-        410: "The hold or quote has expired.",
-        422: "Check the dates, names, quantities, and any required reason.",
-      } as Record<number, string>
-    )[status] ??
-    "The booking service is unavailable. Try again."
-  );
-}
-
-export async function loader({ request, params }: LoaderFunctionArgs) {
-  const q = new URL(request.url).searchParams;
-  const state = {
-    quote: null as S["QuoteDto"] | null,
-    kind: null as string | null,
-    vehiclePolicy: null as S["Vehicle"] | null,
-    booking: null as S["Booking"] | null,
-    bookings: [] as S["BookingSummary"][],
-    notifications: [] as S["Notification"][],
-    error: null as string | null,
-    signIn: false,
-    csrf: csrfCookie(request),
-    key: crypto.randomUUID(),
-    provider: q.get("provider") === "true",
-    status: q.get("status") ?? "",
-    voucher: new URL(request.url).pathname.endsWith("/voucher"),
-    from: q.get("from") ?? "",
-    to: q.get("to") ?? "",
-  };
-  try {
-    const endpoint = params.quoteId
-      ? `/quotes/${encodeURIComponent(params.quoteId)}`
-      : params.id
-        ? `/bookings/${encodeURIComponent(params.id)}`
-        : `/bookings?${q}`;
-    const { response, body } = await identityRequest(
-      request,
-      "/api/v1" + endpoint,
-    );
-    if (!response.ok)
-      return data(
-        {
-          ...state,
-          error: errorText(response.status, body),
-          signIn: response.status === 401,
-        },
-        { status: response.status },
-      );
-    if (params.quoteId) {
-      state.quote = (body as S["QuoteResponse"]).data;
-      const listing = await identityRequest(
-        request,
-        `/api/v1/catalog/${encodeURIComponent(state.quote.snapshot.listing_id)}`,
-      );
-      if (!listing.response.ok)
-        return data(
-          { ...state, error: errorText(listing.response.status, listing.body) },
-          { status: listing.response.status },
-        );
-      const catalogListing = (listing.body as S["ListingResponse"]).data;
-      state.kind = catalogListing.kind;
-      state.vehiclePolicy = catalogListing.vehicle ?? null;
-    } else if (params.id) {
-      state.booking = (body as S["BookingResponse"]).data;
-    } else {
-      state.bookings = (body as S["BookingsResponse"]).data;
-      const inbox = await identityRequest(
-        request,
-        "/api/v1/booking-notifications",
-      );
-      if (inbox.response.ok)
-        state.notifications = (inbox.body as S["NotificationResponse"]).data;
-    }
-    return data(state);
-  } catch {
-    return data({ ...state, error: errorText(503, null) }, { status: 503 });
-  }
-}
-
-export async function action({ request, params }: ActionFunctionArgs) {
-  if (request.headers.get("Origin") !== publicOrigin()) {
-    return data({ error: "Security check failed." }, { status: 403 });
-  }
-  try {
-    const f = await readIdentityForm(request, 8192);
-    const idempotency_key = f.get("key");
-    const kind = f.get("kind");
-    const name = f.get("name")?.trim();
-    const count = Number(f.get("count"));
-    const details =
-      kind === "property"
-        ? { kind, guest_name: name, guests: count }
-        : kind === "vehicle"
-          ? { kind, driver_name: name, passengers: count }
-          : { kind, lead_name: name, participants: count };
-    const endpoint = params.quoteId
-      ? "/api/v1/bookings"
-      : `/api/v1/bookings/${encodeURIComponent(params.id ?? "")}/actions`;
-    const input = params.quoteId
-      ? { quote_id: params.quoteId, idempotency_key, details }
-      : {
-          idempotency_key,
-          action: f.get("action"),
-          reason: f.get("reason")?.trim() || null,
-        };
-    const { response, body } = await identityRequest(
-      request,
-      endpoint,
-      "POST",
-      input,
-      false,
-      f.get("csrf") ?? "",
-    );
-    if (!response.ok)
-      return data(
-        { error: errorText(response.status, body) },
-        { status: response.status },
-      );
-    return redirect(
-      `/bookings/${encodeURIComponent((body as S["BookingResponse"]).data.id)}`,
-    );
-  } catch {
-    return data({ error: errorText(503, null) }, { status: 503 });
-  }
-}
+export const links = () => [{ rel: "stylesheet", href: styles }];
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  {
+    title:
+      (data?.voucher
+        ? "Booking voucher"
+        : data?.quote
+          ? "Checkout"
+          : data?.booking
+            ? "Booking details"
+            : data?.provider
+              ? "Provider bookings"
+              : "My bookings") + " · FindoTrip",
+  },
+];
 
 function Countdown({ expires }: { expires: string }) {
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -189,7 +48,7 @@ function Countdown({ expires }: { expires: string }) {
   if (remaining === null)
     return (
       <p>
-        Hold expires at <time dateTime={expires}>{expires}</time>.
+        Hold expires at <time dateTime={expires}>{localTime(expires)}</time>.
       </p>
     );
   return (
@@ -200,18 +59,6 @@ function Countdown({ expires }: { expires: string }) {
     </p>
   );
 }
-
-const labels: Record<S["BookingAction"], string> = {
-  submit: "Request booking",
-  accept: "Accept booking",
-  reject: "Reject request",
-  cancel: "Cancel booking",
-  complete: "Mark completed",
-  no_show: "Record no-show",
-  admin_cancel: "Cancel as administrator",
-  admin_confirm: "Confirm as administrator",
-  report_offline_payment: "Record payment received offline",
-};
 
 function amount(minor: string | null | undefined) {
   if (minor == null) return "";
@@ -226,11 +73,13 @@ export default function Bookings() {
     vehiclePolicy,
     bookings,
     notifications,
+    inboxUnavailable,
     csrf,
     key,
     error,
     signIn,
     provider,
+    area,
     from,
     to,
     status,
@@ -253,20 +102,49 @@ export default function Bookings() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-3xl space-y-4 px-6 py-10"
+        className="mx-auto max-w-3xl space-y-4 px-6 py-10 booking-voucher"
       >
-        <Link className="underline print:hidden" to={`/bookings/${booking.id}`}>
-          Back to booking
+        <Link
+          className="back-link print:hidden"
+          to={bookingLink(booking.id, area)}
+        >
+          <Arrow back /> Back to booking
         </Link>
         <h1 className="text-3xl font-semibold">Booking voucher</h1>
         {valid ? (
-          <section className="account-card space-y-2">
-            <h2 className="text-xl font-semibold">{booking.title}</h2>
-            <p>Confirmation reference {booking.id}</p>
+          <section className="account-card voucher-details">
+            <div className="section-heading">
+              <h2>{booking.title}</h2>
+              <span className="state-label" data-state={booking.status}>
+                {booking.status}
+              </span>
+            </div>
             <p>
-              {booking.snapshot.start} to {booking.snapshot.end} ·{" "}
-              {booking.snapshot.timezone}
+              Confirmation reference <bdi>{booking.id}</bdi>
             </p>
+            <div className="service-interval">
+              <div>
+                <span>
+                  {booking.details.kind === "property"
+                    ? "Check-in"
+                    : booking.details.kind === "vehicle"
+                      ? "Pickup"
+                      : "Departure"}
+                </span>
+                <strong>{rangeLabel(booking.snapshot.start)}</strong>
+              </div>
+              <div>
+                <span>
+                  {booking.details.kind === "property"
+                    ? "Check-out"
+                    : booking.details.kind === "vehicle"
+                      ? "Return"
+                      : "Finish"}
+                </span>
+                <strong>{rangeLabel(booking.snapshot.end)}</strong>
+              </div>
+            </div>
+            <p>Service timezone · {booking.snapshot.timezone}</p>
             {booking.snapshot.promotion && (
               <p>
                 Promotion {booking.snapshot.promotion.code} saved{" "}
@@ -274,10 +152,17 @@ export default function Bookings() {
               </p>
             )}
             <p>{contact}</p>
-            <p>Booking total {amount(booking.snapshot.total_minor)}</p>
+            <p>
+              Booking total{" "}
+              <strong>{amount(booking.snapshot.total_minor)}</strong>
+            </p>
+            <p className="print-only">
+              FindoTrip · Present this reference to your provider. For payment
+              records, open Payment and refunds in your booking.
+            </p>
             <Link
               className="underline print:hidden"
-              to={`/bookings/${booking.id}/payment`}
+              to={bookingLink(booking.id, area, "payment")}
             >
               Payment receipt
             </Link>
@@ -305,20 +190,30 @@ export default function Bookings() {
       tabIndex={-1}
       className="mx-auto max-w-4xl space-y-5 px-6 py-10"
     >
-      <nav className="flex flex-wrap gap-4">
-        <Link className="underline" to="/catalog">
-          Explore
+      {booking && (
+        <Link
+          className="back-link"
+          to={
+            area === "admin"
+              ? "/admin/bookings"
+              : area === "provider"
+                ? "/bookings?provider=true"
+                : "/bookings"
+          }
+        >
+          <Arrow back />{" "}
+          {area === "admin"
+            ? "Booking queue"
+            : area === "provider"
+              ? "Provider bookings"
+              : "My bookings"}
         </Link>
-        <Link className="underline" to="/bookings">
-          My bookings
+      )}
+      {quote && (
+        <Link className="back-link" to={"/quotes/" + quote.id}>
+          <Arrow back /> Price quote
         </Link>
-        <Link className="underline" to="/bookings?provider=true">
-          Provider bookings
-        </Link>
-        <Link className="underline" to="/finance">
-          Provider finance
-        </Link>
-      </nav>
+      )}
       <h1 className="text-3xl font-semibold">
         {booking?.title ??
           (quote ? "Checkout" : provider ? "Provider bookings" : "My bookings")}
@@ -336,7 +231,8 @@ export default function Bookings() {
       {!error && quote && kind && (
         <section className="account-card space-y-3">
           <p>
-            {quote.snapshot.start} to {quote.snapshot.end} ·{" "}
+            {rangeLabel(quote.snapshot.start)} to{" "}
+            {rangeLabel(quote.snapshot.end)} ·{" "}
             {amount(quote.snapshot.total_minor)}
           </p>
           {quote.snapshot.promotion && (
@@ -398,15 +294,17 @@ export default function Bookings() {
         </section>
       )}
       {!error && booking && (
-        <>
+        <div className="booking-detail">
           <section className="account-card space-y-2">
             <p>
-              <strong>{booking.status.replaceAll("_", " ")}</strong> ·{" "}
-              {amount(booking.snapshot.total_minor)}
+              <strong className="state-label" data-state={booking.status}>
+                {booking.status.replaceAll("_", " ")}
+              </strong>{" "}
+              · {amount(booking.snapshot.total_minor)}
             </p>
             <p>
-              {booking.snapshot.start} to {booking.snapshot.end} ·{" "}
-              {booking.snapshot.timezone}
+              {rangeLabel(booking.snapshot.start)} to{" "}
+              {rangeLabel(booking.snapshot.end)} · {booking.snapshot.timezone}
             </p>
             <p>{contact}</p>
             <p>
@@ -429,7 +327,10 @@ export default function Bookings() {
                 Open a support ticket
               </Link>
             </p>
-            <Link className="underline" to={`/bookings/${booking.id}/payment`}>
+            <Link
+              className="underline"
+              to={bookingLink(booking.id, area, "payment")}
+            >
               Payment and refunds
             </Link>
             {booking.status === "held" && (
@@ -442,7 +343,7 @@ export default function Bookings() {
               <p>
                 <Link
                   className="underline"
-                  to={`/bookings/${booking.id}/voucher`}
+                  to={bookingLink(booking.id, area, "voucher")}
                 >
                   Booking voucher
                 </Link>
@@ -492,23 +393,27 @@ export default function Bookings() {
               <button disabled={busy}>Apply action</button>
             </Form>
           )}
-          <section className="account-card space-y-2">
-            <h2 className="text-xl font-semibold">Booking history</h2>
+          <section className="account-card booking-timeline">
+            <h2>Booking history</h2>
             <ol>
               {booking.history.map((e, i) => (
                 <li key={i}>
                   {e.status.replaceAll("_", " ")} ·{" "}
-                  <time dateTime={e.created_at}>{e.created_at}</time>
+                  <time dateTime={e.created_at}>{localTime(e.created_at)}</time>
                   {e.reason ? ` · ${e.reason}` : ""}
                 </li>
               ))}
             </ol>
           </section>
-        </>
+        </div>
       )}
       {!error && !booking && !quote && (
         <>
-          <Form method="get" className="account-card account-form">
+          <Form
+            method="get"
+            key={[provider, status, from, to].join("/")}
+            className="account-card account-form"
+          >
             <input type="hidden" name="provider" value={String(provider)} />
             <label className="field">
               Booking status
@@ -531,38 +436,45 @@ export default function Bookings() {
               </select>
             </label>
             <label className="field">
-              From (RFC3339 with time zone)
-              <input
-                name="from"
-                defaultValue={from}
-                placeholder="2026-12-01T00:00:00+05:00"
-              />
+              From (Pakistan time)
+              <input type="date" name="from" defaultValue={dateValue(from)} />
             </label>
             <label className="field">
               To (exclusive)
-              <input
-                name="to"
-                defaultValue={to}
-                placeholder="2026-12-31T00:00:00+05:00"
-              />
+              <input type="date" name="to" defaultValue={dateValue(to)} />
             </label>
             <button>Filter service dates</button>
           </Form>
 
-          <ul className="space-y-3">
-            {bookings.map((b) => (
-              <li className="account-card" key={b.id}>
-                <Link className="underline" to={`/bookings/${b.id}`}>
-                  {b.title}
+          {bookings.length ? (
+            <section className="account-card">
+              <h2>{provider ? "Your service bookings" : "Booking history"}</h2>
+              <BookingRows
+                area={provider ? "provider" : undefined}
+                rows={bookings}
+                showTime
+              />
+            </section>
+          ) : (
+            <section className="account-card empty-state">
+              <h2>No bookings in this view.</h2>
+              {from || to || status ? (
+                <Link
+                  className="text-link"
+                  to={provider ? "/bookings?provider=true" : "/bookings"}
+                >
+                  Clear filters
                 </Link>
-                <p>
-                  {b.status.replaceAll("_", " ")} · {b.service_start} to{" "}
-                  {b.service_end}
-                </p>
-              </li>
-            ))}
-          </ul>
-          {bookings.length === 0 && <p>No bookings in this view.</p>}
+              ) : (
+                <Link
+                  className="text-link"
+                  to={provider ? "/manage" : "/catalog"}
+                >
+                  {provider ? "Manage listings" : "Explore the catalog"}
+                </Link>
+              )}
+            </section>
+          )}
           {bookings.length === 50 && (
             <Link
               className="underline"
@@ -570,6 +482,12 @@ export default function Bookings() {
             >
               Older bookings
             </Link>
+          )}
+          {inboxUnavailable && (
+            <p role="status" className="notice">
+              Recent notifications are temporarily unavailable. Refresh to
+              retry.
+            </p>
           )}
           {notifications.length > 0 && (
             <section className="account-card">
@@ -579,11 +497,17 @@ export default function Bookings() {
                   <li key={i}>
                     <Link
                       className="underline"
-                      to={`/bookings/${n.booking_id}`}
+                      to={bookingLink(
+                        n.booking_id,
+                        provider ? "provider" : undefined,
+                      )}
                     >
                       {n.status.replaceAll("_", " ")}
                     </Link>{" "}
-                    · {n.created_at}
+                    ·{" "}
+                    <time dateTime={n.created_at}>
+                      {localTime(n.created_at)}
+                    </time>
                   </li>
                 ))}
               </ul>

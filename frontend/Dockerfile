@@ -2,7 +2,11 @@ FROM node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd3
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY frontend/ ./
+# Keep installed dependencies isolated from the host, including on a dirty checkout.
+COPY frontend/tsconfig.json frontend/react-router.config.ts frontend/tailwind.config.ts frontend/vite.config.ts frontend/postcss.config.cjs ./
+COPY frontend/app ./app
+COPY frontend/public ./public
+COPY frontend/server ./server
 COPY packages/api-client/src/ ../packages/api-client/src/
 RUN npm run build
 

@@ -1,4 +1,3 @@
-import { AdminNavigation } from "../lib/admin-navigation";
 import {
   Form,
   data,
@@ -53,7 +52,6 @@ export default function RequestDiagnostics() {
       tabIndex={-1}
       className="mx-auto max-w-3xl space-y-5 px-6 py-8"
     >
-      {authorized && <AdminNavigation />}
       <h1 className="text-3xl font-semibold">Request diagnostics</h1>
       {error && (
         <p className="notice" role="alert">

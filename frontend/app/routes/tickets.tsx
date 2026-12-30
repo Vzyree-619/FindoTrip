@@ -10,8 +10,11 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
+import { Arrow } from "../components/brand";
+import { serverClient } from "../lib/client.server";
+import { localTime } from "../lib/local-time";
 import type { components } from "../api/schema";
-import { createApiClient } from "../lib/api-client";
+import { ApiResponseError, createApiClient } from "../lib/api-client";
 import { useFeedbackFocus } from "../lib/feedback-focus";
 import {
   csrfCookie,
@@ -29,12 +32,6 @@ const firstResponseLabels: Record<string, string> = {
   overdue: "Overdue",
   pending: "Awaiting a public staff reply",
 };
-
-const supportTime = new Intl.DateTimeFormat("en-PK", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Karachi",
-});
 
 export const headers = () => ({ "Cache-Control": "no-store" });
 const statuses = ["open", "waiting", "resolved"];
@@ -55,7 +52,7 @@ function failure(status: number) {
   );
 }
 const staffPath = (request: Request) =>
-  new URL(request.url).pathname.startsWith("/staff/tickets");
+  new URL(request.url).pathname.toLowerCase().startsWith("/staff/tickets");
 const webBase = (staff: boolean) => (staff ? "/staff/tickets" : "/tickets");
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -63,6 +60,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = staffPath(request);
   const base = {
     staff,
+    paged: q.has("before"),
+    extrasUnavailable: false,
     csrf: csrfCookie(request),
     state: q.get("state") ?? "",
     priority: q.get("priority") ?? "",
@@ -79,44 +78,39 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     error: null as string | null,
     signIn: false,
   };
+  const client = serverClient(request);
   try {
-    const path =
-      "/api/v1" +
-      webBase(staff) +
-      (params.id ? `/${encodeURIComponent(params.id)}` : `?${q}`);
-    const r = await identityRequest(request, path);
-    if (!r.response.ok)
-      return data(
-        {
-          ...base,
-          error: failure(r.response.status),
-          signIn: r.response.status === 401,
-        },
-        { status: r.response.status },
-      );
-    if (staff) {
-      const templates = await identityRequest(
-        request,
-        "/api/v1/staff/support-templates",
-      );
-      if (templates.response.ok)
-        base.templates = (templates.body as S["TemplatesResponse"]).data;
+    if (!staff) {
+      if (params.id) base.detail = (await client.ticket(params.id)).data;
+      else base.list = (await client.tickets(q.toString())).data;
+    } else {
+      // A template or account lookup outage must not hide the queue or conversation.
+      const [tickets, templates, me] = await Promise.all([
+        params.id
+          ? client.staffTicket(params.id)
+          : client.staffTickets(q.toString()),
+        client.supportTemplates().catch(() => null),
+        params.id ? client.me().catch(() => null) : null,
+      ]);
+      base.templates = templates?.data ?? [];
+      base.extrasUnavailable = !templates || (!!params.id && !me);
+      if (Array.isArray(tickets.data)) base.list = tickets.data;
+      else {
+        base.privateTicket = tickets.data;
+        base.detail = tickets.data.detail;
+        base.actor = me?.data.id ?? null;
+      }
     }
-    if (!params.id)
-      return data({ ...base, list: (r.body as S["TicketSummaries"]).data });
-    if (!staff)
-      return data({ ...base, detail: (r.body as S["TicketResponse"]).data });
-    const me = await identityRequest(request, "/api/v1/me");
-    const privateTicket = (r.body as S["StaffTicketResponse"]).data;
-    const actor = me.response.ok ? (me.body as S["MeResponse"]).data.id : null;
-    return data({
-      ...base,
-      detail: privateTicket.detail,
-      privateTicket,
-      actor,
-    });
-  } catch {
-    return data({ ...base, error: failure(503) }, { status: 503 });
+    return data(base, { headers: headers() });
+  } catch (error) {
+    const status =
+      error instanceof ApiResponseError && error.status >= 400
+        ? error.status
+        : 503;
+    return data(
+      { ...base, error: failure(status), signIn: status === 401 },
+      { status, headers: headers() },
+    );
   }
 }
 
@@ -459,6 +453,8 @@ function TemplateEditor({
 export default function Tickets() {
   const {
     staff,
+    paged,
+    extrasUnavailable,
     csrf,
     list,
     state,
@@ -480,28 +476,37 @@ export default function Tickets() {
   const path = webBase(staff);
   const token = <input type="hidden" name="csrf" value={csrf} />;
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="mx-auto max-w-4xl space-y-5 px-6 py-8"
-    >
-      <nav className="flex flex-wrap gap-4">
-        <Link className="underline" to={path}>
-          {staff ? "Staff queue" : "My tickets"}
+    <main id="main" tabIndex={-1} className="support-desk space-y-5">
+      {detail && (
+        <Link className="back-link" to={path}>
+          Back to tickets
         </Link>
-        <Link className="underline" to={staff ? "/staff/support" : "/support"}>
-          {staff ? "Visitor inbox" : "Visitor support"}
-        </Link>
-        {staff && (
-          <Link className="underline" to="/staff/broadcasts">
-            Broadcasts
-          </Link>
+      )}
+      <div className="page-heading">
+        <div>
+          <h1>
+            {detail?.ticket.subject ??
+              (staff ? "Support workspace" : "Support tickets")}
+          </h1>
+          {!detail && !error && (
+            <p>
+              {staff
+                ? "Newest updates first. Filter by assignment to find requests that need an owner."
+                : "Keep track of conversations with the support team."}
+            </p>
+          )}
+        </div>
+        {!detail && !error && (
+          <a className="text-link" href={staff ? "#templates" : "#requests"}>
+            {staff ? "Reply templates" : "Your requests"} <Arrow />
+          </a>
         )}
-      </nav>
-      <h1 className="text-3xl font-semibold">
-        {detail?.ticket.subject ??
-          (staff ? "Support workspace" : "Support tickets")}
-      </h1>
+      </div>
+      {extrasUnavailable && (
+        <p role="status" className="notice">
+          Some staff tools could not load. Refresh to retry.
+        </p>
+      )}
       {(error ?? result?.error) && (
         <p ref={feedback} tabIndex={-1} role="alert" className="notice">
           {error ?? result?.error}
@@ -527,27 +532,20 @@ export default function Tickets() {
               />
             </section>
           )}
-          {staff && (
-            <section className="account-card">
-              <h2>Reply templates</h2>
-              <details>
-                <summary>New template</summary>
-                <TemplateEditor csrf={csrf} />
-              </details>
-              {templates.map((t) => (
-                <details key={t.id}>
-                  <summary>
-                    {t.name}
-                    {!t.active ? " (archived)" : ""}
-                  </summary>
-                  <TemplateEditor item={t} csrf={csrf} />
-                </details>
-              ))}
-            </section>
-          )}
-          <section className="account-card space-y-3">
-            <h2>{staff ? "Ticket queue" : "Your requests"}</h2>
-            <Form method="get" className="account-form">
+          <section className="account-card" id="requests">
+            <div className="section-heading">
+              <h2>{staff ? "Ticket queue" : "Your requests"}</h2>
+              {(state || priority || category || assignment || paged) && (
+                <Link to={path} className="text-link">
+                  Clear filters
+                </Link>
+              )}
+            </div>
+            <Form
+              method="get"
+              className="account-form filter-bar"
+              key={[state, priority, category, assignment].join("/")}
+            >
               <label className="field">
                 Status
                 <select name="state" defaultValue={state}>
@@ -596,13 +594,31 @@ export default function Tickets() {
             {list.length === 0 ? (
               <p>No matching tickets.</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="ticket-rows">
                 {list.map((t) => (
                   <li key={t.id}>
-                    <Link className="underline" to={`${path}/${t.id}`}>
-                      {t.subject}
-                    </Link>{" "}
-                    · {t.state} · {t.priority}
+                    <Link to={`${path}/${t.id}`}>
+                      <span className="row-title">
+                        <strong>{t.subject}</strong>
+                        <small>
+                          {t.category}
+                          {t.booking_id ? " · Linked booking" : ""}
+                        </small>
+                      </span>
+                      <span
+                        className="ticket-priority"
+                        data-priority={t.priority}
+                      >
+                        {t.priority} priority
+                      </span>
+                      <span className="state-label" data-state={t.state}>
+                        {t.state}
+                      </span>
+                      <time dateTime={t.updated_at}>
+                        {localTime(t.updated_at)}
+                      </time>
+                      <Arrow />
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -616,6 +632,24 @@ export default function Tickets() {
               </Link>
             )}
           </section>
+          {staff && (
+            <section className="account-card ticket-templates" id="templates">
+              <h2>Reply templates</h2>
+              <details>
+                <summary>New template</summary>
+                <TemplateEditor csrf={csrf} />
+              </details>
+              {templates.map((t) => (
+                <details key={t.id}>
+                  <summary>
+                    {t.name}
+                    {!t.active ? " (archived)" : ""}
+                  </summary>
+                  <TemplateEditor item={t} csrf={csrf} />
+                </details>
+              ))}
+            </section>
+          )}
         </>
       )}
       {detail && (
@@ -651,7 +685,9 @@ export default function Tickets() {
                 <li key={i} className="rounded border p-3">
                   <p>
                     <strong>{m.staff ? "Support" : "Requester"}</strong> ·{" "}
-                    {m.created_at.slice(0, 16).replace("T", " ")}
+                    <time dateTime={m.created_at}>
+                      {localTime(m.created_at)}
+                    </time>
                   </p>
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   {m.attachment_id && (
@@ -812,33 +848,26 @@ export default function Tickets() {
                   <p>
                     Deadline{" "}
                     <time dateTime={privateTicket.first_response_due_at}>
-                      {supportTime.format(
-                        new Date(privateTicket.first_response_due_at),
-                      )}
+                      {localTime(privateTicket.first_response_due_at)}
                     </time>{" "}
-                    PKT · Policy {privateTicket.sla_policy_version}
+                    · Policy {privateTicket.sla_policy_version}
                   </p>
                 )}
                 {privateTicket.first_staff_response_at && (
                   <p>
                     First public staff reply{" "}
                     <time dateTime={privateTicket.first_staff_response_at}>
-                      {supportTime.format(
-                        new Date(privateTicket.first_staff_response_at),
-                      )}
-                    </time>{" "}
-                    PKT
+                      {localTime(privateTicket.first_staff_response_at)}
+                    </time>
                   </p>
                 )}
                 {privateTicket.sla_escalation && (
                   <p>
                     Automatically escalated to high{" "}
                     <time dateTime={privateTicket.sla_escalation.executed_at}>
-                      {supportTime.format(
-                        new Date(privateTicket.sla_escalation.executed_at),
-                      )}
+                      {localTime(privateTicket.sla_escalation.executed_at)}
                     </time>{" "}
-                    PKT · Rule {privateTicket.sla_escalation.rule_version}
+                    · Rule {privateTicket.sla_escalation.rule_version}
                   </p>
                 )}
                 <p>Assigned to {privateTicket.assignee_id ?? "nobody"}</p>
@@ -910,7 +939,10 @@ export default function Tickets() {
                 <ol className="space-y-2">
                   {privateTicket.notes.map((n, i) => (
                     <li key={i} className="whitespace-pre-wrap break-words">
-                      {n.body}
+                      <time dateTime={n.created_at}>
+                        {localTime(n.created_at)}
+                      </time>
+                      <p>{n.body}</p>
                     </li>
                   ))}
                 </ol>
@@ -930,7 +962,11 @@ export default function Tickets() {
                 <ol>
                   {privateTicket.events.map((e, i) => (
                     <li key={i}>
-                      {e.action} · {e.created_at} · {e.actor_id}
+                      {e.action.replaceAll("_", " ")} ·{" "}
+                      <time dateTime={e.created_at}>
+                        {localTime(e.created_at)}
+                      </time>{" "}
+                      · {e.actor_id}
                       {e.detail ? ` · ${e.detail}` : ""}
                     </li>
                   ))}

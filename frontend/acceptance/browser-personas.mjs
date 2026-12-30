@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { pakistanInput } from "../app/lib/local-time.ts";
 
 export async function checkBrowserPersonas({
   origin,
@@ -63,6 +64,14 @@ export async function checkBrowserPersonas({
     const customerPage = await signIn(customer);
     const guidePage = await signIn(guide);
     const adminPage = await signIn(administrator);
+    const visitor = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 820 },
+    });
+    for (const path of ["/admin/reviews", "/manage/reviews"]) {
+      assert.equal((await visitor.goto(origin + path)).status(), 401);
+      assert.equal((await customerPage.goto(origin + path)).status(), 403);
+    }
     assert.deepEqual((await account(customerPage)).capabilities, []);
     assert.deepEqual((await account(guidePage)).capabilities, ["tour_guide"]);
     assert.equal((await account(adminPage)).is_admin, true);
@@ -81,6 +90,39 @@ export async function checkBrowserPersonas({
       .waitFor();
 
     const originalViewport = adminPage.viewportSize();
+    if (process.env.FINDOTRIP_HYDRATION_LOAD === "1") {
+      // Dispatch real discrete input while the router is decoding streamed SSR
+      // state. Waiting for a post-hydration marker would miss this regression.
+      const cdp = await adminPage.context().newCDPSession(adminPage);
+      await adminPage.setViewportSize({ width: 320, height: 720 });
+      try {
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+        for (let i = 0; i < 12; i++) {
+          assert.equal(
+            (
+              await adminPage.goto(origin + "/admin/promotions", {
+                waitUntil: "load",
+              })
+            ).status(),
+            200,
+          );
+          await adminPage.keyboard.press("Tab");
+          await adminPage.keyboard.press("Enter");
+          assert.equal(
+            await adminPage.locator(":focus").getAttribute("id"),
+            "main",
+          );
+          await adminPage.keyboard.press("Tab");
+          assert.equal(
+            await adminPage.locator(":focus").getAttribute("name"),
+            "code",
+          );
+        }
+      } finally {
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+        await cdp.detach();
+      }
+    }
     await adminPage.setViewportSize({ width: 320, height: 720 });
     assert.equal(
       (await adminPage.goto(origin + "/admin/promotions")).status(),
@@ -93,6 +135,13 @@ export async function checkBrowserPersonas({
     );
     await adminPage.keyboard.press("Enter");
     assert.equal(await adminPage.locator(":focus").getAttribute("id"), "main");
+    // The shared navigation now precedes main. Skipping must bypass it.
+    await adminPage.keyboard.press("Tab");
+    assert.equal(
+      await adminPage.locator(":focus").getAttribute("name"),
+      "code",
+    );
+    await adminPage.locator(".skip-link").focus();
     await adminPage.keyboard.press("Tab");
     assert.match(
       await adminPage.locator(":focus").textContent(),
@@ -102,8 +151,14 @@ export async function checkBrowserPersonas({
     await adminPage.keyboard.press("Tab");
     assert.equal(
       await adminPage.locator(":focus").getAttribute("href"),
+      "/admin/overview",
+    );
+    await adminPage.keyboard.press("Tab");
+    assert.equal(
+      await adminPage.locator(":focus").getAttribute("href"),
       "/admin",
     );
+    await adminPage.keyboard.press("Escape");
     assert(
       await adminPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -154,6 +209,21 @@ export async function checkBrowserPersonas({
       (await adminPage.goto(origin + "/admin/reports")).status(),
       200,
     );
+    await adminPage.goto(origin + "/admin/overview");
+    const ranges = adminPage.getByRole("navigation", {
+      name: "Activity period",
+    });
+    await ranges.getByRole("link", { name: "28 days" }).click();
+    await adminPage.waitForURL(origin + "/admin/overview?days=28");
+    await adminPage.getByText("Daily figures", { exact: true }).click();
+    assert.equal(await adminPage.locator(".chart-table tbody tr").count(), 28);
+    assert(
+      await adminPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await adminPage.getByRole("link", { name: "Full report" }).click();
+    await adminPage.waitForURL(/\/admin\/reports\?from=/);
     await adminPage.getByLabel("Start date").fill("2021-01-03");
     await adminPage.getByLabel("End date (exclusive)").fill("2021-01-01");
     await adminPage.getByRole("button", { name: "Run report" }).click();
@@ -165,6 +235,10 @@ export async function checkBrowserPersonas({
       (await adminPage.goto(origin + "/admin/settings")).status(),
       200,
     );
+    await adminPage
+      .locator("summary")
+      .filter({ hasText: "Booking hold duration" })
+      .press("Enter");
     const durationForm = adminPage.locator("form").filter({
       has: adminPage.getByRole("button", { name: "Save hold duration" }),
     });
@@ -453,25 +527,105 @@ export async function checkBrowserPersonas({
         .waitFor();
     };
     const book = async (scenario) => {
-      await customerPage.goto(origin + "/availability/" + scenario.listingId);
+      const { kind, listingId, start, end, quantity, resource_id } = scenario;
+      const input = (date) =>
+        kind === "property" ? date : pakistanInput(date);
+      await customerPage.goto(origin + "/date-search?kind=" + kind);
+      const search = customerPage.getByRole("search");
+      await search.locator('[name="start"]').fill(input(start));
+      await search.locator('[name="end"]').fill(input(end));
+      if (kind !== "vehicle")
+        await search.locator('[name="quantity"]').fill(String(quantity));
+      await search.getByRole("button", { name: "Check dates" }).click();
+      const option = customerPage.locator(
+        'a[href^="/availability/' + listingId + '?"]',
+      );
+      await option.waitFor();
+      const result = await option
+        .locator("xpath=ancestor::article")
+        .locator("strong")
+        .textContent();
+      assert.match(result, /^PKR [0-9,.]+ total$/);
+      await option.click();
+      await customerPage.waitForURL("**/availability/" + listingId + "?*");
+      if (kind === "property") {
+        // A fresh signed-out session must retain a choice through ordinary
+        // HTML form posts and registration links, even without JavaScript.
+        const choice = new URL(customerPage.url());
+        await visitor.goto(choice.href);
+        await visitor
+          .getByRole("button", { name: "Check availability and price" })
+          .click();
+        await visitor.locator(".breakdown").waitFor();
+        await visitor
+          .getByRole("button", { name: "Sign in for a price quote" })
+          .click();
+        await visitor.waitForURL("**/login?*");
+        await visitor
+          .getByRole("link", { name: "Create a new account", exact: true })
+          .click();
+        await visitor.waitForURL("**/register?*");
+        await visitor
+          .getByRole("link", {
+            name: "Already have an account? Sign in",
+            exact: true,
+          })
+          .click();
+        await visitor.waitForURL("**/login?*");
+        const next = new URL(visitor.url());
+        assert.equal(next.searchParams.get("listing"), listingId);
+        for (const key of ["resource_id", "from", "to", "quantity"])
+          assert.equal(
+            next.searchParams.get(key),
+            choice.searchParams.get(key),
+          );
+      }
       const quoteButton = customerPage.getByRole("button", {
         name: /Create five-minute quote/,
       });
       const quoteForm = customerPage
         .locator("form")
         .filter({ has: quoteButton });
-      await customerPage
-        .getByLabel("Choose resource")
-        .selectOption(scenario.resource_id);
-      assert.equal(
-        await quoteForm.locator('[name="resource_id"]').inputValue(),
-        scenario.resource_id,
-      );
-      await quoteForm.locator('[name="start"]').fill(scenario.start);
-      await quoteForm.locator('[name="end"]').fill(scenario.end);
+      const value = (name) =>
+        quoteForm.locator('[name="' + name + '"]').inputValue();
+      assert.equal(await value("resource_id"), resource_id);
+      assert.equal(await value("quantity"), String(quantity));
+      for (const [name, expected] of [
+        ["start", start],
+        ["end", end],
+      ]) {
+        if (kind === "tour")
+          assert.equal(Date.parse(await value(name)), Date.parse(expected));
+        else assert.equal(await value(name), input(expected));
+      }
       await quoteForm
-        .locator('[name="quantity"]')
-        .fill(String(scenario.quantity));
+        .getByRole("button", { name: "Check availability and price" })
+        .click();
+      await customerPage.locator(".breakdown").waitFor();
+      assert.equal(
+        await customerPage
+          .locator(".breakdown .section-heading strong")
+          .textContent(),
+        result.replace(/ total$/, ""),
+      );
+      if (kind === "property") {
+        const rooms = quoteForm.locator('[name="quantity"]');
+        await rooms.fill(String(quantity + 1));
+        assert.equal(await customerPage.locator(".breakdown").count(), 0);
+        await rooms.fill(String(quantity));
+        await quoteForm
+          .getByRole("button", { name: "Find alternative dates" })
+          .click();
+        await customerPage
+          .getByRole("heading", { name: "Available alternatives" })
+          .waitFor();
+        await quoteForm.locator('[name="end"]').fill("");
+        assert.equal(
+          await customerPage.locator(".availability-result").count(),
+          0,
+        );
+        await quoteForm.locator('[name="end"]').fill(input(end));
+      }
       await quoteButton.click();
       await customerPage.waitForURL("**/quotes/*");
       await customerPage
@@ -507,10 +661,25 @@ export async function checkBrowserPersonas({
 
       await apply(customerPage, "submit", "requested");
       assert.equal(
-        (await scenario.providerPage.goto(bookingUrl)).status(),
+        (
+          await scenario.providerPage.goto(bookingUrl + "?view=provider")
+        ).status(),
         200,
       );
       await apply(scenario.providerPage, "accept", "confirmed");
+      await scenario.providerPage
+        .getByRole("navigation", { name: "Provider", exact: true })
+        .waitFor();
+      assert.equal(
+        new URL(scenario.providerPage.url()).searchParams.get("view"),
+        "provider",
+      );
+      assert.match(
+        await scenario.providerPage
+          .getByRole("link", { name: "Payment and refunds", exact: true })
+          .getAttribute("href"),
+        /payment\?view=provider$/,
+      );
       return bookingUrl;
     };
     for (const scenario of cases) {
@@ -521,6 +690,34 @@ export async function checkBrowserPersonas({
         .getByText("Confirmation reference", { exact: false })
         .first()
         .waitFor();
+      await customerPage.emulateMedia({ media: "print" });
+      assert.equal(
+        await customerPage
+          .locator(".booking-voucher .service-interval")
+          .isVisible(),
+        true,
+      );
+      assert.equal(await customerPage.locator(".print-only").isVisible(), true);
+      assert.equal(await customerPage.locator(".rail").isVisible(), false);
+      assert.equal(
+        await customerPage
+          .getByRole("button", { name: "Print voucher" })
+          .isVisible(),
+        false,
+      );
+      await customerPage.emulateMedia({ media: "screen" });
+      assert.equal(
+        await customerPage
+          .getByRole("button", { name: "Print voucher" })
+          .isVisible(),
+        true,
+      );
+      assert.equal(
+        await customerPage
+          .getByRole("link", { name: "Back to booking" })
+          .getAttribute("href"),
+        new URL(bookingUrl).pathname,
+      );
       const paymentUrl = bookingUrl + "/payment";
       const bookingApi = bookingUrl.replace(origin, origin + "/api/v1");
       const booking = await (await customerPage.request.get(bookingApi)).json();
@@ -547,7 +744,7 @@ export async function checkBrowserPersonas({
       await customerPage
         .getByText("Reference Browser receipt", { exact: true })
         .waitFor();
-      await scenario.providerPage.goto(bookingUrl);
+      await scenario.providerPage.goto(bookingUrl + "?view=provider");
       await scenario.providerPage
         .locator('select[name="action"]')
         .selectOption("report_offline_payment");
@@ -569,7 +766,7 @@ export async function checkBrowserPersonas({
       await customerPage.goto(bookingUrl);
       await apply(customerPage, "cancel", "cancelled");
       await customerPage.getByText(/Refund entitlement/).waitFor();
-      await adminPage.goto(paymentUrl);
+      await adminPage.goto(paymentUrl + "?view=admin");
       const minor = BigInt(total);
       await adminPage
         .getByLabel("Amount in PKR")
@@ -589,6 +786,10 @@ export async function checkBrowserPersonas({
       await adminPage
         .getByText("Reference " + refundReference, { exact: true })
         .waitFor();
+      await adminPage
+        .getByRole("navigation", { name: "Administration", exact: true })
+        .waitFor();
+      assert.equal(new URL(adminPage.url()).searchParams.get("view"), "admin");
       const refunded = await (
         await customerPage.request.get(bookingApi + "/payment")
       ).json();
@@ -626,6 +827,80 @@ export async function checkBrowserPersonas({
         origin + "/listings/" + scenario.listingId + "/reviews",
       );
       await customerPage.getByText(reviewBody, { exact: true }).waitFor();
+      const provider = scenario.providerPage;
+      const replies = origin + "/manage/reviews";
+      await provider.goto(replies);
+      const received = provider
+        .locator("article")
+        .filter({ hasText: reviewBody });
+      const reply = "Thank you for sharing your experience.";
+      await received.getByLabel("Provider reply").fill(reply);
+      await received.getByRole("button", { name: "Save reply" }).click();
+      await provider.getByText("Reply saved.", { exact: true }).waitFor();
+      await provider
+        .getByRole("link", { name: "Answered", exact: true })
+        .click();
+      await received.getByText(reply, { exact: false }).first().waitFor();
+      const reviewPath =
+        origin + "/listings/" + scenario.listingId + "/reviews";
+      const publicReply = await visitor.goto(reviewPath);
+      assert.equal(publicReply.status(), 200);
+      await visitor.getByText(reply, { exact: false }).waitFor();
+      assert.doesNotMatch(
+        await publicReply.text(),
+        /name="robots" content="noindex"|\/assets\/(?:workspace-|dashboard-|review-queue-)/,
+      );
+      if (scenario.kind === "property") {
+        await provider.goto(reviewPath);
+        const reported = provider
+          .locator("article")
+          .filter({ hasText: reviewBody });
+        const evidence = "Private browser report, staff only.";
+        await reported.locator("summary").click();
+        await reported.getByLabel("Reason").fill(evidence);
+        await reported.getByRole("button", { name: "Send report" }).click();
+        await provider
+          .getByText("Your report has been sent for review.")
+          .waitFor();
+        assert.ok(
+          !(
+            await (await provider.goto(replies + "?filter=replied")).text()
+          ).includes(evidence),
+        );
+        assert.ok(
+          !(
+            await (await customerPage.goto(origin + "/workspace")).text()
+          ).includes(evidence),
+        );
+        await adminPage.goto(origin + "/admin/overview");
+        await adminPage.getByRole("link", { name: /Reported reviews/ }).click();
+        const queue = adminPage
+          .locator("article")
+          .filter({ hasText: reviewBody });
+        await queue.getByText(evidence, { exact: true }).waitFor();
+        await queue
+          .getByLabel("Moderation reason")
+          .fill("Temporary visibility check");
+        await queue.getByRole("button", { name: "Hide review" }).click();
+        await adminPage.getByText("Review hidden.", { exact: true }).waitFor();
+        assert.ok(
+          !(await (await visitor.goto(reviewPath)).text()).includes(reviewBody),
+        );
+        await adminPage
+          .getByRole("link", { name: "Hidden", exact: true })
+          .click();
+        await queue
+          .getByLabel("Moderation reason")
+          .fill("Visibility check completed");
+        await queue.getByRole("button", { name: "Restore review" }).click();
+        await adminPage
+          .getByText("Review restored.", { exact: true })
+          .waitFor();
+        const restored = await (await visitor.goto(reviewPath)).text();
+        assert.ok(
+          restored.includes(reviewBody) && !restored.includes(evidence),
+        );
+      }
       if (scenario.editUrl) {
         await scenario.providerPage.goto(scenario.editUrl);
         await scenario.providerPage
@@ -636,6 +911,78 @@ export async function checkBrowserPersonas({
           .waitFor();
       }
     }
+
+    // Move an exact synthetic adjustment into a payout reservation and
+    // release it. No external processor or bank credentials are involved.
+    const finance = origin + "/finance";
+    assert.equal((await visitor.goto(finance)).status(), 401);
+    assert.equal((await customerPage.goto(finance)).status(), 403);
+    const guideId = (await account(guidePage)).id;
+    const balance = async (page) => {
+      const response = await page.request.get(
+        origin + "/api/v1/finance/statement",
+      );
+      assert.equal(response.status(), 200);
+      return (await response.json()).data.statement;
+    };
+    const before = await balance(guidePage);
+    await adminPage.goto(finance);
+    await adminPage
+      .locator("summary")
+      .filter({ hasText: "Record a provider adjustment" })
+      .click();
+    const adjust = adminPage.locator(".finance-command");
+    await adjust.getByLabel("Provider ID").fill(guideId);
+    await adjust.getByRole("combobox").selectOption("increase");
+    await adjust.getByLabel("Amount in PKR").fill("302.50");
+    await adjust.getByLabel("Reason").fill("Browser test adjustment");
+    await adjust.getByRole("button", { name: "Record adjustment" }).click();
+    await adminPage
+      .locator(".ledger-list li")
+      .filter({ hasText: guideId })
+      .getByText("PKR 302.50")
+      .waitFor();
+    await guidePage.goto(finance + "?mine=true&section=payouts");
+    assert.equal(
+      BigInt((await balance(guidePage)).available_minor),
+      BigInt(before.available_minor) + 30250n,
+    );
+    await guidePage.getByLabel("Amount in PKR").fill("100.00");
+    await guidePage.getByRole("button", { name: "Request payout" }).click();
+    await guidePage
+      .locator("article .state-label")
+      .filter({ hasText: "requested" })
+      .waitFor();
+    assert.equal(
+      BigInt((await balance(guidePage)).reserved_minor),
+      BigInt(before.reserved_minor) + 10000n,
+    );
+    await adminPage.goto(finance + "?section=payouts&state=pending");
+    const payout = adminPage
+      .locator(".statement-row")
+      .filter({ hasText: guideId });
+    await payout
+      .locator("summary")
+      .filter({ hasText: "Release a failed payout" })
+      .click();
+    await payout.getByLabel("Failure reason").fill("Test reservation returned");
+    await payout.getByRole("button", { name: "Release failed payout" }).click();
+    await payout.waitFor({ state: "detached" });
+    const after = await balance(guidePage);
+    assert.equal(after.reserved_minor, before.reserved_minor);
+    assert.equal(
+      BigInt(after.available_minor),
+      BigInt(before.available_minor) + 30250n,
+    );
+    await guidePage.reload();
+    await guidePage
+      .locator("article .state-label")
+      .filter({ hasText: "failed" })
+      .waitFor();
+    assert.equal(
+      await guidePage.locator('button:has-text("Record adjustment")').count(),
+      0,
+    );
 
     await customerPage.goto(origin + "/account", { waitUntil: "networkidle" });
     const documentEpoch = await customerPage.evaluate(
@@ -651,6 +998,19 @@ export async function checkBrowserPersonas({
         await customerPage.evaluate(() => performance.timeOrigin),
         documentEpoch,
       );
+    }
+    if (process.env.AXE_CORE_PATH) {
+      const { checkScreens } = await import("./screen-audit.mjs");
+      await checkScreens({
+        browser,
+        origin,
+        axePath: process.env.AXE_CORE_PATH,
+        sessions: {
+          administrator: await adminPage.context().storageState(),
+          traveler: await customerPage.context().storageState(),
+          provider: await guidePage.context().storageState(),
+        },
+      });
     }
     assert.deepEqual(browserErrors, []);
     assert.equal((await account(customerPage)).email, customer.email);

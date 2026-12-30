@@ -427,3 +427,174 @@ test("malformed availability and expired quotes do not become successful results
       e.code === "QUOTE_EXPIRED",
   );
 });
+
+test("overview transport rejects missing days, invalid dates and contradictory counts", async () => {
+  const days = Array.from({ length: 7 }, (_, index) => ({
+    date: `2026-01-0${index + 1}`,
+    holds: 3,
+    submitted: 2,
+    confirmed: 1,
+    properties: 1,
+    vehicles: 0,
+    tours: 2,
+  }));
+  const queues = {
+    submitted_providers: 1,
+    submitted_listings: 0,
+    open_tickets: 4,
+    new_inquiries: 1,
+    pending_reviews: 2,
+  };
+  const data = { as_of: "2026-01-07T12:34:00+05:00", days, queues, recent: [] };
+  const read = (body: unknown) =>
+    createApiClient({
+      origin: "https://api.example.test",
+      fetch: async (url) => {
+        assert.equal(
+          String(url),
+          "https://api.example.test/api/v1/admin/overview?days=7",
+        );
+        return Response.json({ data: body, request_id: "test" });
+      },
+    }).adminOverview();
+  assert.deepEqual((await read(data)).data, data);
+  for (const bad of [
+    { ...data, queues: { ...queues, open_tickets: -1 } },
+    { ...data, queues: { ...queues, pending_reviews: undefined } },
+    { ...data, days: days.slice(1) },
+    { ...data, days: [...days].reverse() },
+    { ...data, days: [{ ...days[0], date: "2026-02-30" }, ...days.slice(1)] },
+    { ...data, days: [{ ...days[0], holds: 5 }, ...days.slice(1)] },
+    { ...data, recent: [{ id: "missing-fields" }] },
+  ]) {
+    await assert.rejects(
+      read(bad),
+      (error: unknown) =>
+        error instanceof ApiResponseError && error.code === "INVALID_RESPONSE",
+    );
+  }
+});
+
+test("provider applications encode the review position and reject malformed pages", async () => {
+  const entry = {
+    id: "demo",
+    user_id: "owner",
+    capability: "tour_guide",
+    legal_name: "Fixture",
+    business_name: "Demo",
+    phone: "",
+    address: "",
+    status: "submitted",
+    updated_at: "2026-11-01T10:00:00Z",
+    history: [],
+  };
+  let body: unknown = {
+    data: [entry],
+    next_before: "following",
+    request_id: "fixture",
+  };
+  const client = createApiClient({
+    origin: "https://api.example.test",
+    fetch: async (url) => {
+      assert.equal(
+        String(url),
+        "https://api.example.test/api/v1/admin/enrollments?status=submitted&before=fixture%26other%3D123&limit=12",
+      );
+      return Response.json(body);
+    },
+  });
+  const list = () =>
+    client.adminEnrollments({
+      status: "submitted",
+      before: "fixture&other=123",
+      limit: 12,
+    });
+  assert.equal((await list()).next_before, "following");
+  for (const incorrect of [
+    { data: [entry], next_before: 30 },
+    { data: [], next_before: "loop" },
+    { data: [{ ...entry, updated_at: "unknown" }], next_before: null },
+    { data: [{ ...entry, history: [{}] }], next_before: null },
+  ]) {
+    body = { request_id: "fixture", ...incorrect };
+    await assert.rejects(
+      list(),
+      (e: unknown) =>
+        e instanceof ApiResponseError && e.code === "INVALID_RESPONSE",
+    );
+  }
+});
+
+test("finance pages are scoped and cannot substitute another section, drop timestamps, or lose precision", async () => {
+  const transfer = {
+    provider_id: "p",
+    id: "t",
+    amount_minor: "9007199254740993",
+    debit: "d",
+    credit: "c",
+    created_at: "2026-11-01T10:00:00Z",
+  };
+  const statement = {
+    admin: false,
+    currency: "PKR",
+    available_minor: transfer.amount_minor,
+    reserved_minor: "0",
+    can_request_payout: true,
+    transfers: [transfer],
+    payouts: [],
+    disputes: [],
+  };
+  const data = {
+    statement,
+    as_of: transfer.created_at,
+    commission_minor: "0",
+    pending_payouts: 0,
+    open_disputes: 0,
+    next_before: null,
+  };
+  const read = (response: unknown) =>
+    createApiClient({
+      origin: "https://api.example.test",
+      fetch: async (url) => {
+        const u = new URL(String(url));
+        assert.equal(u.pathname, "/api/v1/finance/statement");
+        assert.equal(u.searchParams.get("before"), "demo&mine=false");
+        assert.deepEqual(u.searchParams.getAll("mine"), ["true"]);
+        return Response.json({ data: response, request_id: "example" });
+      },
+    }).financePage("ledger", { mine: true, before: "demo&mine=false" });
+  assert.equal(
+    (await read(data)).data.statement.available_minor,
+    transfer.amount_minor,
+  );
+  for (const broken of [
+    { ...data, as_of: "yesterday" },
+    { ...data, commission_minor: 0 },
+    { ...data, pending_payouts: -1 },
+    { ...data, next_before: "unexpected" },
+    {
+      ...data,
+      statement: { ...statement, admin: true, can_request_payout: false },
+    },
+    {
+      ...data,
+      statement: {
+        ...statement,
+        transfers: [{ ...transfer, created_at: undefined }],
+      },
+    },
+    {
+      ...data,
+      statement: {
+        ...statement,
+        transfers: [],
+        disputes: [{ booking_id: "b", reason: "reason", provider_id: "p" }],
+      },
+    },
+  ])
+    await assert.rejects(
+      read(broken),
+      (error) =>
+        error instanceof ApiResponseError && error.code === "INVALID_RESPONSE",
+    );
+});
