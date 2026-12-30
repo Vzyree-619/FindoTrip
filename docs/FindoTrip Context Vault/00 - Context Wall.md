@@ -9,6 +9,18 @@ tags: [findotrip, context, rewrite]
 > [!abstract] Purpose
 > This vault is the source reference and execution plan for rebuilding FindoTrip as a separate **Rust backend and web frontend** (React Router framework mode, the user-approved Remix upgrade). The old project is a feature reference. It is not live, its URLs and database schema are not compatibility requirements, and its code may be replaced after the replacement passes its phase gates.
 
+## Active work · 30 December 2026
+
+The web app, portable client and Rust API are already running together locally. Start with [[33 - Web Architecture and Delivery]] for the current scope and sequence. [[34 - Web Interface Guide]] maps navigation and screen states, and [[35 - Web Verification]] records measured results and gaps. [[32 - Web Workflow Guide]] explains how to use the product. The October snapshot below describes the original project.
+
+| Decision | Current reference |
+| --- | --- |
+| Which repositories should I run? | [Website](../../frontend/README.md), [shared client](../../packages/api-client/README.md) and [Rust service](https://github.com/Vzyree-619/findotrip-backend). GitHub branches are `revamp` and `main`. |
+| What should the experience look like? | [[34 - Web Interface Guide]] includes desktop, mobile, dark appearance, forms, navigation, permissions, colors, symbols and every route family. |
+| Which numbers can we trust? | [[35 - Web Verification]] separates measured results and synthetic fixtures from open production work. |
+| What should we build next? | [[12 - Phase Ledger and Handoff]], [[09 - Implementation Plan]] and [[13 - Feature Traceability]]. |
+| How should we release or roll back? | [Operator runbook](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]]. |
+
 ## Start here
 
 - [[01 - Scope and Evidence]] — audit scope, counts, confidence, environment, and limitations.
@@ -23,7 +35,7 @@ tags: [findotrip, context, rewrite]
 - [[10 - Proposed API Contract]] — new API resource map, permissions, DTOs, errors, events.
 - [[11 - Validation and Acceptance]] — acceptance scenarios and verification strategy.
 - [[12 - Phase Ledger and Handoff]] — phase status, next instruction, handoff, decisions.
-- [[18 - Phase 4 Catalog Report]] — listings, publication, media/storage, discovery, verification and latest handoff.
+- [[18 - Phase 4 Catalog Report]] — original catalog and discovery handoff.
 - [[17 - Phase 3 Identity Report]] — accounts/native authentication and provider enrollment snapshot.
 - [[16 - Phase 2 Verification Report]] — foundation installation/runtime verification snapshot.
 - [[15 - Web and React Native Architecture]] — shared API/client and the native authentication contract.
@@ -31,7 +43,7 @@ tags: [findotrip, context, rewrite]
 - [[13 - Feature Traceability]] — feature IDs mapped to source, phases, and acceptance.
 - [[Context Wall.canvas|Visual context wall]] — navigable Obsidian canvas.
 
-## Project snapshot — 29 October 2026, Asia/Karachi
+## Historical snapshot — 29 October 2026, Asia/Karachi
 
 | Item | Finding |
 |---|---|
@@ -138,7 +150,7 @@ Phase 4 adds typed provider listings/room descriptors, revision-specific review/
 
 ## Deployment packaging and TLS
 
-[[31 - Deployment Packaging and TLS]] tracks the separate image definitions, private rehearsal network, trusted local HTTPS, and outstanding container and staging checks.
+[[31 - Deployment Packaging and TLS]] tracks the separate image definitions, private rehearsal network, trusted local HTTPS, and outstanding hosted staging checks.
 
 ## Web workflows
 

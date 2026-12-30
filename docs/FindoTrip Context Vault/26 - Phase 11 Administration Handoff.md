@@ -7,6 +7,8 @@ tags: [findotrip, administration, rewrite]
 
 # Phase 11 Administration Handoff
 
+> This report preserves the original implementation. Start at `/admin/overview` for the current staff dashboard. [[34 - Web Interface Guide]] covers queues, reports and money. [[35 - Web Verification]] records the latest checks. Request diagnostics are now shared across API replicas with 24-hour retention.
+
 Account management, listing moderation, and the booking queue and calendar are verified locally. The Rust administration contract is available in the backend repository at `docs/administration-contract.md`.
 
 ## Accounts and provider approvals

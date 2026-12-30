@@ -1,23 +1,23 @@
-# FindoTrip clean rewrite
+# Working on FindoTrip
 
-The legacy Remix application in `app/` remains a feature reference. New applications are separate:
+The web branch on GitHub is `revamp`. The separate [Rust repository](https://github.com/Vzyree-619/findotrip-backend) uses `main`. Changes to a shared response need matching contract snapshots and tests in both checkouts. See the [architecture review](docs/FindoTrip%20Context%20Vault/33%20-%20Web%20Architecture%20and%20Delivery.md) and [current verification](docs/FindoTrip%20Context%20Vault/35%20-%20Web%20Verification.md).
 
-- Web: [`frontend/README.md`](frontend/README.md), using the user-approved React Router 7 framework-mode upgrade from Remix 2.
-- Rust API: `/Users/fidaali/Findo Trip Backend/README.md`.
-- Shared web/native client: [`packages/api-client/README.md`](packages/api-client/README.md).
-- Obsidian context: [`00 - Context Wall.md`](docs/FindoTrip%20Context%20Vault/00%20-%20Context%20Wall.md).
-- Current handoff: [`12 - Phase Ledger and Handoff.md`](docs/FindoTrip%20Context%20Vault/12%20-%20Phase%20Ledger%20and%20Handoff.md).
+## Follow one request
 
-Phase 1 delivered source. Phase 2 installed the tools, generated real contracts/locks, built both applications and verified the real API/database/proxies and outage recovery. Phases 3–4 add real browser/native identity, provider enrollment, typed service listings/rooms, revision-based review/publication, private media and public catalog/gallery/provider pages. Read the Phase 4 report for all 43 passing tests and actual storage/deployment/mobile limits.
+1. Start with [the route map](frontend/app/routes.ts) and [root document](frontend/app/root.tsx). Public discovery and authenticated workspaces load independent modules. The dashboard chooses navigation using the validated viewer and the current URL.
+2. A route loader reads from Rust through [the server client](frontend/app/lib/client.server.ts). A form action maps submitted fields to a typed command. Identity responses preserve each Set-Cookie header. Browser uploads and streams go through the same-origin [web server](frontend/server/index.mjs).
+3. The [shared client](packages/api-client/src/index.ts) validates responses at runtime and exposes generated types. The API authorizes the actor and applies domain rules. The worker handles delayed effects. Neither database credentials nor payment keys belong in web bundles.
+4. When changing a response, export the Rust OpenAPI document, run the three [contract commands](frontend/README.md#contract-changes) and add malformed and denied cases. Deploy an additive API before the web release that needs it. Keep existing mobile consumers in mind.
 
-Run new web commands from `frontend/`, backend commands from its sibling folder. Root npm commands still belong to the legacy app. Existing legacy package manifests/lockfiles and application source remain unchanged. No legacy route compatibility layer or production deployment is assumed.
+## Where to make a change
 
-Use the Obsidian phase ledger to resume work across sessions. After verifying and committing a phase, start the next actionable phase.
+| Area | Web entry points | Server owner |
+| --- | --- | --- |
+| Discovery, search and media | `routes/explore.tsx`, `routes/date-search.tsx`, `components/listing-detail.tsx`, `lib/discovery.ts` | Catalog, media and inventory |
+| Inventory through payment | `routes/availability.tsx`, `lib/{inventory,bookings,finance}.server.ts` | Inventory, booking and finance |
+| Sign-in and saved trips | `lib/account.server.ts`, `routes/workspace.tsx`, `routes/review-queue.tsx` | Identity and workspace |
+| Dashboard and operations | `routes/dashboard-layout.tsx`, `lib/workspace-navigation.ts`, `routes/admin-overview.tsx`, `routes/admin-reports.tsx` | Administration, reports and finance |
+| Chat, tickets and notifications | `routes/chat.tsx`, `routes/tickets.tsx`, `routes/support.tsx`, `routes/announcements.tsx` | Chat, support and worker |
+| Appearance and interaction | `styles.css`, `styles/`, `components/` | Web only |
 
-Phase 5 is complete: explicit inventory, scheduling, authoritative pricing, five-minute immutable quotes, provider/customer calendars and date-aware matching. Read [the Phase 5 report](docs/FindoTrip%20Context%20Vault/20%20-%20Phase%205%20Verification%20Report.md) for 59 passing tests/journeys and remaining deployment/mobile gates. Phase 6 is also complete.
-
-Phase 6 adds durable booking holds, checkout, provider operations, customer history, cancellation entitlement and in-app notifications. The API uses schema 5 and the worker handles hold expiry and notifications. Payment is offline until Phase 7. See the [Phase 6 report](docs/FindoTrip%20Context%20Vault/21%20-%20Phase%206%20Booking%20Report.md).
-
-Phase 7 adds a schema 6 finance ledger, hosted Stripe test Checkout, offline evidence, refunds, payout records and finance screens. Local verification is complete. Real sandbox capture and refund require configured test credentials. See the [Phase 7 finance report](docs/FindoTrip%20Context%20Vault/22%20-%20Phase%207%20Finance%20Report.md).
-
-Phase 8 adds the customer workspace, favorites, booking vouchers, verified reviews/ratings, typed settings, and privacy requests on schema 7. See the [Phase 8 report](docs/FindoTrip%20Context%20Vault/23%20-%20Phase%208%20Workspace%20Report.md).
+Paths above are relative to `frontend/app/`. Run web commands in [frontend](frontend/README.md). The older root Remix and Prisma sources remain available for the [feature reconciliation](docs/FindoTrip%20Context%20Vault/13%20-%20Feature%20Traceability.md). Keep legacy uploads, database code and credentials outside the new app. Legacy retirement still requires explicit review. Mobile UI and device testing are separate work.

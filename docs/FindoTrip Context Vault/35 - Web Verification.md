@@ -1,0 +1,128 @@
+# Web verification
+
+Local checks on 30 December 2026 · [[33 - Web Architecture and Delivery]] · [[34 - Web Interface Guide]] · [[09 - Implementation Plan]]
+
+## What was tested
+
+The web baseline was `7b9ab78`. Public delivery and the redesigned workspaces first landed at `e2f60e0`. Traveler pagination, focus and staff error recovery landed at `f911e21` on `revamp`. Backend `384a12d` on `main` includes the companion workspace API, statement and queue changes and schema 41. The deployment target was an isolated local rehearsal.
+
+- Used Node 24.18.0, React and React DOM 19.3.1, Vite 6.4.6, Chrome 158.0.8127.88, axe-core 4.14.1 and disposable PostgreSQL 18.7. The website and Rust API ran separately on loopback. The production web tests used the server bundle.
+- Passed web formatting, lint, type generation, type checking, OpenAPI comparison, production build, 48 unit tests and both proxy tests. The web dependency audit reported zero known vulnerabilities in that run.
+- Passed Rust formatting, locked builds, export comparison, 72 ordinary and explicitly enabled fixture tests in total, and Clippy with warnings denied. Database cases include scope, ties, removals on a page boundary, media privacy, ledger arithmetic beyond JavaScript's safe integer range and allocation release.
+- Passed both real-stack development and production journeys. The payment adapter used synthetic events and loopback fixtures. The in-browser journey exercised all three services, offline evidence, provider confirmation, cancellation, refund, completion, reviews, replies and staff moderation. The tests also check unauthenticated reads, unrelated users, CSRF rejection, permissions and private downloads.
+- Regenerated contract types for both web and the shared client. A stale Rust process or copied schema can invalidate these results. Confirm the running schema and rebuild both applications together.
+
+## Public delivery measurements
+
+[All 60 observations](Evidence/Web-2026-12-30/lcp-measurements.json) · [Browser measurement code](../../frontend/acceptance/performance.mjs) · [Asset checks](../../frontend/integration/proxy.test.mjs)
+
+Each cell shows medians before and after the discovery change. Ten cold browser contexts per route per build. A batch contains five runs per route. The order was baseline, new, new, baseline. Both used the same API, three published listings, three uploaded photos and production servers. The comparison isolates the public web change from the backend release. Local browser emulation used 390 × 844 CSS pixels, DPR 2, 4× CPU slowdown, 60 ms latency, 1.6 Mbps down and 0.75 Mbps up. The observer sampled through 600 ms after load.
+
+| Page | LCP in milliseconds | LCP change | Encoded resource bytes | HTML bytes | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Home | 696 → 522 | −25.0% | 430,627 → 196,343 | 13,024 → 17,593 | 0 → 0 |
+| Catalog | 628 → 544 | −13.4% | 430,627 → 194,803 | 13,572 → 17,984 | 0 → 0 |
+| About | 482 → 438 | −9.1% | 321,989 → 154,654 | 6,454 → 9,628 | 0 → 0 |
+
+Median first byte was 62 ms for each page and build. Resource sizes exclude the document and HTTP headers. The document grew as the server delivered more information. The home and catalog LCP elements changed from a heading to an image. The home LCP range moved from 612–756 ms to 504–588 ms. The About ranges overlap. Treat the smaller differences cautiously. These measurements cannot establish a Lighthouse score, production Core Web Vitals, organic ranking or real mobile performance.
+
+The production proxy test parses the initial home document. It rejects dashboard, editor, workspace and symbol chunks there. It budgets 105 KiB for JS, 10 KiB for CSS, 40 KiB for WOFF2 and 4 KiB for SVG across the linked build assets. The photo payload and document are measured separately. The proxy exercises Brotli, gzip, identity, negotiation failure, immutable assets and cache variation. Personal HTML is served without storage. Check canonical and Open Graph URLs against the configured public origin. Preserve case-sensitive resource IDs, page numbers for distinct pages, explicit noindex for private, filtered and failed states, and clean sitemap URLs.
+
+Repeat with a clean build of each revision, fresh browser contexts, identical photos and no other CPU-intensive job. Keep the runner version fixed across both checkouts. For staging, inspect each public template on real devices. Break down response time, LCP element, layout shift and interaction latency by route, viewport and connection category. Compare equivalent traffic windows. Never send complete query strings, session IDs or booking IDs to performance telemetry.
+
+## Browser and keyboard coverage
+
+[Journey](../../frontend/acceptance/browser-personas.mjs) · [Screen matrix](../../frontend/acceptance/screen-audit.mjs) · [Synthetic screenshots](Evidence/Web-2026-12-30/)
+
+The expanded browser journey passed **258 screen checks** across 86 route and role combinations at 320, 768 and 1,366 CSS pixels. It ran **172 axe scans** at the smallest light and largest dark widths with reduced motion. There were no reported violations in the chosen automated rules. Every checked document had one title, one h1, one main target, no horizontal page overflow and the expected private indexing rules. Dynamic listings, all three service types, the provider editor, inventory, booking details and payments used actual fixture IDs.
+
+A separate populated fixture passed 255 screen checks and 170 scans, including ticket threads, voucher, selected dates and a larger history. These two sets overlap. Do not add them to claim distinct coverage. The 24 reference captures in the interface guide use 1,380 × 930 and 390 × 845 viewports. No production accounts were used.
+
+| Risk | Evidence | Still to check |
+| --- | --- | --- |
+| Early interaction during hydration | React 18 intermittently failed when Tab and Enter reached the skip link very early. The production regression now exercises twelve early interactions under 4× CPU slowdown. The React 19 run kept focus and reported no uncaught hydration error. | Repeat on slower phones, alternate browsers and real assistive technology. |
+| Focus and navigation | Escape returns focus from the compact menu. Skip bypasses the rail. Account → Workspace → Bookings retains one document. Preferences takes focus and Tab enters its first control. Repeated Older links focus the review section. | Large zoom, voice control, hardware keyboards and long translated strings. |
+| Long traveler history | With 174 bookings the review editor count fell from 89 to 9. HTML fell from 174,162 to 47,030 bytes. DOM nodes fell from 3,449 to 690. Height at 390 px fell from 8,199 to 3,863 px. Four pages exposed 24 different visits and kept the written list unchanged. | Repeat on production-like history distributions and monitor database latency. |
+| Unavailable and denied states | Both server modes exercise backend outages, session separation and recovery. Staff overview returns 401, 403 or 422 for the relevant failure. A duplicate period and malformed private links receive recovery paths. | Hosted proxy errors, dropped cellular connections and expired external sessions. |
+
+## Database and request workloads
+
+These budgets were defined in the acceptance runner before measuring. Times include both accepted and rejected requests for the contested resource. Allocation checks run after cancellation.
+
+| Exercise | Observed | Local acceptance limit |
+| --- | ---: | ---: |
+| 120 catalog requests, concurrency 12, 2,400 generated properties | p95 157.5 ms | 500 ms |
+| 24 competing property requests, two holds across both nights | p95 102.3 ms | 2,000 ms |
+| 24 competing vehicle requests, one hold | p95 69.2 ms | 2,000 ms |
+| 24 competing tour requests, four holds | p95 75.6 ms | 2,000 ms |
+| 24 member streams on two replicas for one conversation | p95 1,997.9 ms | 4,000 ms |
+| 30 announcements, 15,000 eligible deliveries, two workers | 15,236.7 ms | 25,000 ms |
+
+[Raw overview timings](Evidence/Web-2026-12-30/overview-41.json) · [PostgreSQL exercise](https://github.com/Vzyree-619/findotrip-backend/blob/384a12d/scripts/measure-overview.sh)
+
+The overview exercise creates temporary tables containing 105,120 bookings from 19,613 buyers and 521 providers. It analyzes the tables, runs six executions of each prepared statement and rolls back. Median SQL execution in milliseconds below excludes the first warm-up per group. A custom plan can use the actual parameters. A generic plan represents a reused statement across periods. This exercise covers the two main statements, excluding network, authorization and queue totals.
+
+| Statement | 7 days | 28 days | 90 days |
+| --- | ---: | ---: | ---: |
+| Activity, custom | 7.074 | 24.197 | 85.464 |
+| Activity, generic | 7.583 | 22.006 | 61.114 |
+| Five recent holds, custom | 0.050 | 0.047 | 0.043 |
+| Five recent holds, generic | 0.058 | 0.110 | 0.060 |
+
+The two ordinary index builds in schema 41 require a planned write pause. The local database archive rehearsal verified rollback on restore collision, archive access controls, restored records, identity sequence, schema check, API readiness, careers display and one broadcast delivery across two worker restarts. Media, hosted topology and gateway reconciliation require separate evidence.
+
+
+## Reproducing the local checks
+
+Follow the [web prerequisites](../../frontend/README.md#verification) and [Rust verification guide](https://github.com/Vzyree-619/findotrip-backend#verification). Use synthetic data and an isolated PostgreSQL role allowed to create and remove disposable databases. Export `TEST_DATABASE_ADMIN_URL` privately. Use PostgreSQL 18 clients. Set `PSQL_BIN` to a suitable psql executable for web acceptance, or `PG_BIN` to the directory containing the three PostgreSQL client tools for the recovery rehearsal. Keep service credentials outside build contexts, logs and screenshots.
+
+From the Rust checkout, run the following. The two Stripe values are intentionally synthetic. The inventory tests provide the local fixtures.
+
+```sh
+cargo fmt --check
+cargo build --locked --bins
+cargo run --locked --quiet --bin export-openapi | cmp - contracts/openapi.json
+cargo test --locked
+cargo test --locked --lib -- --ignored
+cargo test --locked --test database --test identity --test catalog -- --ignored
+STRIPE_SECRET_KEY=sk_test_findotrip_fixture STRIPE_WEBHOOK_SECRET=whsec_findotrip_fixture cargo test --locked --test inventory -- --ignored
+cargo clippy --locked --all-targets --all-features -- -D warnings
+python3 scripts/rehearse-db-restore.py
+```
+
+For the SQL-only checks, point the PostgreSQL client at an explicitly selected, freshly migrated disposable database and run the following. The SLA script also passed at schema 41. Both tests use rollback.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f tests/sql/support_sla.sql
+bash scripts/measure-overview.sh
+```
+
+In `FindoTrip/frontend`, use Node 24. Set `BACKEND_ROOT` to the sibling Rust checkout when it is outside the default location. Set `PLAYWRIGHT_MODULE` to the local Playwright module entry and `CHROME_BIN` to the Chrome executable. Set `AXE_CORE_PATH` to a local copy of `axe.min.js` for the first journey. The scanner loads only in the test browser. Run the timed workloads separately on an idle host.
+
+```sh
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm run api:check
+npm test
+npm run build
+npm run test:proxy
+npm audit --audit-level=high
+FINDOTRIP_HYDRATION_LOAD=1 npm run test:identity
+unset AXE_CORE_PATH
+FINDOTRIP_INVENTORY_LOAD=1 FINDOTRIP_CATALOG_LOAD=1 FINDOTRIP_CHAT_LOAD=1 FINDOTRIP_WORKER_LOAD=1 npm run test:identity
+```
+
+For a faster screen-only pass within the browser journey use `FINDOTRIP_SCREENS_LOAD=1` without axe. For LCP, start a separate production preview with matching origins and run `npm run test:performance` against the loopback `WEB_PUBLIC_ORIGIN`. Use the same runner for the baseline. Never point destructive fixture setup at shared data.
+
+## Release image rehearsal
+
+The [operator instructions](../../deploy/RUNBOOK.md) and [[31 - Deployment Packaging and TLS]] describe the migration, smoke test and rollback. Local web image `0efc3368a32f` and backend image `bbbfbe7dd17a` passed with the trusted local CA. The Rust release build used a build-stage cache verified against Cargo.lock after a registry timeout. The two stable-state HTTPS checks passed after readiness retries. This exercise verified delivery and restart on one local host.
+
+## What local evidence cannot establish
+
+- Hosted search visibility, real-user Core Web Vitals, geographic latency, representative statement size, normal traffic mix and infrastructure alert delivery need a controlled staging release.
+- The gateway fixture cannot replace an independently reconciled test payment and refund. Merchant policy, approved mail delivery, external sign-in, geocoding and final legal content remain open. See [[13 - Feature Traceability]].
+- A historical credential finding in the archived web history requires owner-side verification of revocation or rotation. Passing current-tree scans cannot establish past revocation. Do not paste the value into the vault or rewrite shared Git history.
+- A browser scan cannot certify accessibility. Include physical devices, keyboard, switch input, screen readers, large text and an actual printed voucher in release acceptance.

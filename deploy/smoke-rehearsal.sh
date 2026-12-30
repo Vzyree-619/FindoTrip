@@ -87,6 +87,8 @@ JS
 curl --max-time 5 --cacert "$ca" -fsS --cookie "$scratch/cookies" "$origin/api/v1/me" |
   node -e 'if (JSON.parse(require("node:fs").readFileSync(0)).data?.email !== process.argv[1]) process.exit(1)' "$email"
 
+node check-render.mjs "$ca" "$scratch/cookies"
+
 healthy=false
 for ((attempt=0; attempt<20; attempt++)); do
   jobs=$("${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -Atqc "

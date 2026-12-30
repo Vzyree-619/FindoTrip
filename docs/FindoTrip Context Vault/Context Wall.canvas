@@ -1,6 +1,15 @@
 {
   "nodes": [
     {
+      "id": "group-0",
+      "type": "group",
+      "label": "Start here · Running product",
+      "x": -30,
+      "y": -30,
+      "width": 2240,
+      "height": 340
+    },
+    {
       "id": "n00",
       "type": "file",
       "file": "00 - Context Wall.md",
@@ -11,171 +20,291 @@
       "color": "4"
     },
     {
-      "id": "n01",
+      "id": "n33",
       "type": "file",
-      "file": "02 - Functionality Breakdown.md",
+      "file": "33 - Web Architecture and Delivery.md",
       "x": 560,
       "y": 0,
-      "width": 500,
-      "height": 280,
-      "color": "5"
-    },
-    {
-      "id": "n02",
-      "type": "file",
-      "file": "03 - User Journeys and Business Rules.md",
-      "x": 1120,
-      "y": 0,
-      "width": 500,
-      "height": 280,
-      "color": "6"
-    },
-    {
-      "id": "n03",
-      "type": "file",
-      "file": "04 - Architecture and Route Boundaries.md",
-      "x": 0,
-      "y": 360,
       "width": 500,
       "height": 280,
       "color": "4"
     },
     {
-      "id": "n04",
+      "id": "n34",
       "type": "file",
-      "file": "05 - Data Model and Database Design.md",
-      "x": 560,
-      "y": 360,
-      "width": 500,
-      "height": 280,
-      "color": "5"
-    },
-    {
-      "id": "n05",
-      "type": "file",
-      "file": "07 - Risks and Implementation Gaps.md",
+      "file": "34 - Web Interface Guide.md",
       "x": 1120,
-      "y": 360,
-      "width": 500,
-      "height": 280,
-      "color": "6"
-    },
-    {
-      "id": "n06",
-      "type": "file",
-      "file": "08 - Rust Architecture Decisions.md",
-      "x": 0,
-      "y": 720,
+      "y": 0,
       "width": 500,
       "height": 280,
       "color": "4"
     },
     {
-      "id": "n07",
+      "id": "n35",
       "type": "file",
-      "file": "09 - Implementation Plan.md",
-      "x": 560,
-      "y": 720,
+      "file": "35 - Web Verification.md",
+      "x": 1680,
+      "y": 0,
+      "width": 500,
+      "height": 280,
+      "color": "4"
+    },
+    {
+      "id": "group-1",
+      "type": "group",
+      "label": "Current scope · Delivery and decisions",
+      "x": -30,
+      "y": 390,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n12",
+      "type": "file",
+      "file": "12 - Phase Ledger and Handoff.md",
+      "x": 0,
+      "y": 420,
       "width": 500,
       "height": 280,
       "color": "5"
-    },
-    {
-      "id": "n08",
-      "type": "file",
-      "file": "10 - Proposed API Contract.md",
-      "x": 1120,
-      "y": 720,
-      "width": 500,
-      "height": 280,
-      "color": "6"
     },
     {
       "id": "n09",
       "type": "file",
-      "file": "11 - Validation and Acceptance.md",
-      "x": 0,
-      "y": 1080,
-      "width": 500,
-      "height": 280,
-      "color": "4"
-    },
-    {
-      "id": "n10",
-      "type": "file",
-      "file": "12 - Phase Ledger and Handoff.md",
+      "file": "09 - Implementation Plan.md",
       "x": 560,
-      "y": 1080,
+      "y": 420,
       "width": 500,
       "height": 280,
       "color": "5"
     },
     {
-      "id": "n11",
+      "id": "n13",
       "type": "file",
       "file": "13 - Feature Traceability.md",
       "x": 1120,
-      "y": 1080,
+      "y": 420,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "n32",
+      "type": "file",
+      "file": "32 - Web Workflow Guide.md",
+      "x": 1680,
+      "y": 420,
+      "width": 500,
+      "height": 280,
+      "color": "5"
+    },
+    {
+      "id": "group-2",
+      "type": "group",
+      "label": "Architecture · Contracts and ownership",
+      "x": -30,
+      "y": 810,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n04",
+      "type": "file",
+      "file": "04 - Architecture and Route Boundaries.md",
+      "x": 0,
+      "y": 840,
       "width": 500,
       "height": 280,
       "color": "6"
     },
     {
-      "id": "phase1-report",
+      "id": "n08",
       "type": "file",
-      "file": "14 - Phase 1 Source Report.md",
+      "file": "08 - Rust Architecture Decisions.md",
+      "x": 560,
+      "y": 840,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "n15",
+      "type": "file",
+      "file": "15 - Web and React Native Architecture.md",
+      "x": 1120,
+      "y": 840,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "n10",
+      "type": "file",
+      "file": "10 - Proposed API Contract.md",
+      "x": 1680,
+      "y": 840,
+      "width": 500,
+      "height": 280,
+      "color": "6"
+    },
+    {
+      "id": "group-3",
+      "type": "group",
+      "label": "Original scope · Evidence and business rules",
+      "x": -30,
+      "y": 1230,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n01",
+      "type": "file",
+      "file": "01 - Scope and Evidence.md",
       "x": 0,
-      "y": 1440,
-      "width": 1060,
-      "height": 320,
+      "y": 1260,
+      "width": 500,
+      "height": 280,
+      "color": "2"
+    },
+    {
+      "id": "n02",
+      "type": "file",
+      "file": "02 - Functionality Breakdown.md",
+      "x": 560,
+      "y": 1260,
+      "width": 500,
+      "height": 280,
+      "color": "2"
+    },
+    {
+      "id": "n03",
+      "type": "file",
+      "file": "03 - User Journeys and Business Rules.md",
+      "x": 1120,
+      "y": 1260,
+      "width": 500,
+      "height": 280,
+      "color": "2"
+    },
+    {
+      "id": "n05",
+      "type": "file",
+      "file": "05 - Data Model and Database Design.md",
+      "x": 1680,
+      "y": 1260,
+      "width": 500,
+      "height": 280,
+      "color": "2"
+    },
+    {
+      "id": "group-4",
+      "type": "group",
+      "label": "Operations · Risk and release checks",
+      "x": -30,
+      "y": 1650,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n06",
+      "type": "file",
+      "file": "06 - Integrations and Operations.md",
+      "x": 0,
+      "y": 1680,
+      "width": 500,
+      "height": 280,
       "color": "3"
     },
     {
-      "id": "native-architecture",
+      "id": "n07",
       "type": "file",
-      "file": "15 - Web and React Native Architecture.md",
-      "x": 0,
-      "y": 1840,
+      "file": "07 - Risks and Implementation Gaps.md",
+      "x": 560,
+      "y": 1680,
       "width": 500,
-      "height": 300,
-      "color": "4"
+      "height": 280,
+      "color": "3"
     },
     {
-      "id": "phase2-report",
+      "id": "n11",
+      "type": "file",
+      "file": "11 - Validation and Acceptance.md",
+      "x": 1120,
+      "y": 1680,
+      "width": 500,
+      "height": 280,
+      "color": "3"
+    },
+    {
+      "id": "n31",
+      "type": "file",
+      "file": "31 - Deployment Packaging and TLS.md",
+      "x": 1680,
+      "y": 1680,
+      "width": 500,
+      "height": 280,
+      "color": "3"
+    },
+    {
+      "id": "group-5",
+      "type": "group",
+      "label": "Phase evidence · Foundations through catalog",
+      "x": -30,
+      "y": 2070,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n14",
+      "type": "file",
+      "file": "14 - Phase 1 Source Report.md",
+      "x": 0,
+      "y": 2100,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n16",
       "type": "file",
       "file": "16 - Phase 2 Verification Report.md",
       "x": 560,
-      "y": 1840,
+      "y": 2100,
       "width": 500,
-      "height": 300,
-      "color": "4"
+      "height": 280
     },
     {
       "id": "n17",
       "type": "file",
       "file": "17 - Phase 3 Identity Report.md",
       "x": 1120,
-      "y": 1800,
+      "y": 2100,
       "width": 500,
-      "height": 300,
-      "color": "4"
+      "height": 280
     },
     {
       "id": "n18",
       "type": "file",
       "file": "18 - Phase 4 Catalog Report.md",
-      "x": 0,
-      "y": 2240,
+      "x": 1680,
+      "y": 2100,
       "width": 500,
-      "height": 300,
-      "color": "5"
+      "height": 280
+    },
+    {
+      "id": "group-6",
+      "type": "group",
+      "label": "Phase evidence · Inventory through finance",
+      "x": -30,
+      "y": 2490,
+      "width": 2240,
+      "height": 340
     },
     {
       "id": "n19",
       "type": "file",
       "file": "19 - Phase 5 Inventory and Pricing Decisions.md",
-      "x": 1120,
-      "y": 2160,
+      "x": 0,
+      "y": 2520,
       "width": 500,
       "height": 280
     },
@@ -183,248 +312,365 @@
       "id": "n20",
       "type": "file",
       "file": "20 - Phase 5 Verification Report.md",
-      "x": 0,
-      "y": 2520,
-      "width": 500,
-      "height": 280
-    },
-    {
-      "id": "phase6-report",
-      "type": "file",
-      "file": "21 - Phase 6 Booking Report.md",
       "x": 560,
       "y": 2520,
       "width": 500,
       "height": 280
     },
     {
-      "id": "phase7-report",
+      "id": "n21",
       "type": "file",
-      "file": "22 - Phase 7 Finance Report.md",
+      "file": "21 - Phase 6 Booking Report.md",
       "x": 1120,
       "y": 2520,
       "width": 500,
       "height": 280
     },
     {
-      "id": "phase8-report",
+      "id": "n22",
       "type": "file",
-      "file": "23 - Phase 8 Workspace Report.md",
+      "file": "22 - Phase 7 Finance Report.md",
       "x": 1680,
       "y": 2520,
       "width": 500,
       "height": 280
     },
     {
-      "id": "phase9-report",
+      "id": "group-7",
+      "type": "group",
+      "label": "Phase evidence · Workspaces through administration",
+      "x": -30,
+      "y": 2910,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n23",
+      "type": "file",
+      "file": "23 - Phase 8 Workspace Report.md",
+      "x": 0,
+      "y": 2940,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n24",
       "type": "file",
       "file": "24 - Phase 9 Messaging Report.md",
-      "x": 2240,
-      "y": 2520,
+      "x": 560,
+      "y": 2940,
       "width": 500,
       "height": 280
     },
     {
-      "id": "phase10-handoff",
+      "id": "n25",
       "type": "file",
       "file": "25 - Phase 10 Support Handoff.md",
-      "x": 2800,
-      "y": 2520,
+      "x": 1120,
+      "y": 2940,
       "width": 500,
       "height": 280
     },
     {
-      "id": "phase11-handoff",
+      "id": "n26",
       "type": "file",
       "file": "26 - Phase 11 Administration Handoff.md",
-      "x": 3360,
-      "y": 2520,
+      "x": 1680,
+      "y": 2940,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "group-8",
+      "type": "group",
+      "label": "Phase evidence · Integrations and recovery",
+      "x": -30,
+      "y": 3330,
+      "width": 2240,
+      "height": 340
+    },
+    {
+      "id": "n27",
+      "type": "file",
+      "file": "27 - Phase 12 Content and Utilities Handoff.md",
+      "x": 0,
+      "y": 3360,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n28",
+      "type": "file",
+      "file": "28 - Phase 14 Recovery Rehearsal.md",
+      "x": 560,
+      "y": 3360,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n29",
+      "type": "file",
+      "file": "29 - Phase 15 Clean Checkout.md",
+      "x": 1120,
+      "y": 3360,
+      "width": 500,
+      "height": 280
+    },
+    {
+      "id": "n30",
+      "type": "file",
+      "file": "30 - Mail Delivery and Recovery.md",
+      "x": 1680,
+      "y": 3360,
       "width": 500,
       "height": 280
     }
   ],
   "edges": [
     {
-      "id": "e01",
+      "id": "link-00-33",
       "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n01",
-      "toSide": "top",
-      "label": "context"
+      "fromSide": "right",
+      "toNode": "n33",
+      "toSide": "left"
     },
     {
-      "id": "e02",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n02",
-      "toSide": "top",
-      "label": "context"
+      "id": "link-33-34",
+      "fromNode": "n33",
+      "fromSide": "right",
+      "toNode": "n34",
+      "toSide": "left"
     },
     {
-      "id": "e03",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n03",
-      "toSide": "top",
-      "label": "context"
+      "id": "link-34-35",
+      "fromNode": "n34",
+      "fromSide": "right",
+      "toNode": "n35",
+      "toSide": "left"
     },
     {
-      "id": "e04",
+      "id": "link-12-09",
+      "fromNode": "n12",
+      "fromSide": "right",
+      "toNode": "n09",
+      "toSide": "left"
+    },
+    {
+      "id": "link-09-13",
+      "fromNode": "n09",
+      "fromSide": "right",
+      "toNode": "n13",
+      "toSide": "left"
+    },
+    {
+      "id": "link-13-32",
+      "fromNode": "n13",
+      "fromSide": "right",
+      "toNode": "n32",
+      "toSide": "left"
+    },
+    {
+      "id": "link-00-12",
       "fromNode": "n00",
+      "fromSide": "bottom",
+      "toNode": "n12",
+      "toSide": "top"
+    },
+    {
+      "id": "link-04-08",
+      "fromNode": "n04",
+      "fromSide": "right",
+      "toNode": "n08",
+      "toSide": "left"
+    },
+    {
+      "id": "link-08-15",
+      "fromNode": "n08",
+      "fromSide": "right",
+      "toNode": "n15",
+      "toSide": "left"
+    },
+    {
+      "id": "link-15-10",
+      "fromNode": "n15",
+      "fromSide": "right",
+      "toNode": "n10",
+      "toSide": "left"
+    },
+    {
+      "id": "link-12-04",
+      "fromNode": "n12",
       "fromSide": "bottom",
       "toNode": "n04",
-      "toSide": "top",
-      "label": "context"
+      "toSide": "top"
     },
     {
-      "id": "e05",
-      "fromNode": "n00",
-      "fromSide": "bottom",
+      "id": "link-01-02",
+      "fromNode": "n01",
+      "fromSide": "right",
+      "toNode": "n02",
+      "toSide": "left"
+    },
+    {
+      "id": "link-02-03",
+      "fromNode": "n02",
+      "fromSide": "right",
+      "toNode": "n03",
+      "toSide": "left"
+    },
+    {
+      "id": "link-03-05",
+      "fromNode": "n03",
+      "fromSide": "right",
       "toNode": "n05",
-      "toSide": "top",
-      "label": "context"
+      "toSide": "left"
     },
     {
-      "id": "e06",
-      "fromNode": "n00",
+      "id": "link-04-01",
+      "fromNode": "n04",
+      "fromSide": "bottom",
+      "toNode": "n01",
+      "toSide": "top"
+    },
+    {
+      "id": "link-06-07",
+      "fromNode": "n06",
+      "fromSide": "right",
+      "toNode": "n07",
+      "toSide": "left"
+    },
+    {
+      "id": "link-07-11",
+      "fromNode": "n07",
+      "fromSide": "right",
+      "toNode": "n11",
+      "toSide": "left"
+    },
+    {
+      "id": "link-11-31",
+      "fromNode": "n11",
+      "fromSide": "right",
+      "toNode": "n31",
+      "toSide": "left"
+    },
+    {
+      "id": "link-01-06",
+      "fromNode": "n01",
       "fromSide": "bottom",
       "toNode": "n06",
-      "toSide": "top",
-      "label": "context"
+      "toSide": "top"
     },
     {
-      "id": "e07",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n07",
-      "toSide": "top",
-      "label": "execution"
+      "id": "link-14-16",
+      "fromNode": "n14",
+      "fromSide": "right",
+      "toNode": "n16",
+      "toSide": "left"
     },
     {
-      "id": "e08",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n08",
-      "toSide": "top",
-      "label": "execution"
-    },
-    {
-      "id": "e09",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n09",
-      "toSide": "top",
-      "label": "execution"
-    },
-    {
-      "id": "e10",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n10",
-      "toSide": "top",
-      "label": "execution"
-    },
-    {
-      "id": "e11",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "n11",
-      "toSide": "top",
-      "label": "execution"
-    },
-    {
-      "id": "phase1-report-edge",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "phase1-report",
-      "toSide": "top",
-      "label": "latest phase report"
-    },
-    {
-      "id": "native-architecture-edge",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "native-architecture",
-      "toSide": "top",
-      "label": "web and native"
-    },
-    {
-      "id": "phase2-report-edge",
-      "fromNode": "n00",
-      "fromSide": "bottom",
-      "toNode": "phase2-report",
-      "toSide": "top",
-      "label": "verified foundation"
-    },
-    {
-      "id": "e-phase3",
-      "fromNode": "n00",
-      "fromSide": "bottom",
+      "id": "link-16-17",
+      "fromNode": "n16",
+      "fromSide": "right",
       "toNode": "n17",
-      "toSide": "top"
+      "toSide": "left"
     },
     {
-      "id": "e-phase4",
+      "id": "link-17-18",
       "fromNode": "n17",
-      "fromSide": "bottom",
+      "fromSide": "right",
       "toNode": "n18",
+      "toSide": "left"
+    },
+    {
+      "id": "link-06-14",
+      "fromNode": "n06",
+      "fromSide": "bottom",
+      "toNode": "n14",
       "toSide": "top"
     },
     {
-      "id": "wall-n19",
-      "fromNode": "n00",
+      "id": "link-19-20",
+      "fromNode": "n19",
+      "fromSide": "right",
+      "toNode": "n20",
+      "toSide": "left"
+    },
+    {
+      "id": "link-20-21",
+      "fromNode": "n20",
+      "fromSide": "right",
+      "toNode": "n21",
+      "toSide": "left"
+    },
+    {
+      "id": "link-21-22",
+      "fromNode": "n21",
+      "fromSide": "right",
+      "toNode": "n22",
+      "toSide": "left"
+    },
+    {
+      "id": "link-14-19",
+      "fromNode": "n14",
       "fromSide": "bottom",
       "toNode": "n19",
       "toSide": "top"
     },
     {
-      "id": "wall-n20",
-      "fromNode": "n00",
+      "id": "link-23-24",
+      "fromNode": "n23",
+      "fromSide": "right",
+      "toNode": "n24",
+      "toSide": "left"
+    },
+    {
+      "id": "link-24-25",
+      "fromNode": "n24",
+      "fromSide": "right",
+      "toNode": "n25",
+      "toSide": "left"
+    },
+    {
+      "id": "link-25-26",
+      "fromNode": "n25",
+      "fromSide": "right",
+      "toNode": "n26",
+      "toSide": "left"
+    },
+    {
+      "id": "link-19-23",
+      "fromNode": "n19",
       "fromSide": "bottom",
-      "toNode": "n20",
+      "toNode": "n23",
       "toSide": "top"
     },
     {
-      "id": "phase5-to-phase6",
-      "fromNode": "n20",
+      "id": "link-27-28",
+      "fromNode": "n27",
       "fromSide": "right",
-      "toNode": "phase6-report",
+      "toNode": "n28",
       "toSide": "left"
     },
     {
-      "id": "phase6-to-phase7",
-      "fromNode": "phase6-report",
+      "id": "link-28-29",
+      "fromNode": "n28",
       "fromSide": "right",
-      "toNode": "phase7-report",
+      "toNode": "n29",
       "toSide": "left"
     },
     {
-      "id": "phase7-to-phase8",
-      "fromNode": "phase7-report",
+      "id": "link-29-30",
+      "fromNode": "n29",
       "fromSide": "right",
-      "toNode": "phase8-report",
+      "toNode": "n30",
       "toSide": "left"
     },
     {
-      "id": "phase8-to-phase9",
-      "fromNode": "phase8-report",
-      "fromSide": "right",
-      "toNode": "phase9-report",
-      "toSide": "left"
-    },
-    {
-      "id": "phase9-to-phase10",
-      "fromNode": "phase9-report",
-      "fromSide": "right",
-      "toNode": "phase10-handoff",
-      "toSide": "left"
-    },
-    {
-      "id": "phase10-to-phase11",
-      "fromNode": "phase10-handoff",
-      "fromSide": "right",
-      "toNode": "phase11-handoff",
-      "toSide": "left"
+      "id": "link-23-27",
+      "fromNode": "n23",
+      "fromSide": "bottom",
+      "toNode": "n27",
+      "toSide": "top"
     }
   ]
 }

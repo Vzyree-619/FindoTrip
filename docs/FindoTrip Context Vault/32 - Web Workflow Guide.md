@@ -1,6 +1,6 @@
 # Web Workflow Guide
 
-Use this guide with the replacement frontend in `frontend/`. The local preview is `http://127.0.0.1:5174`. [[12 - Phase Ledger and Handoff]] tracks outstanding acceptance.
+Use this guide with the replacement frontend in `frontend/`. The local preview is `http://127.0.0.1:5174`. [[34 - Web Interface Guide]] shows each screen and its states. [[12 - Phase Ledger and Handoff]] tracks outstanding acceptance.
 
 ## Travelers
 
@@ -10,17 +10,21 @@ Use this guide with the replacement frontend in `frontend/`. The local preview i
 4. At checkout, enter traveler details and hold the availability. Submit the booking before its displayed expiry. New holds use the administrator's duration setting and can end at service start. Follow the booking detail page to track the provider's decision.
 5. Open `/bookings` for history. Confirmed bookings expose their voucher and calendar export where eligible. Payment records and available payment actions appear on the booking payment page. Stripe requires configured test credentials and still has an open independent sandbox acceptance gate.
 6. Use the booking actions for cancellation and read its resulting entitlement and payment state. Use `/tickets` for support on an active booking and `/chat` for existing conversations.
-7. Open `/workspace` for saved listings, preferences, eligible booking reviews, and privacy requests. A privacy request starts an operational workflow. The account export is available at `/workspace/export` after authentication.
+7. Open `/workspace` for your next three confirmed trips, saved listings and reviews. Match repeat visits by end date. Browse older trips and written reviews independently. Use Preferences to change appearance or review privacy. A privacy request starts an operational workflow. Use the current password in the Privacy section to request deletion or download your account data.
 
 ## Providers
 
 1. Open `/providers` to save and submit an enrollment for your service capability. Follow the decision and requested changes there.
 2. After approval, use `/manage` to create and maintain listings, upload images, submit for review and publish approved content. Follow the actual listing state after each edit.
 3. Open the listing's inventory screen to configure dates, capacity and prices. Check public availability after saving. The backend validates overlap and capacity rules across clients.
-4. Use `/bookings?provider=true` to review your requests and carry out the available provider actions. `/finance` shows the finance workspace allowed for your account.
+4. Start at the requests on `/manage` or open `/bookings?provider=true` to review and decide bookings. Use `/manage/reviews` to reply to guests on your own listings.
+5. Use `/finance?mine=true` for your statement, payouts and disputes. Offline receipts go directly to you and are excluded from the platform ledger.
 
 ## Staff
 
+- Start at `/admin/overview`. Choose a 7, 28 or 90 day view, read the update time and follow a queue link. Daily figures gives the exact values behind the graph. Queue counts always span all dates.
+- `/admin/reviews` holds pending reports and hidden reviews. `/admin/chat-reports` handles reported messages. Keep the evidence within moderation.
+- `/finance` shows the platform statement for administrators. Check the provider, currency, period and payment method before comparing figures with Reports.
 - `/admin` handles provider enrollment decisions. `/listing-review` handles listing review.
 - `/admin/accounts` handles account verification, roles and suspension. Review audit history for recorded changes.
 - `/admin/bookings` and `/admin/bookings/calendar` show the booking queue and weekly calendar. Booking actions use the shared domain rules.
@@ -36,4 +40,4 @@ Start at `/status` for API and database readiness. In Admin Operations, check wh
 
 Use `/admin/requests` with a request ID when an API validation or server failure needs investigation. The lookup covers recorded validation and server failures across API replicas for up to 24 hours. The worker prunes expired records. `/admin/audit` provides durable account, listing, setting and inquiry change records.
 
-For installation and recovery, follow [[29 - Phase 15 Clean Checkout]], [[28 - Phase 14 Recovery Rehearsal]], and [[31 - Deployment Packaging and TLS]]. Docker execution, hosted staging, native-device acceptance and real payment reconciliation remain open.
+For installation and recovery, follow [[29 - Phase 15 Clean Checkout]], [[28 - Phase 14 Recovery Rehearsal]], and [[31 - Deployment Packaging and TLS]]. See the [operator runbook](../../deploy/RUNBOOK.md) for incident handling. Hosted staging, native-device acceptance and real payment reconciliation remain open.

@@ -6,15 +6,24 @@ tags: [findotrip, planning, rewrite]
 
 # Phase Ledger and Handoff
 
-## Current state
+## Current state · 30 December 2026
 
-**Phases 13–15 have local SSR reliability, PostgreSQL restore and worker restart evidence, and clean-checkout verification. Full browser acceptance and hosted staging remain open. Phase 7 still needs a real Stripe sandbox charge and refund.**
+Start with [[33 - Web Architecture and Delivery]], [[34 - Web Interface Guide]] and [[35 - Web Verification]]. [[09 - Implementation Plan]] has 107 of 135 tasks checked. Use its open IDs for planning. Production rollout remains a separate decision.
 
-Read [[21 - Phase 6 Booking Report]] for bookings and checkout. [[20 - Phase 5 Verification Report]] documents the inventory, pricing and quote foundation. The original complete analysis and long implementation plan remain in notes 01–13. [[19 - Phase 5 Inventory and Pricing Decisions]] records the domain decisions.
+| Repository | GitHub branch and verified implementation | What changed |
+| --- | --- | --- |
+| FindoTrip | `revamp`, tracked by local `web-foundation`. Web revisions `e2f60e0` and `f911e21` after `7b9ab78`. | Public discovery split, metadata and asset budgets, workspace navigation, dashboard design, staff controls, finance, review queues, long histories and keyboard recovery. The web app is in `frontend/` and the client in `packages/api-client/`. |
+| findotrip-backend | `main` through `384a12d` after `2644814`. | Overview and trips `be832cf`, provider paging `5b04cc2`, thumbnails `ace886b`, date rules `5fc7203`, schema 41 `575ac12`, moderation `0770adf` and `3db5e06`, scoped statements `2397b57`, traveler history `471c9d8` and recovery `384a12d`. |
+
+**Upgrade**. The two regular indexes in schema 41 can block writes. Schedule a pause, back up the database and media together, run the candidate `db migrate` and `db check`, then start matching API and worker before web. Follow the [release runbook](../../deploy/RUNBOOK.md). Never commit credentials or live user data.
+
+**Next independent work**. Reconcile provider-level outcomes with the aggregate report. Extend simultaneous chat and job evidence. Keep the HTML budget and responsive suite in the release path. Check operator controls against actual mechanisms. Use [[13 - Feature Traceability]] for legacy scope.
+
+**External work**. Merchant terms, independently verified Stripe test capture and refund, email delivery, authorized social and geocoding clients, approved terms, physical device testing, hosted recovery and explicit legacy disposition remain open. Confirm revocation of the historical credential finding with the account owner.
 
 ## Authorization and architecture
 
-The user approved a full rewrite using legacy features as reference, a separate Rust backend and React Router 7 framework-mode frontend, plus shared React Native-compatible JSON APIs. Legacy code remains until replacement coverage is accepted. A new Obsidian context vault lives here. Downloads and local commits in both repositories are authorized; no push/deployment occurred.
+The user approved a full rewrite using legacy features as reference, a separate Rust backend and React Router 7 framework-mode frontend, plus shared React Native-compatible JSON APIs. Legacy code remains until replacement coverage is accepted. A new Obsidian context vault lives here. Verified fast-forward pushes to the existing branches are authorized. Keep real secrets and local data outside the repository.
 
 Complete each phase through implementation, verification, the Obsidian Context Wall update and local commits. Begin the next actionable phase immediately after verification. Record the next task, the commit IDs and any external blockers in the ledger so a later session can resume. External dependencies such as real Stripe sandbox credentials can remain open while independent work proceeds.
 
@@ -31,20 +40,20 @@ Complete each phase through implementation, verification, the Obsidian Context W
 | 7 | Implemented locally. Merchant rules and real Stripe test capture/refund are pending. |
 | 8 | Complete. Customer workspace, reviews, privacy and preferences. |
 | 9 | Complete. Private chat, live invalidation, offline retries and visitor support. |
-| 10 | Tickets, templates, PDF follow-ups, approval context and scheduled announcements shipped. SLAs, automation and moderation remain. |
+| 10 | Ticket operations, business-hours SLAs, escalation automation, approvals, broadcasts and moderation have local evidence. See the task-level acceptance notes. |
 | 11 | Account, listing and room workflows, booking queue and weekly calendar verified. Booking hold pause and duration verified. Reports, CSV export, worker health, audit history, and local request lookup verified. Remaining settings, metrics and diagnostics are open. |
 | 12 | Calendar export, public information and discovery, careers, inquiries, weather and currency, OAuth enrollment and linking, MFA, and booking promotions have local acceptance. Live provider tests, remaining legal content, and declared integration decisions remain open in the implementation plan. |
-| 13 | Public keyboard skip navigation and sampled light/dark contrast verified. Development and production SSR session isolation, outage handling, and recovery also pass. Broader hydration, accessibility, and performance acceptance remains open. |
-| 14 | Local PostgreSQL recovery rehearsal passed. Restarting the Rust worker on restored data delivers queued announcements once. Hosted staging, media, workers, gateway reconciliation, and rollout rollback remain open. |
+| 13 | Both modes passed real-stack acceptance, browser journeys, keyboard and responsive scans, local concurrency and SSR recovery. External device, provider and workload coverage remain open. |
+| 14 | Local non-root builds, HTTPS and schema 41 database recovery have evidence. Hosted staging, media, alert and merchant recovery still require the target environment. |
 | 15 | Legacy baseline recorded. The separate projects build and pass local acceptance from clean clones. Feature disposition, legacy cleanup, and post-cleanup validation remain open. |
 
-## Verification and handoff
+## Historical handoffs beginning with Phase 6
 
 60 tests/journeys pass (41 Rust/backend, 19 frontend/shared). Schema version 5, compiled OpenAPI and both generated DTO copies agree. See [[21 - Phase 6 Booking Report]] and `Inventories/phase-6-checks.json`. Phase 6 records payments offline. Production mail, real cloud storage and native-device acceptance remain later gates.
 
 Backend branch: `codex/backend-foundation`. Frontend/shared/vault branch: `codex/web-foundation`. The phase included historical partial checkpoint commits `6098b5c` and `f764b06`; the final implementation commits supersede those checkpoints. Final hashes are reported in chat and local Git history. No remote push occurred.
 
-## Next phase instructions
+### Earlier phase instructions (historical)
 
 Continue P11-04 with remaining typed settings, extend P11-05 and P11-06 metrics, and continue P11-07 with shared observability and any audit sources needed beyond account, listing, and setting changes. [[26 - Phase 11 Administration Handoff]] describes the current administration scope. P10-05 through P10-09 remain open. [[25 - Phase 10 Support Handoff]] records the verified ticket model, note isolation and remaining operations work.
 

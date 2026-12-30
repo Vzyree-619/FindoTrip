@@ -138,7 +138,11 @@ for (const mode of ["development", "production"]) {
         API_INTERNAL_ORIGIN: apiOrigin,
         GEOCODER_ORIGIN: "http://127.0.0.1:" + geocoder.address().port,
       };
-      const bins = path.join(backend, "target/debug");
+      const bins = path.resolve(
+        backend,
+        process.env.CARGO_TARGET_DIR || "target",
+        "debug",
+      );
       const children = [];
       function start(command, args, options) {
         const child = spawn(command, args, {

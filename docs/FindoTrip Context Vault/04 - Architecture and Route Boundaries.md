@@ -6,7 +6,9 @@ tags: [findotrip, context, rewrite]
 
 # Architecture and Route Boundaries
 
-## Current architecture
+See [[33 - Web Architecture and Delivery]] for the running architecture and route responsibilities. This note describes the original audit and design proposal.
+
+## Original architecture
 
 ```mermaid
 flowchart LR

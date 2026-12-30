@@ -6,6 +6,12 @@ tags: [findotrip, architecture, mobile, api]
 
 # Web and React Native Architecture
 
+## Current boundary · 30 December 2026
+
+The working web implementation uses React Router framework mode and React 19. See [[33 - Web Architecture and Delivery]] for the current repository map. [The client](../../packages/api-client/README.md) shares generated JSON types, runtime validators, HTTP transport and explicit authorization handling. Web-only navigation, cookie actions, UI controls, service-worker behavior and download handling stay in the web project.
+
+Future native clients should consume explicit page sizes and opaque list continuation fields, preserve money strings, treat the server as the source of actor scope and re-fetch after a permission change. Keep old readers compatible when adding response fields. Test empty, denied, offline, stale and partial pages before adopting the contract in a native screen. Native sign-in, platform storage, permission prompts, background behavior and device verification remain separate work.
+
 ## Requirement recorded
 
 The user may build a React Native app using the same backend. The Rust backend must expose the business API independently of Remix. This requirement was added at the start of Phase 2. It changes the authentication/client contract now, before identity implementation begins.

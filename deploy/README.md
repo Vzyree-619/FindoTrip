@@ -4,7 +4,7 @@ The web and Rust repositories build independently. The web image runs the produc
 
 ## Build and run on a Docker host
 
-Run from the web repository with the Rust repository checked out separately:
+Run from the web repository with the Rust repository checked out separately. Use [the operator runbook](RUNBOOK.md) for the migration window, rollback, escalation and release checklist.
 
 ```sh
 docker build -f frontend/Dockerfile -t findotrip-web:rehearsal .
@@ -30,7 +30,7 @@ Readiness should report the schema version declared in the backend checkout’s 
 
 ## Automated smoke check
 
-With both rehearsal images built and port 3443 free, pass the expected schema version from the backend checkout to the smoke script. For the current backend checkout, run `bash deploy/smoke-rehearsal.sh 40`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and twelve recent successful worker jobs. It registers and verifies a synthetic traveler using the disposable mailbox, checks Secure and HttpOnly cookie attributes, and calls the authenticated API. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
+With both rehearsal images built and port 3443 free, pass the expected schema version from the backend checkout to the smoke script. For the current backend checkout, run `bash deploy/smoke-rehearsal.sh 41`. It uses a separate Compose project, trusts the rehearsal CA for its requests, and checks API readiness, catalog rendering, and twelve recent successful worker jobs. It registers and verifies a synthetic traveler using the disposable mailbox, checks Secure and HttpOnly cookie attributes, and calls the authenticated API. It prints Compose logs on failure and removes its containers and volumes on exit. Run this before starting the manual rehearsal, which uses the same port.
 
 ## Staging handoff
 
@@ -40,7 +40,9 @@ With both rehearsal images built and port 3443 free, pass the expected schema ve
 4. Back up the database and corresponding media before migration. Run the image's `db migrate` command once with the intended migration credentials, then `db check`. Start API and worker with matching versions. Confirm public readiness and the signed-in account, catalog and upload paths. Inspect worker freshness in Admin Operations.
 5. Verify mail inbox delivery, authorized payment sandbox capture/refund, recovery, and rollout rollback in staging. Keep the staging rehearsal isolated from live accounts and gateways.
 
-The two repository CI definitions build and smoke their own runtime images. The cross-repository rehearsal is a Docker-host command. On the current Mac, the native rehearsal used the same Caddyfile, runtime-only Node dependencies, optimized Rust binaries, and a disposable PostgreSQL database. The isolated Linux Docker rehearsal passed with schema 40 and twelve worker jobs.
+Each repository has an image check in CI. The cross-repository rehearsal runs on a Docker host. On 30 December 2026 the local Linux rehearsal passed at schema 41 with twelve worker jobs. Cargo registry timeouts required a build-only cache of lockfile-verified crates for the release build. The final Rust runtime contains the same three executables and certificate bundle. The public edge check in `check-render.mjs` verifies HTTPS canonicals, immutable Brotli assets and the signed-in and anonymous versions of the same private URL.
+
+Allow a maintenance window to migrate an existing schema 40 database. The two regular index builds in 41 can block writes. Use the [coordinated recovery procedure](https://github.com/Vzyree-619/findotrip-backend/blob/main/docs/database-recovery.md) before pointing any new service at shared data.
 
 The rehearsal gives the API 150 seconds to stop so its 120-second chat streams can drain, the worker 30 seconds for its bounded jobs, and Node 15 seconds for its ten-second shutdown deadline. The automated check restarts API, worker and web, then verifies the previously issued session still authenticates.
 

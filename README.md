@@ -1,9 +1,21 @@
-# 🚀 FindoTrip - Multi-Service Travel Booking Platform
+# FindoTrip
 
-The replacement web app runs from [frontend/](frontend/README.md) with a separate Rust API and worker. Use the [clean-checkout guide](docs/FindoTrip%20Context%20Vault/29%20-%20Phase%2015%20Clean%20Checkout.md) to set up both applications. The rest of this README describes the original Remix implementation.
+Find places to stay, rent vehicles and book guided tours in Pakistan. The current website uses React Router with server rendering. The [Rust service](https://github.com/Vzyree-619/findotrip-backend) owns inventory, booking rules, money and account permissions.
 
-> **Production-Ready Multi-Service Travel Booking Platform**  
-> Built with Remix, Prisma, MongoDB, and modern web technologies
+| I want to… | Start here |
+| --- | --- |
+| Run the website with the API and worker | [Web setup](frontend/README.md) · [Backend setup](https://github.com/Vzyree-619/findotrip-backend#local-setup) |
+| Try a trip or process a reservation | [Web workflows](docs/FindoTrip%20Context%20Vault/32%20-%20Web%20Workflow%20Guide.md) |
+| Understand the dashboards, visual system and screen states | [Interface guide](docs/FindoTrip%20Context%20Vault/34%20-%20Web%20Interface%20Guide.md) |
+| Check what has shipped and what remains | [Handoff](docs/FindoTrip%20Context%20Vault/12%20-%20Phase%20Ledger%20and%20Handoff.md) · [Execution plan](docs/FindoTrip%20Context%20Vault/09%20-%20Implementation%20Plan.md) |
+| Work on a contract, performance or release | [Development map](REWRITE.md) · [Client](packages/api-client/README.md) · [Local HTTPS rehearsal](deploy/README.md) · [On-call runbook](deploy/RUNBOOK.md) |
+
+Use Node 24 in `frontend/`. The package at the repository root still starts the legacy application. Keep the browser origin identical in both services. Use the Rust CLI to migrate the database before starting the API and worker. Hosted payment, delivery and rollout checks remain open.
+
+<details>
+<summary>Archived Remix application and original feature descriptions</summary>
+
+The original instructions below are preserved for feature review. They describe the older application. For the current stack, follow the guides above.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Remix](https://img.shields.io/badge/Remix-1.15+-blue.svg)](https://remix.run/)
@@ -290,3 +302,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Built with ❤️ using modern web technologies**
+
+</details>

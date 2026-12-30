@@ -6,6 +6,8 @@ tags: [findotrip, planning, rewrite]
 
 # Validation and Acceptance
 
+> Current web release evidence, lab measurements and reproduction commands are in [[35 - Web Verification]]. Use [[34 - Web Interface Guide]] to check the intended interaction on each screen. Earlier results below describe the revision tested at the time.
+
 ## Baseline and evidence
 
 Legacy `tests/` contains auth, booking, search, chat, notification, review, API, admin, dashboard, analytics, media and integration-named files. `tests/setup.ts` globally mocks Prisma and Remix; inspected tests often set mocked Prisma return values and assert those same values without calling the actual route/domain service. These are useful scenario prompts, not proof that a real application works.

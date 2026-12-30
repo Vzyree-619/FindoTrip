@@ -1,5 +1,7 @@
 # Phase 14 Recovery Rehearsal
 
+> The recovery exercise was repeated on schema 41 on 30 December 2026. Use [the current recovery instructions](https://github.com/Vzyree-619/findotrip-backend/blob/main/docs/database-recovery.md) and the [release runbook](../../deploy/RUNBOOK.md). The earlier exercise below is historical.
+
 Start at [[00 - Context Wall]].
 
 The Rust repository contains `docs/database-recovery.md` and `scripts/rehearse-db-restore.py`. Build the API, worker, and database binaries, put the PostgreSQL client tools on PATH or set `PG_BIN`, and run the script with `TEST_DATABASE_ADMIN_URL` set to a local maintenance database URL. The account needs permission to create disposable databases.
